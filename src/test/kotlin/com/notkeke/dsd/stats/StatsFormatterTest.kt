@@ -243,6 +243,17 @@ class StatsFormatterTest {
     }
 
     @Test
+    fun `armour names with legacy codes are rendered instead of printed`() {
+        val stats = sampleStats().copy(
+            armor = listOf(ArmorSlot("\u00a79Necron's Helmet"), ArmorSlot(), ArmorSlot(), ArmorSlot()),
+        )
+        val helmet = hover(StatsFormatter.format(stats)[4], "⛑")
+
+        assertEquals(listOf("Necron's Helmet"), helmet.map { it.plain })
+        assertEquals(TextColor.BLUE, helmet[0].spans.single().style.color)
+    }
+
+    @Test
     fun `hover toggles suppress only their own tooltip`() {
         val lines = StatsFormatter.format(
             sampleStats(),

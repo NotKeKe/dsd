@@ -115,7 +115,21 @@ object StatsFormatter {
 
     private fun armorSlotHover(slot: ArmorSlot): List<RichText> {
         if (!slot.isPresent) return listOf(line(span("None", TextColor.DARK_GRAY)))
-        return listOf(line(span(slot.name, TextColor.GOLD))) + slot.lore.map(LegacyText::parse)
+        return listOf(armorNameLine(slot.name)) + slot.lore.map(LegacyText::parse)
+    }
+
+    /**
+     * Display names arrive `§`-coded (`§9Necron's Helmet`). Render the codes, but give a plain name the
+     * usual gold so items without formatting still look like item names.
+     */
+    private fun armorNameLine(name: String): RichText {
+        val parsed = LegacyText.parse(name)
+        if (parsed.spans.isEmpty()) return line(span(name, TextColor.GOLD))
+        return RichText(
+            parsed.spans.map { span ->
+                if (span.style.color == null) span.copy(style = span.style.copy(color = TextColor.GOLD)) else span
+            },
+        )
     }
 
     private fun ownedLine(items: ItemCounts, showHover: Boolean): RichText {
