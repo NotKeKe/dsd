@@ -90,4 +90,25 @@ class BlockListTest {
         assertEquals("alex", list.find(byUuid = "steve")?.name)
         assertNull(list.find(byUuid = "alex"))
     }
+
+    @Test
+    fun `a blank uuid upserts by name instead of adding a duplicate row`() {
+        list.add("", "Steve", "first", "")
+        list.add("", "STEVE", "second", "2026-11-26T10:00:00Z")
+
+        assertEquals(1, list.entries.size)
+        assertEquals("steve", list.entries[0].name)
+        assertEquals("second", list.entries[0].reason)
+        assertEquals("2026-11-26T10:00:00Z", list.entries[0].addedAt)
+    }
+
+    @Test
+    fun `a blank uuid updates an already resolved row by name and keeps its uuid`() {
+        list.add("uuid-1", "steve", "", "")
+        list.add("", "steve", "later reason", "")
+
+        assertEquals(1, list.entries.size)
+        assertEquals("uuid-1", list.entries[0].uuid)
+        assertEquals("later reason", list.entries[0].reason)
+    }
 }

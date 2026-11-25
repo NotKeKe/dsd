@@ -63,4 +63,23 @@ class AutofillPlannerTest {
         assertTrue(AutofillPlanner.plan(listOf(rule("ENDER_PEARL", 0)), emptyMap()).isEmpty())
         assertTrue(AutofillPlanner.plan(listOf(rule("ENDER_PEARL", -5)), emptyMap()).isEmpty())
     }
+
+    @Test
+    fun `rule ids are normalised before counting and sending`() {
+        val rules = listOf(rule("ender_pearl", 16), rule("skyblock:GOLDEN_APPLE", 8))
+        val counts = mapOf("ENDER_PEARL" to 3, "GOLDEN_APPLE" to 2)
+
+        assertEquals(
+            listOf(
+                Refill("ENDER_PEARL", current = 3, target = 16, need = 13),
+                Refill("GOLDEN_APPLE", current = 2, target = 8, need = 6),
+            ),
+            AutofillPlanner.plan(rules, counts),
+        )
+    }
+
+    @Test
+    fun `a rule whose normalised id is empty is ignored`() {
+        assertTrue(AutofillPlanner.plan(listOf(rule("  ", 16), rule("skyblock:", 16)), emptyMap()).isEmpty())
+    }
 }

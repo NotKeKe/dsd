@@ -18,10 +18,17 @@ class BlockList(private val backing: MutableList<BlockEntry>) {
     fun add(uuid: String, name: String, reason: String, addedAt: String) {
         val normalizedUuid = uuid.trim()
         val normalizedName = name.trim().lowercase(Locale.ROOT)
-        val index = backing.indexOfFirst { sameUuid(it.uuid, normalizedUuid) }
+        // A blank UUID (Mojang lookup failed in the editor) must update the existing row by name,
+        // not append a second unreachable entry.
+        val index = if (normalizedUuid.isEmpty()) {
+            if (normalizedName.isEmpty()) -1
+            else backing.indexOfFirst { it.name.equals(normalizedName, ignoreCase = true) }
+        } else {
+            backing.indexOfFirst { sameUuid(it.uuid, normalizedUuid) }
+        }
         if (index >= 0) {
             val existing = backing[index]
-            existing.uuid = normalizedUuid
+            if (normalizedUuid.isNotEmpty()) existing.uuid = normalizedUuid
             existing.name = normalizedName
             existing.reason = reason
             existing.addedAt = addedAt

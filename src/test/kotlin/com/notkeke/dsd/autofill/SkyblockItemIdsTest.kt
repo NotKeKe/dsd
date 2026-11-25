@@ -26,11 +26,76 @@ class SkyblockItemIdsTest {
     }
 
     @Test
-    fun `a translate key only yields an id when it is skyblock prefixed`() {
-        assertEquals("ENDER_PEARL", SkyblockItemIds.fromTranslateKey("skyblock:ENDER_PEARL"))
-        assertEquals("ENDER_PEARL", SkyblockItemIds.fromTranslateKey("skyblock:ender_pearl"))
-        assertNull(SkyblockItemIds.fromTranslateKey("minecraft:item.ender_pearl"))
-        assertNull(SkyblockItemIds.fromTranslateKey(null))
-        assertNull(SkyblockItemIds.fromTranslateKey("skyblock:"))
+    fun `resolve prefers the custom data id over every other source`() {
+        assertEquals(
+            "CUSTOM_ITEM",
+            SkyblockItemIds.resolve(
+                customDataId = "skyblock:custom_item",
+                nameKey = "skyblock:NAME_KEY",
+                legacyId = "LEGACY_ID",
+                registryId = "minecraft:ender_pearl",
+            ),
+        )
+    }
+
+    @Test
+    fun `resolve prefers a skyblock translate key over the legacy and registry ids`() {
+        assertEquals(
+            "NAME_KEY",
+            SkyblockItemIds.resolve(
+                customDataId = null,
+                nameKey = "skyblock:name_key",
+                legacyId = "LEGACY_ID",
+                registryId = "minecraft:ender_pearl",
+            ),
+        )
+    }
+
+    @Test
+    fun `resolve prefers the legacy extra attributes id over the registry fallback`() {
+        assertEquals(
+            "LEGACY_ID",
+            SkyblockItemIds.resolve(
+                customDataId = null,
+                nameKey = "minecraft:item.ender_pearl",
+                legacyId = "legacy_id",
+                registryId = "minecraft:ender_pearl",
+            ),
+        )
+    }
+
+    @Test
+    fun `resolve falls back to the vanilla registry id`() {
+        assertEquals(
+            "ENDER_PEARL",
+            SkyblockItemIds.resolve(
+                customDataId = null,
+                nameKey = null,
+                legacyId = null,
+                registryId = "minecraft:ender_pearl",
+            ),
+        )
+        assertEquals(
+            "GRASS_BLOCK",
+            SkyblockItemIds.resolve(
+                customDataId = null,
+                nameKey = null,
+                legacyId = "",
+                registryId = "minecraft:grass_block",
+            ),
+        )
+    }
+
+    @Test
+    fun `resolve returns null when no source identifies the item`() {
+        assertNull(
+            SkyblockItemIds.resolve(
+                customDataId = "",
+                nameKey = "item.minecraft.ender_pearl",
+                legacyId = null,
+                registryId = null,
+            ),
+        )
+        assertNull(SkyblockItemIds.resolve(customDataId = null, nameKey = null, legacyId = null, registryId = null))
     }
 }

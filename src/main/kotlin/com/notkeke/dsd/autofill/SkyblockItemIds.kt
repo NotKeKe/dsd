@@ -36,4 +36,28 @@ object SkyblockItemIds {
         if (!trimmed.startsWith(SKYBLOCK_PREFIX, ignoreCase = true)) return null
         return normalize(trimmed).ifEmpty { null }
     }
+
+    /**
+     * Pure identity precedence from the spec, first match wins:
+     * `custom_data.id` → name translate key → legacy `ExtraAttributes.id` → vanilla registry id.
+     *
+     * Kept Minecraft-free so a 26.x data-component rename cannot silently change the order: the
+     * `mc/` adapter only extracts the four raw strings and this function decides.
+     */
+    fun resolve(
+        customDataId: String?,
+        nameKey: String?,
+        legacyId: String?,
+        registryId: String?,
+    ): String? {
+        normalizeOrNull(customDataId)?.let { return it }
+        fromTranslateKey(nameKey)?.let { return it }
+        normalizeOrNull(legacyId)?.let { return it }
+        val registry = registryId?.trim().orEmpty()
+        if (registry.isEmpty()) return null
+        return vanillaFallback(registry).ifEmpty { null }
+    }
+
+    private fun normalizeOrNull(raw: String?): String? =
+        raw?.let { normalize(it).ifEmpty { null } }
 }
