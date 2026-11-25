@@ -8,48 +8,27 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 
 /**
- * Entry screen for the settings UI. `DsdMod.openUi(parent)` and the ModMenu integration construct
- * this class with a parent screen, so its constructor must stay `(parent: Screen? = null)`.
+ * Fallback settings screen, and the single factory every entry point goes through.
  *
- * YACL is a **soft** dependency. When it is loaded, [init] immediately replaces this screen with the
- * generated YACL config screen; when it is not, the user sees one chat line and a minimal vanilla
- * screen with the same notice instead of a crash. No YACL type is referenced from this file, which is
- * what makes the class safe to load without YACL on the classpath.
+ * YACL is a **soft** dependency: [create] returns the generated YACL config screen when YACL is
+ * loaded, and this vanilla screen (one chat notice plus a Close button) when it is not. The class
+ * itself never references a YACL type, so it is safe to load without YACL on the classpath.
+ *
+ * The YACL screen must be created by the caller and installed with `Gui.setScreen`, not from inside
+ * `Screen.init()`: swapping screens during initialization loses to the in-flight screen change and
+ * silently falls back to the parent screen (found by the in-game smoke test).
  */
 class DsdRootScreen(private val parentScreen: Screen? = null) : Screen(Component.literal("DSD")) {
 
-    private var fallbackActive = false
-    private var fallbackNotice: Component? = null
-    private var fallbackHint: Component? = null
+    private var notice: Component? = null
+    private var hint: Component? = null
 
     override fun init() {
-        val yaclLoaded = UiGuard.isYaclLoaded()
-
-        if (UiGuard.isConfigUiAvailable(yaclLoaded)) {
-            val built = runCatching {
-                DsdConfigScreen.create(parentScreen, DsdMod.configStore.config)
-            }.onFailure { error ->
-                Dsd.logger.warn("[{}] failed to build the YACL settings screen: {}", Dsd.NAME, error.toString())
-            }.getOrNull()
-
-            if (built != null) {
-                // Replaces this placeholder screen with the real config UI.
-                minecraft.gui.setScreen(built)
-                return
-            }
-
-            fallbackNotice = Component.translatable("dsd.notice.ui_failed")
-        } else {
-            fallbackNotice = Component.literal(UiGuard.MISSING_YACL_NOTICE)
-            fallbackHint = Component.translatable("dsd.notice.yacl_hint")
-            UiGuard.notifyMissingYacl()
+        if (!UiGuard.isYaclLoaded()) {
+            notice = Component.literal(UiGuard.MISSING_YACL_NOTICE)
+            hint = Component.translatable("dsd.notice.yacl_hint")
         }
 
-        showFallback()
-    }
-
-    private fun showFallback() {
-        fallbackActive = true
         addRenderableWidget(
             Button.builder(Component.translatable("dsd.button.close")) { onClose() }
                 .bounds(width / 2 - 60, height / 2 + 30, 120, 20)
@@ -64,15 +43,10 @@ class DsdRootScreen(private val parentScreen: Screen? = null) : Screen(Component
         partialTick: Float,
     ) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
-        if (!fallbackActive) return
 
         guiGraphics.centeredText(font, title, width / 2, height / 2 - 60, 0xFFFFFFFF.toInt())
-        fallbackNotice?.let {
-            guiGraphics.centeredText(font, it, width / 2, height / 2 - 24, 0xFFFFAA00.toInt())
-        }
-        fallbackHint?.let {
-            guiGraphics.centeredText(font, it, width / 2, height / 2 - 8, 0xFFAAAAAA.toInt())
-        }
+        notice?.let { guiGraphics.centeredText(font, it, width / 2, height / 2 - 24, 0xFFFFAA00.toInt()) }
+        hint?.let { guiGraphics.centeredText(font, it, width / 2, height / 2 - 8, 0xFFAAAAAA.toInt()) }
     }
 
     override fun onClose() {
@@ -82,17 +56,34 @@ class DsdRootScreen(private val parentScreen: Screen? = null) : Screen(Component
 
     companion object {
         /**
-         * Wired by the lead once the stats feature lands: `StatsFeature.search(name)`.
-         * Until then the Search screen says "Not connected yet." and never pretends to work.
+         * Wired by the lead: `StatsFeature.search(name)`.
          */
         @Volatile
         var statsSearch: ((String) -> Unit)? = null
 
         /**
-         * Wired by the lead once the stats service lands: it receives the stored API key and reports
-         * the result through chat. Until then the API page shows "Not connected yet.".
+         * Wired by the lead: receives a candidate API key and reports the result through chat.
          */
         @Volatile
         var keyTester: ((String) -> Unit)? = null
+
+        /**
+         * Builds the screen every entry point should open: the YACL config UI when available, the
+         * vanilla fallback otherwise (with the one-shot missing-YACL notice).
+         */
+        fun create(parent: Screen?): Screen {
+            if (!UiGuard.isYaclLoaded()) {
+                UiGuard.notifyMissingYacl()
+                return DsdRootScreen(parent)
+            }
+
+            val built = runCatching { DsdConfigScreen.create(parent, DsdMod.configStore.config) }
+                .onFailure { error ->
+                    Dsd.logger.warn("[{}] failed to build the YACL settings screen: {}", Dsd.NAME, error.toString())
+                }
+                .getOrNull()
+
+            return built ?: DsdRootScreen(parent)
+        }
     }
 }

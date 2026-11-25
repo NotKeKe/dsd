@@ -16,6 +16,13 @@ import net.fabricmc.loader.api.FabricLoader
  */
 object UiGuard {
 
+    /**
+     * YACL registers itself as `yet_another_config_lib_v3`; `yacl` is only the Modrinth slug and some
+     * older/repackaged builds used `yacl`. Accept every id we have seen in the wild.
+     */
+    val YACL_MOD_IDS: List<String> = listOf("yet_another_config_lib_v3", "yacl", "yacl3")
+
+    /** Kept for callers/tests that used the old single-id constant. */
     const val YACL_MOD_ID: String = "yacl"
 
     /** Exact user-facing text from `docs/spec/ui.md`. */
@@ -38,8 +45,10 @@ object UiGuard {
     }
 
     /** Live loader check. Never called from unit tests. */
-    fun isYaclLoaded(): Boolean =
-        runCatching { FabricLoader.getInstance().isModLoaded(YACL_MOD_ID) }.getOrDefault(false)
+    fun isYaclLoaded(): Boolean = runCatching {
+        val loader = FabricLoader.getInstance()
+        YACL_MOD_IDS.any(loader::isModLoaded)
+    }.getOrDefault(false)
 
     /** Shows the one-line notice at most once per game session. */
     fun notifyMissingYacl() {

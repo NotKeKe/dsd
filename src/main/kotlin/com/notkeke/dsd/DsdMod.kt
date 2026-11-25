@@ -91,13 +91,16 @@ object DsdMod : ClientModInitializer {
                 KeyMapping.Category.MISC,
             ),
         )
-        // The stored binding wins over the default above (rebinding in General must survive a restart).
-        OpenKeyBinding.apply(configStore.config.ui.openKey)
 
         ClientTickEvents.END_CLIENT_TICK.register { _ ->
             ticks++
             if (ticks % 20 == 0) {
                 configStore.flushIfDirty()
+            }
+            // `options` (and therefore the key-mapping store) only exists after the client boots, so the
+            // stored binding is applied on the first tick rather than in onInitializeClient.
+            if (ticks == 1) {
+                OpenKeyBinding.apply(configStore.config.ui.openKey)
             }
             // Dev aid: -Ddsd.debug.openUi=true opens the settings screen once, for headless smoke checks.
             if (ticks == 40 && System.getProperty("dsd.debug.openUi") != null) {
@@ -111,7 +114,7 @@ object DsdMod : ClientModInitializer {
 
     /** Opens the settings UI, optionally with a parent screen (used by ModMenu later). */
     fun openUi(parent: Screen?) {
-        Dsd.mc.gui.setScreen(DsdRootScreen(parent))
+        Dsd.mc.gui.setScreen(DsdRootScreen.create(parent))
     }
 
     /**

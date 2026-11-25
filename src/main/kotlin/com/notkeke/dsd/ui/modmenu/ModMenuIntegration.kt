@@ -15,5 +15,5 @@ import net.minecraft.client.gui.screens.Screen
 object ModMenuIntegration : ModMenuApi {
 
     override fun getModConfigScreenFactory(): ConfigScreenFactory<Screen> =
-        ConfigScreenFactory { parent -> DsdRootScreen(parent) }
+        ConfigScreenFactory { parent -> DsdRootScreen.create(parent) }
 }
