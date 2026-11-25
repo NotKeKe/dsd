@@ -21,7 +21,7 @@ class LeapSorterTest {
     fun `ODIN puts every class in its default quadrant`() {
         val players = listOf(
             player("Bob", DungeonClass.BERSERK),
-            player("Cid", DungeonClass.TANK),
+            player("Eve", DungeonClass.HEALER),
             player("Dan", DungeonClass.MAGE),
             player("Abe", DungeonClass.ARCHER),
         )
@@ -32,8 +32,8 @@ class LeapSorterTest {
             listOf(
                 player("Abe", DungeonClass.ARCHER),
                 player("Bob", DungeonClass.BERSERK),
+                player("Eve", DungeonClass.HEALER),
                 player("Dan", DungeonClass.MAGE),
-                player("Cid", DungeonClass.TANK),
             ),
             sorted,
         )
@@ -41,7 +41,7 @@ class LeapSorterTest {
 
     @Test
     fun `ODIN gives a crowded quadrant's loser the first free quadrant`() {
-        // MAGE and TANK both default to quadrant 3; TANK has the higher priority and keeps it.
+        // MAGE and TANK both default to quadrant 3; MAGE comes first in class order and keeps it.
         val players = listOf(
             player("Dan", DungeonClass.MAGE),
             player("Eve", DungeonClass.HEALER),
@@ -52,10 +52,54 @@ class LeapSorterTest {
 
         assertEquals(
             listOf(
-                player("Dan", DungeonClass.MAGE),
+                player("Cid", DungeonClass.TANK),
                 DungeonPlayer.EMPTY,
                 player("Eve", DungeonClass.HEALER),
+                player("Dan", DungeonClass.MAGE),
+            ),
+            sorted,
+        )
+    }
+
+    @Test
+    fun `ODIN gives quadrant 3 to MAGE and spills TANK to the second round`() {
+        val players = listOf(
+            player("Abe", DungeonClass.ARCHER),
+            player("Dan", DungeonClass.MAGE),
+            player("Cid", DungeonClass.TANK),
+        )
+
+        val sorted = LeapSorter.sort(players, LeapSorting.ODIN, emptyList())
+
+        assertEquals(
+            listOf(
+                player("Abe", DungeonClass.ARCHER),
                 player("Cid", DungeonClass.TANK),
+                DungeonPlayer.EMPTY,
+                player("Dan", DungeonClass.MAGE),
+            ),
+            sorted,
+        )
+    }
+
+    @Test
+    fun `ODIN drops TANK not MAGE when five players compete`() {
+        val players = listOf(
+            player("Abe", DungeonClass.ARCHER),
+            player("Dan", DungeonClass.MAGE),
+            player("Cid", DungeonClass.TANK),
+            player("Eve", DungeonClass.HEALER),
+            player("Bob", DungeonClass.BERSERK),
+        )
+
+        val sorted = LeapSorter.sort(players, LeapSorting.ODIN, emptyList())
+
+        assertEquals(
+            listOf(
+                player("Abe", DungeonClass.ARCHER),
+                player("Bob", DungeonClass.BERSERK),
+                player("Eve", DungeonClass.HEALER),
+                player("Dan", DungeonClass.MAGE),
             ),
             sorted,
         )

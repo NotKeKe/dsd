@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "profiles": [
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000001",
+      "cute_name": "Papaya",
+      "selected": false,
+      "members": {
+        "0123456789abcdef0123456789abcdef": {
+          "dungeons": {
+            "secrets": 77,
+            "dungeon_types": {
+              "catacombs": { "experience": 50 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000002",
+      "cute_name": "Mango",
+      "selected": true,
+      "members": {
+        "fedcba9876543210fedcba9876543210": {
+          "dungeons": {
+            "secrets": 5,
+            "dungeon_types": {
+              "catacombs": { "experience": 0 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

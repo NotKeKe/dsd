@@ -11,6 +11,7 @@ import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.mc.McChatListener
 import com.notkeke.dsd.mc.McLeapOverlay
 import com.notkeke.dsd.ui.DsdRootScreen
+import com.notkeke.dsd.ui.OpenKeyBinding
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
@@ -69,6 +70,8 @@ object DsdMod : ClientModInitializer {
                 KeyMapping.Category.MISC,
             ),
         )
+        // The stored binding wins over the default above (rebinding in General must survive a restart).
+        OpenKeyBinding.apply(configStore.config.ui.openKey)
 
         ClientTickEvents.END_CLIENT_TICK.register { _ ->
             ticks++

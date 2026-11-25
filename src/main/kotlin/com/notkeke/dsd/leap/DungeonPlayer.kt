@@ -11,19 +11,21 @@ import com.notkeke.dsd.core.text.TextColor
  * @property color chat colour of the class (the card background/title colour when `leap.colorStyle`).
  * @property defaultQuadrant quadrant the ODIN sorting puts the class in (0 top-left, 1 top-right,
  *   2 bottom-left, 3 bottom-right) — ARCHER→0, BERSERK→1, HEALER→2, MAGE→3, TANK→3.
- * @property priority ODIN sorting order: lower fills its quadrant first (BERSERK, TANK, then the rest).
+ * @property priority ascending class order (`docs/spec/leap.md` §2): ARCHER, BERSERK, HEALER, MAGE,
+ *   TANK. When several classes claim one default quadrant, the lower priority defends it, so MAGE
+ *   keeps quadrant 3 and TANK has to wait for the second round.
  */
 enum class DungeonClass(
     val color: TextColor,
     val defaultQuadrant: Int,
     val priority: Int,
 ) {
-    ARCHER(TextColor.GOLD, 0, 2),
-    BERSERK(TextColor.DARK_RED, 1, 0),
+    ARCHER(TextColor.GOLD, 0, 0),
+    BERSERK(TextColor.DARK_RED, 1, 1),
     HEALER(TextColor.LIGHT_PURPLE, 2, 2),
-    MAGE(TextColor.AQUA, 3, 2),
-    TANK(TextColor.DARK_GREEN, 3, 1),
-    EMPTY(TextColor.WHITE, 0, 0),
+    MAGE(TextColor.AQUA, 3, 3),
+    TANK(TextColor.DARK_GREEN, 3, 4),
+    EMPTY(TextColor.WHITE, 0, 5),
     ;
 
     /** `true` for the five real classes, `false` for [EMPTY]. */

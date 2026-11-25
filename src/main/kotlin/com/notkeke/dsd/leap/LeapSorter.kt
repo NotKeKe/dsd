@@ -6,7 +6,8 @@ import com.notkeke.dsd.core.config.LeapSorting
  * Orders the parsed teammates into the four leap-menu slots.
  *
  * Ported from Odin (BSD-3-Clause) — see NOTICE. The `ODIN` mode is Odin's `odinSorting`: every player
- * tries their class's default quadrant first, and whoever finds it taken waits for the second round,
+ * tries their class's default quadrant in ascending class order (ARCHER, BERSERK, HEALER, MAGE, TANK —
+ * see [DungeonClass.priority]), so MAGE defends quadrant 3 and TANK has to wait for the second round,
  * which fills the still-empty quadrants in order. Every mode returns exactly four entries so the
  * overlay can address quadrants by index; missing players are [DungeonPlayer.EMPTY].
  */
