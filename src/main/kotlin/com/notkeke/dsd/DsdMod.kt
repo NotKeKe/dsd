@@ -1,6 +1,7 @@
 package com.notkeke.dsd
 
 import com.mojang.blaze3d.platform.InputConstants
+import com.mojang.brigadier.arguments.StringArgumentType
 import com.notkeke.dsd.autofill.AutofillFeature
 import com.notkeke.dsd.block.BlockFeature
 import com.notkeke.dsd.core.chat.ChatBus
@@ -25,6 +26,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
@@ -50,6 +52,13 @@ object DsdMod : ClientModInitializer {
 
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /**
+     * A screen opened straight from a chat command is wiped by the chat screen closing itself right
+     * after the command runs, so the actual `setScreen` happens on the next client tick.
+     */
+    private var pendingScreen: Screen? = null
+    private var pendingOpen = false
+
     /** Hypixel accepts any well-formed UUID; this one only exists to validate an API key. */
     private const val KEY_PROBE_UUID: String = "00000000000000000000000000000000"
 
@@ -74,12 +83,21 @@ object DsdMod : ClientModInitializer {
         DsdRootScreen.keyTester = { key -> ioScope.launch { testApiKey(key) } }
 
         // The only entry point the user needs: `/dsd` opens the settings UI.
+        // `/dsd search <name>` is the one retained sub-command (the UI has a Search page too).
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
                 literal("dsd").executes {
                     openUi(null)
                     1
-                },
+                }.then(
+                    literal("search").then(
+                        argument("name", StringArgumentType.word()).executes { context ->
+                            val name = StringArgumentType.getString(context, "name")
+                            ioScope.launch { StatsFeature.search(name) }
+                            1
+                        },
+                    ),
+                ),
             )
         }
 
@@ -94,6 +112,12 @@ object DsdMod : ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register { _ ->
             ticks++
+            if (pendingOpen) {
+                pendingOpen = false
+                val parent = pendingScreen
+                pendingScreen = null
+                Dsd.mc.gui.setScreen(DsdRootScreen.create(parent))
+            }
             if (ticks % 20 == 0) {
                 configStore.flushIfDirty()
             }
@@ -112,9 +136,10 @@ object DsdMod : ClientModInitializer {
         }
     }
 
-    /** Opens the settings UI, optionally with a parent screen (used by ModMenu later). */
+    /** Opens the settings UI (deferred to the next tick so a closing chat screen cannot undo it). */
     fun openUi(parent: Screen?) {
-        Dsd.mc.gui.setScreen(DsdRootScreen.create(parent))
+        pendingScreen = parent
+        pendingOpen = true
     }
 
     /**

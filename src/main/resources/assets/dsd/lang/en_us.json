@@ -9,10 +9,15 @@
   "dsd.category.autofill": "AutoFill",
 
   "dsd.option.ui.open_key": "Open UI keybind",
-  "dsd.option.ui.open_key.tooltip": "Key identifier used by the Right Shift shortcut, e.g. key.keyboard.right.shift.",
-  "dsd.option.ui.debug_sample_stats": "Debug: render sample stats",
-  "dsd.option.ui.debug_sample_stats.tooltip": "Prints a sample stats block to chat. No network access.",
+  "dsd.option.ui.open_key.tooltip": "Click and press the key you want to use to open this menu.",
+  "dsd.option.ui.debug_sample_stats": "Show sample stats",
+  "dsd.option.ui.debug_sample_stats.tooltip": "Prints a sample stats block to chat so you can check the layout. No network access.",
   "dsd.option.general.version": "DSD version %s",
+
+  "dsd.keybind.title": "Press a key",
+  "dsd.keybind.press": "Press the key that should open the settings UI.",
+  "dsd.keybind.current": "Current: %s",
+  "dsd.keybind.cancel": "Escape to cancel",
 
   "dsd.option.api.key": "API key",
   "dsd.option.api.key.tooltip": "Stored locally in config/dsd/config.json and never shown in full.",
@@ -58,6 +63,7 @@
   "dsd.button.manage_list": "Manage list",
   "dsd.button.manage_rules": "Manage rules",
   "dsd.button.change": "Change",
+  "dsd.button.show": "Show",
   "dsd.button.clear": "Clear",
   "dsd.button.test": "Test",
   "dsd.button.open": "Open",

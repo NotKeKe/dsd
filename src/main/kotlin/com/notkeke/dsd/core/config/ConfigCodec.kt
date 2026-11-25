@@ -74,7 +74,6 @@ object ConfigCodec {
             ui = migrated.obj("ui")?.let { section ->
                 UiConfig(
                     openKey = section.str("openKey", defaults.ui.openKey),
-                    debugSampleStats = section.bool("debugSampleStats", defaults.ui.debugSampleStats),
                 )
             } ?: defaults.ui,
         )

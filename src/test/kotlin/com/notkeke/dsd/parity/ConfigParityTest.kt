@@ -64,7 +64,6 @@ class ConfigParityTest {
         assertEquals(100, config.autofill.commandDelayMs)
 
         assertEquals("key.keyboard.right.shift", config.ui.openKey)
-        assertFalse(config.ui.debugSampleStats)
     }
 
     @Test
@@ -121,7 +120,7 @@ class ConfigParityTest {
                 matchMode = MatchMode.CONTAINS,
                 commandDelayMs = 250,
             ),
-            ui = UiConfig(openKey = "key.keyboard.g", debugSampleStats = true),
+            ui = UiConfig(openKey = "key.keyboard.g"),
         )
 
         val decoded = ConfigCodec.decode(ConfigCodec.encode(original))
@@ -166,7 +165,7 @@ class ConfigParityTest {
                              "trigger": "Starting in 3 seconds.", "enabled": true } ],
                 "matchMode": "CONTAINS", "commandDelayMs": 250
               },
-              "ui": { "openKey": "key.keyboard.g", "debugSampleStats": true }
+              "ui": { "openKey": "key.keyboard.g" }
             }
         """.trimIndent()
 
@@ -189,7 +188,6 @@ class ConfigParityTest {
         )
         assertEquals(MatchMode.CONTAINS, config.autofill.matchMode)
         assertEquals("key.keyboard.g", config.ui.openKey)
-        assertTrue(config.ui.debugSampleStats)
     }
 
     @Test

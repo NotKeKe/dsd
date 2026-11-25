@@ -5,11 +5,15 @@ adds the "Configure" button. Everything is English.
 
 ## Entry points
 
-* `/dsd` (client command, no arguments) → open the config screen.
-* Right Shift keybind (`ui.openKey`, rebindable in General).
+* `/dsd` (client command) → open the config screen.
+* `/dsd search <player>` → print that player's stats block (the same pipeline as the UI search page).
+* Right Shift keybind (`ui.openKey`, click-to-bind in General).
 * ModMenu "Configure" button (only when ModMenu is installed).
 * No other commands exist. If YACL is missing at runtime, show one chat line
   `DSD> Install YACL to use the settings UI.` and keep every other feature working.
+
+Opening a screen from a chat command must be deferred to the next client tick: the chat screen clears
+the current screen right after the command runs and would otherwise swallow it.
 
 ## Masking rule (owner requirement)
 
@@ -20,8 +24,9 @@ the masked value as placeholder; Save stores it, Clear empties it.
 ## Categories (tabs)
 
 1. **General**
-   * open UI keybind
-   * `Debug: render sample stats` (prints the fixture stats block to chat, no network)
+   * open-UI keybind as a **click-to-bind** button: pressing it opens a capture screen, the next key
+     press becomes the binding (Escape cancels) and the button always shows the binding in effect
+   * `Show sample stats` action button — prints the fixture stats block to chat, no network access
    * version label
 2. **API**
    * masked key + Change/Save/Clear

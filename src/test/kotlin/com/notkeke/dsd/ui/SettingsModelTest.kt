@@ -50,8 +50,6 @@ class SettingsModelTest {
     @Test
     fun `every user-editable config field appears exactly once`() {
         val expected = setOf(
-            "ui.openKey",
-            "ui.debugSampleStats",
             "api.key",
             "api.cacheTtlSeconds",
             "stats.onPartyFinderJoin",
@@ -86,8 +84,6 @@ class SettingsModelTest {
 
     @Test
     fun `every category exposes the exact kinds the screen maps`() {
-        assertEquals(OptionKind.TEXT, option("ui.openKey").kind)
-        assertEquals(OptionKind.BOOLEAN, option("ui.debugSampleStats").kind)
         assertEquals(OptionKind.TEXT, option("api.key").kind)
         assertEquals(OptionKind.SLIDER, option("api.cacheTtlSeconds").kind)
         assertEquals(OptionKind.BOOLEAN, option("stats.onPartyFinderJoin").kind)
@@ -209,12 +205,9 @@ class SettingsModelTest {
     }
 
     @Test
-    fun `the open key field rejects blank input and trims valid keys`() {
-        val spec = typed<TextOptionSpec>("ui.openKey")
-        spec.setter("   ")
-        assertEquals("key.keyboard.right.shift", config.ui.openKey)
-        spec.setter("  key.keyboard.f  ")
-        assertEquals("key.keyboard.f", config.ui.openKey)
+    fun `the open keybind is a click-to-bind action, not a text field`() {
+        assertEquals(OptionKind.ACTION, option("action.general.changeKey").kind)
+        assertEquals("dsd.option.ui.open_key", option("action.general.changeKey").labelKey)
     }
 
     @Test

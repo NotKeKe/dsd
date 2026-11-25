@@ -142,20 +142,10 @@ object SettingsModel {
     )
 
     private fun general(config: DsdConfig): List<OptionSpec> = listOf(
-        TextOptionSpec(
-            id = "ui.openKey",
-            labelKey = "dsd.option.ui.open_key",
-            descriptionKey = "dsd.option.ui.open_key.tooltip",
-            getter = { config.ui.openKey },
-            setter = { raw -> raw.trim().takeIf { it.isNotEmpty() }?.let { config.ui.openKey = it } },
-        ),
-        BooleanOptionSpec(
-            id = "ui.debugSampleStats",
-            labelKey = "dsd.option.ui.debug_sample_stats",
-            descriptionKey = "dsd.option.ui.debug_sample_stats.tooltip",
-            getter = { config.ui.debugSampleStats },
-            setter = { config.ui.debugSampleStats = it },
-        ),
+        // Click-to-bind: the screen opens KeybindCaptureScreen, the user presses a key, and the
+        // button label always shows the binding currently in effect.
+        ActionOptionSpec("${ACTION_PREFIX}general.changeKey", "dsd.option.ui.open_key"),
+        ActionOptionSpec("${ACTION_PREFIX}general.sampleStats", "dsd.option.ui.debug_sample_stats"),
     )
 
     private fun api(config: DsdConfig): List<OptionSpec> = listOf(

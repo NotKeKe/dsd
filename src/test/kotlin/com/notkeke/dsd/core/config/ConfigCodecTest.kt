@@ -11,7 +11,7 @@ class ConfigCodecTest {
     fun `empty json yields documented defaults`() {
         val config = ConfigCodec.decode("")
 
-        assertEquals(1, config.schemaVersion)
+        assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
         assertEquals("", config.api.key)
         assertEquals(180, config.api.cacheTtlSeconds)
         assertTrue(config.stats.onPartyFinderJoin)
@@ -54,7 +54,7 @@ class ConfigCodecTest {
                 matchMode = MatchMode.CONTAINS,
                 commandDelayMs = 250,
             ),
-            ui = UiConfig(openKey = "key.keyboard.g", debugSampleStats = true),
+            ui = UiConfig(openKey = "key.keyboard.g"),
         )
 
         val decoded = ConfigCodec.decode(ConfigCodec.encode(original))

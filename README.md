@@ -51,6 +51,10 @@ install it.
 4. Play. Party finder joins print stats automatically; open the Spirit Leap menu in a dungeon to see
    the leap cards.
 
+`/dsd` opens the settings UI, and `/dsd search <player>` prints a stats block for any player without
+opening the UI. The open-UI key (default Right Shift) is a click-to-bind control on the General page:
+click it, press the key you want, done.
+
 Your API key's prefix is shown for recognition only (`abcde********`); the full key is never
 displayed again.
 

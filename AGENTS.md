@@ -43,7 +43,7 @@ Additional binding decisions taken with the owner:
 | Mod identity | id `dsd`, package `com.notkeke.dsd`, config dir `config/dsd/` |
 | UI | YACL (`3.9.7+26.2-fabric`) as the **soft** dependency; ModMenu entry point optional |
 | UI language | English |
-| Command surface | exactly one client command: `/dsd` → opens the settings UI |
+| Command surface | `/dsd` opens the settings UI; `/dsd search <player>` prints a stats block. Nothing else. |
 | API key storage | plaintext in `config/dsd/config.json` (like DSD), masked everywhere else |
 | Mixins | **none planned** — Fabric API events only. Adding a mixin requires lead approval. |
 
@@ -104,7 +104,8 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
 
 ## 4. Runtime behaviour contract
 
-* `/dsd`, Right Shift and (if installed) ModMenu open the settings UI. Nothing else is a command.
+* `/dsd`, `/dsd search <player>`, Right Shift (click-to-bind `ui.openKey`) and (if installed) ModMenu
+  open/use the settings UI. No other commands exist.
 * Settings live in `config/dsd/config.json` (schema shown in the plan/README). Writes are atomic
   (temp file + move) and debounced; `schemaVersion` drives migrations.
 * The API key is never logged, never echoed in full, never committed. UI shows
@@ -268,7 +269,9 @@ Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.g
 - [x] Phase 5 — autofill
 - [x] Phase 6 — YACL UI + editor screens + ModMenu
 - [x] Phase 7 — integration, review, v1.0.0
+- [x] v1.1.0 — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
+  click-to-bind keybind, real "Show sample stats" button, config schema v2
 
-Known follow-ups (not blocking v1.0.0): unify the Mojang UUID resolver used by `block/` and `stats/`;
+Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
 gametest CI job (Linux + Xvfb) is not set up.

@@ -74,7 +74,6 @@ data class AutofillConfig(
 
 data class UiConfig(
     var openKey: String = "key.keyboard.right.shift",
-    var debugSampleStats: Boolean = false,
 )
 
 /**
@@ -93,6 +92,6 @@ data class DsdConfig(
     var ui: UiConfig = UiConfig(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 1
+        const val CURRENT_SCHEMA: Int = 2
     }
 }

@@ -15,6 +15,9 @@ object SchemaMigration {
         if (version >= DsdConfig.CURRENT_SCHEMA) return root
 
         // v0 (no version) -> v1: pure addition of defaults, nothing to move.
+        // v1 -> v2: `ui.debugSampleStats` was removed (it was a toggle that never triggered anything;
+        // the General page exposes an explicit "Show sample stats" button instead). Unknown keys are
+        // ignored by the decoder, so the old field simply disappears on the next save.
         return root
     }
 }

@@ -25,7 +25,7 @@ data class LeapConfig(var template: String = "Leaped to {name}", var channel: Le
 data class AutofillRule(var itemId: String = "", var targetCount: Int = 1, var trigger: String = "", var enabled: Boolean = true)
 data class AutofillConfig(var rules: MutableList<AutofillRule>, var matchMode: MatchMode = MatchMode.EXACT,
                           var commandDelayMs: Int = 100)
-data class UiConfig(var openKey: String = "key.keyboard.right.shift", var debugSampleStats: Boolean = false)
+data class UiConfig(var openKey: String = "key.keyboard.right.shift")
 ```
 
 Config access: `ConfigStore.config: DsdConfig` (read), `ConfigStore.update { … }`, `markDirty()`,

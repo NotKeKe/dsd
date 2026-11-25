@@ -4,6 +4,7 @@ import com.notkeke.dsd.Dsd
 import com.notkeke.dsd.DsdMod
 import com.notkeke.dsd.core.config.DsdConfig
 import com.notkeke.dsd.core.util.Mask
+import com.notkeke.dsd.stats.StatsFeature
 import com.notkeke.dsd.ui.screens.ApiKeyScreen
 import com.notkeke.dsd.ui.screens.AutofillScreen
 import com.notkeke.dsd.ui.screens.BlockListScreen
@@ -188,18 +189,24 @@ object DsdConfigScreen {
     private fun actionOption(spec: ActionOptionSpec, config: DsdConfig, configParent: Screen?): Option<*> =
         ButtonOption.createBuilder()
             .name(Component.translatable(spec.labelKey))
-            .text(buttonText(spec.id))
+            .text(buttonText(spec.id, config))
             .also { builder -> describe(spec) { builder.description(it) } }
             .action { screen, _ -> runAction(spec.id, screen, config, configParent) }
             .build()
 
-    private fun buttonText(id: String): Component = when (id) {
+    private fun buttonText(id: String, config: DsdConfig): Component = when (id) {
         "action.api.changeKey" -> Component.translatable("dsd.button.change")
         "action.api.clearKey" -> Component.translatable("dsd.button.clear")
         "action.api.testKey" -> Component.translatable("dsd.button.test")
         "action.stats.search" -> Component.translatable("dsd.button.search")
+        // Click-to-bind control: the button itself displays the binding, so pressing it starts capture.
+        "action.general.changeKey" -> Component.literal(prettyKey(config.ui.openKey))
+        "action.general.sampleStats" -> Component.translatable("dsd.button.show")
         else -> Component.translatable("dsd.button.open")
     }
+
+    private fun prettyKey(raw: String): String =
+        raw.removePrefix("key.keyboard.").removePrefix("key.mouse.").uppercase()
 
     private fun runAction(id: String, screen: YACLScreen, config: DsdConfig, configParent: Screen?) {
         // Persist whatever the user already changed before navigating away (YACL keeps values
@@ -207,6 +214,12 @@ object DsdConfigScreen {
         applyPending(screen)
 
         when (id) {
+            "action.general.changeKey" ->
+                Dsd.mc.gui.setScreen(KeybindCaptureScreen(configParent, config.ui.openKey))
+
+            "action.general.sampleStats" ->
+                StatsFeature.debugRenderSample()
+
             "action.api.changeKey" ->
                 Dsd.mc.gui.setScreen(ApiKeyScreen(screen, configParent, config))
 
