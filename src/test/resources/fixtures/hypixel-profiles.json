@@ -1,0 +1,172 @@
+{
+  "success": true,
+  "profiles": [
+    {
+      "profile_id": "0f0e0d0c-0b0a-4908-8706-050403020100",
+      "cute_name": "Zucchini",
+      "selected": false,
+      "game_mode": "ironman",
+      "members": {
+        "3f2a1c0b9d8e4f7a6b5c4d3e2f1a0b9c": {
+          "dungeons": {
+            "dungeon_types": {
+              "catacombs": {
+                "experience": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "profile_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "cute_name": "Mango",
+      "selected": true,
+      "game_mode": "normal",
+      "members": {
+        "3f2a1c0b9d8e4f7a6b5c4d3e2f1a0b9c": {
+          "leveling": {
+            "experience": 1234
+          },
+          "dungeons": {
+            "dungeon_types": {
+              "catacombs": {
+                "experience": 669809640,
+                "fastest_time": {
+                  "1": 94000,
+                  "2": 231000,
+                  "7": 612000
+                },
+                "fastest_time_s": {
+                  "1": 95000,
+                  "2": 236000
+                },
+                "fastest_time_s_plus": {
+                  "1": 96000,
+                  "7": 640000
+                },
+                "milestone_completions": {
+                  "1": 42,
+                  "2": 30,
+                  "3": 18,
+                  "total": 90
+                },
+                "best": {
+                  "1": 71000,
+                  "2": 180000,
+                  "3": 402000
+                },
+                "tier_completions": {
+                  "1": 42,
+                  "2": 30,
+                  "3": 18
+                }
+              },
+              "master_catacombs": {
+                "experience": 0,
+                "fastest_time": {
+                  "1": 312000,
+                  "2": 498000
+                },
+                "fastest_time_s": {
+                  "1": 318000
+                },
+                "fastest_time_s_plus": {
+                  "1": 322000
+                },
+                "milestone_completions": {
+                  "1": 12,
+                  "2": 7,
+                  "total": 19
+                },
+                "best": {
+                  "1": 250000
+                },
+                "tier_completions": {
+                  "1": 12,
+                  "2": 7
+                }
+              }
+            },
+            "player_classes": {
+              "archer": {
+                "experience": 1821809640
+              },
+              "berserker": {
+                "experience": 790140
+              },
+              "healer": {
+                "experience": 3350890
+              },
+              "mage": {
+                "experience": 59059640
+              },
+              "tank": {
+                "experience": 669809640
+              }
+            },
+            "secrets": 1234,
+            "selected_dungeon_class": "archer"
+          },
+          "accessory_bag_storage": {
+            "highest_magical_power": 1234,
+            "bag_upgrades_purchased": 3
+          },
+          "inventory": {
+            "inv_contents": {
+              "type": 0,
+              "data": "H4sIAAAAAAACCs3TQWvbMBQH8Je22xKXtF0HY7v5MnbIJXSkY7kZ28Qijh1kQ8jJKLaWidhSkNW1/kT+Hv5k09IxpzSF7LaThPR4+v1BzwDoQYcZAPC6Cycsg48F4zSV5Lsac6p+UMkUTcp7IbMOvLLFHVcdA04VWRtw6T4oSSylJFvdKVo+Nug7Fp4mtm8tZyF2wYA3GSu3Oam6cBaQgsJVU48cIjemrQ8LIWkPzny9dDWiA9dN/dUhBVnTsdnUZDAaDvX5n9atbSXuj/QYsYtnKLDiEB/A9DUmplI3JkrIJ5IPWmLr+OY+52Y0/PTfeq5bD5OCJ+SBHom6mixxOEWBGyM7WViBc4D2rqm/TSopNvoRxVJzQXj2BDho6ltrxXKmqrE5keSn3piRjlFoKm3qHKOJF5u2j+zpX/Nlay51182R4Atku0k0x9byJe5bzUUpNaOtJNVz7Od9bFv3MvR9C12LPKP8n6ai6y3nLkZh0IML8vhsUqZS5Plvzin00Gzuh5EugPPIs5xwoXPhOfQXKPZcnEQecv1DMc91Dq/a6jkVfC/gybNBurkd7r4Q4ormOVtTnu5uVoMvuxGDX8A8jr0MBAAA"
+            },
+            "inv_armor": {
+              "type": 0,
+              "data": "H4sIAAAAAAACCo2SUY/SQBSFLy5GtjFBXXVXE82YaHzYfeiCiPJWSlOI3bLZNvvaDPTSTtJOyXSI7i/q/+gvc0pZhMgDr/fO3HO+nKMBnEKDaQDQbMETFsJ5yjjOBV3IQYJUxiiCWZbJvAFPzWzFZUODE0kjDdrWHymoIaVgs5XEvP7+3Lu9m7h2MJxOfQ80eBayfJnQhxY0XZoitMviu7cUjEdkWJ09haaTCWwpAyfwWS2NGUuYfBiQ3VekLLAsEs+1jF/woiz63hIxHKgxvez04ENZ/PBjlhMmMSVzyskMicBFJiIMP6nTtbf3/6MlGEVK5Vi6tmuZd1M3cCzbVpSHAF+XRc9VKhn/mhNnc36P8lz5NwWTZERTGmFN0dW/wIVaTLjEJGER8vl6M7u81nWALcPHfwwcKwSFHMxjzKUyIfFIjpcbDnNsef6tY/jWAZK3uyTmVmKP5V1ZhAqSZZzcXym7P22R/ZYxuZ/AWRWTFMgjGdeM33R4pYZjpMnjqNvRt2g7zYuyJEQexJikKI9kemO45sRy/cCeOiPLDcaWc2P5B7guqpbxOUMuib0WIuO10B5ZZX+EC+T5JqHrTrdqb/+GclpPejpcqeY93hpmfJVXm74tKFelVdGR3TyrFP8CyPFHm3EDAAA="
+            },
+            "ender_chest_contents": {
+              "type": 0,
+              "data": "H4sIAAAAAAACCuNiYOBkYMzkYgABAKAhIboNAAAA"
+            },
+            "backpack_contents": {
+              "0": {
+                "type": 0,
+                "data": "H4sIAAAAAAACCuNiYOBkYMzkYgABAKAhIboNAAAA"
+              }
+            }
+          },
+          "pets_data": {
+            "pets": [
+              {
+                "type": "SPIRIT",
+                "exp": 12345678,
+                "active": false,
+                "tier": "LEGENDARY",
+                "heldItem": null
+              },
+              {
+                "type": "ENDER_DRAGON",
+                "exp": 98765432,
+                "active": false,
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_TIER_BOOST"
+              },
+              {
+                "type": "GOLDEN_DRAGON",
+                "exp": 250000000,
+                "active": true,
+                "tier": "LEGENDARY",
+                "heldItem": null
+              }
+            ]
+          },
+          "loadout": {
+            "armor": {
+              "1": {}
+            }
+          },
+          "collection": {
+            "DUNGEON_SECRETS": 1234
+          }
+        }
+      }
+    }
+  ]
+}
