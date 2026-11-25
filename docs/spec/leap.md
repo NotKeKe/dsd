@@ -1,0 +1,80 @@
+# Port spec — Leap menu
+
+The menu and its behaviour come from Odin's `LeapMenu` (BSD-3-Clause, adapted — see `NOTICE`).
+The **only** behavioural change: clicking a player also sends the user's configured message.
+
+## 1. Teammates
+
+Source: the player-info (tab) list. Each display name line is parsed by
+
+```
+^\[(\d+)] (?:\[\w+] )*(\w+) .*?\((\w+)(?: (\w+))*\)$
+```
+
+Group 1 = dungeon level, group 2 = name, group 3 = class, group 4 = class level.
+
+`isDead` when the class token is `DEAD`. The local player is excluded. `DungeonPlayer(name, clazz,
+level, isDead)` where `clazz` is `ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY`.
+
+## 2. Sorting (`leap.sorting`)
+
+* `ODIN` (default): place each player in their class's default quadrant (ARCHER→0, BERSERK→1,
+  HEALER→2, MAGE→3, TANK→3) in ascending class priority; players whose quadrant is taken go to a
+  second round and fill the remaining empty quadrants in order. Always returns exactly 4 entries,
+  padded with `EMPTY`.
+* `CLASS`: by class ordinal, then name.
+* `NAME`: alphabetical.
+* `CUSTOM`: by the configured custom order (names, lowercase), unknown names last.
+* `NONE`: as parsed.
+
+## 3. Overlay
+
+* Active only while the open screen is an `AbstractContainerScreen` whose title is `Spirit Leap` or
+  `Teleport to Player`, and the local player is in a dungeon.
+* Four cards, one per quadrant (200×75 logical units, scaled by `leap.scale`):
+  rounded background (class colour when `leap.colorStyle`, otherwise a translucent dark grey),
+  player head, name (or class name when only-class mode), class subtitle; `DEAD` in red.
+  Hover grows the card slightly (~5 units over ~200 ms).
+* Draw with `ScreenEvents.AFTER_INIT` → `ScreenEvents.afterForeground(screen)`; do not reuse Odin's
+  UI framework, draw directly with `GuiGraphicsExtractor` (rects + text + `blit` of the player face).
+* Mouse: `ScreenMouseEvents.allowMouseClick(screen)` — intercept clicks inside a card, act, return
+  `false`; otherwise `true`.
+* Keys: `ScreenKeyboardEvents.allowKeyPress(screen)` — mode `CORNERS` maps keys 1-4 to quadrants,
+  mode `CLASS` maps keys 1-5 to classes (ARCHER, BERSERK, HEALER, MAGE, TANK).
+* Empty slot → do nothing. Dead player → `DSD> This player is dead, can't leap.`
+
+## 4. Click behaviour
+
+1. Find the container slot index in `menu.slots[11..15]` whose `hoverName` ends with the player name
+   (case-insensitive, colour codes stripped). If none, do nothing (log at debug).
+2. Perform the real leap: `interactionManager.clickSlot(menu.containerId, slotIndex, 0, PICKUP, player)`.
+3. If `leap.sendOnClick`, send the template message: replace `{name}` with the player name and send it
+   to `leap.channel` (`PARTY` → `/pc <msg>`, `CHAT` → plain chat).
+4. De-duplicate: ignore repeat activations for the same player within 500 ms.
+
+## 5. Template
+
+Default: `Leaped to {name}`. Validation: must contain the literal `{name}`; `{}`-style formatting of
+other tokens must **not** be interpreted (no `String.format`), so `{0}` stays literal text.
+`/dsd → Leap` shows the template with inline validation.
+
+## 6. Manual leaps (optional)
+
+`leap.announceOnManualLeap` (default `false`): when chat says `You have teleported to <name>!` and the
+player is in a dungeon, send the template message — this reproduces DSD's original leap notify.
+
+## 7. Party tracking
+
+Port Odin's party chat parser (`PartyTracker`) so future features and the UI can show party state:
+join/leave/kick/offline-kick/transfer/leader-disconnect/leader-rejoin/party-chat/invite/
+`Party (Leader|Moderators|Members): ...`/`You'll be partying with: ...`/party-finder queue/dungeon join.
+Keep `members`, `partyLeader`, `isInParty`, `isLeader(localName)`.
+
+## 8. Public API (pure)
+
+```kotlin
+object TeammateParser { fun parseTabLine(line: String): DungeonPlayer? }
+object LeapSorter { fun sort(players: List<DungeonPlayer>, mode: LeapSorting, customOrder: List<String>): List<DungeonPlayer> }
+object LeapTemplate { fun render(template: String, name: String): String; fun validate(template: String): Boolean }
+class PartyTracker { fun onChat(line: String) ; val members: List<String>; val partyLeader: String?; val isInParty: Boolean }
+```

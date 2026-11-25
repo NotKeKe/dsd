@@ -14,6 +14,8 @@ base {
 
 repositories {
     mavenCentral()
+    maven("https://maven.isxander.dev/releases") { name = "Xander Maven" }
+    maven("https://maven.terraformersmc.com/") { name = "TerraformersMC" }
 }
 
 dependencies {
@@ -22,6 +24,10 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("loader_version")}")
     implementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
+
+    // Optional integrations: soft dependencies, never bundled. Users install them separately.
+    compileOnly("dev.isxander:yet-another-config-lib:${property("yacl_version")}")
+    compileOnly("com.terraformersmc:modmenu:${property("modmenu_version")}")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")

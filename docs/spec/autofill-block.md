@@ -1,0 +1,76 @@
+# Port spec — AutoFill and Block list
+
+## AutoFill (DSD `src/auto_fill`)
+
+### Rules
+```jsonc
+{ "itemId": "ENDER_PEARL", "targetCount": 16, "trigger": "Starting in 3 seconds.", "enabled": true }
+```
+* `itemId` is normalised to upper case, no default rules.
+* `targetCount >= 1`; `trigger` must be non-empty.
+* Rules are ordered by insertion; that order is the display order and is persisted.
+* No rule reload semantics (the config object is the single source of truth).
+
+### Trigger matching (`autofill.matchMode`)
+* `EXACT` (default, DSD semantics): the normalised chat text equals the trigger after trimming.
+* `CONTAINS`: the trigger appears anywhere in the normalised text.
+* Matching is case-sensitive and has no wildcards/regex.
+* Every chat line is examined (system chat and player chat), not only party-finder lines.
+
+### Inventory scan
+* Main inventory only: 36 slots (hotbar + main), armour/offhand/ender chest excluded.
+* Identity resolution, first match wins:
+  1. Skyblock id from `custom_data.id` (`skyblock:XXX` stripped, upper-cased),
+  2. `item_name`/`custom_name` translate key starting with `skyblock:`,
+  3. legacy `ExtraAttributes.id`,
+  4. fallback: vanilla registry id (`ENDER_PEARL` → `minecraft:ender_pearl`).
+* Stacks count by their stack size.
+
+### Refill
+```
+if current < target:
+    send "/gfs <ITEM_ID> <target - current>"
+    print "DSD (AutoFill)> <ITEM_ID>: <current>/<target>, gfs <ITEM_ID> <need>"
+```
+* Multiple rules may fire for one message; disabled rules and satisfied rules are skipped.
+* `autofill.commandDelayMs` (default 100) between two `/gfs` commands in the same message.
+* Serialise handling of one chat line (a lock) so a duplicate event cannot double-send.
+* Inventory read failure: skip that rule, log, no chat error.
+* No cooldown beyond the above; repeated identical chat lines trigger again (DSD behaviour).
+
+## Block list (DSD `src/user_block`)
+
+### Entries
+```jsonc
+{ "uuid": "…", "name": "steve", "reason": "", "addedAt": "2026-11-25T10:32:09Z" }
+```
+* `name` stored lower-case; add is upsert by uuid; display keeps insertion order.
+* Adding resolves the UUID through Mojang (same client as stats, cached).
+* Removal accepts a name or a UUID (fixes DSD's "renamed player cannot be removed" bug).
+
+### Enforcement
+On a party-finder join (`PartyFinderJoin` event), when `block.autoKick`:
+1. Resolve the joiner's UUID (cached).
+2. If not on the list → do nothing.
+3. If `block.sendKickLine`, send party chat:
+   `/pc Kicking <name>, reason: "<reason | "You are on the block list"> (added at <yyyy-MM-dd HH:mm ZZZ>)"`
+   using the stored reason when non-empty and `block.informReason`, otherwise the default.
+4. Wait 5 ticks, then `/party kick <name>`.
+5. Never kick the local player. A Mojang failure means "not blocked" (log only).
+
+Blocking does not affect stats display, leap or auto-fill (DSD ran both hooks; keep that).
+
+## Public API (pure)
+
+```kotlin
+object TriggerMatcher { fun matches(rule: AutofillRule, chatText: String, mode: MatchMode): Boolean }
+object AutofillPlanner { fun plan(rules: List<AutofillRule>, counts: Map<String, Int>): List<Refill> }
+class BlockList(entries: List<BlockEntry>) {
+    fun add(uuid: String, name: String, reason: String, addedAt: String)
+    fun remove(nameOrUuid: String): Boolean
+    fun find(byName: String): BlockEntry?
+    fun find(byUuid: String): BlockEntry?
+    val entries: List<BlockEntry>
+}
+object KickLine { fun text(name: String, reason: String?, informReason: Boolean, addedAt: Instant): String }
+```

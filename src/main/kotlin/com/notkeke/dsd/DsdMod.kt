@@ -1,6 +1,11 @@
 package com.notkeke.dsd
 
 import com.mojang.blaze3d.platform.InputConstants
+import com.notkeke.dsd.core.chat.ChatBus
+import com.notkeke.dsd.core.config.ConfigStore
+import com.notkeke.dsd.core.net.HttpClient
+import com.notkeke.dsd.core.net.JdkHttpClient
+import com.notkeke.dsd.mc.McChatListener
 import com.notkeke.dsd.ui.DsdRootScreen
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
@@ -12,10 +17,29 @@ import net.minecraft.client.gui.screens.Screen
 
 object DsdMod : ClientModInitializer {
 
+    /** Persisted configuration; also the single source of truth for the UI and every feature. */
+    lateinit var configStore: ConfigStore
+        private set
+
+    /** Shared HTTP seam (faked in tests). */
+    lateinit var httpClient: HttpClient
+        private set
+
+    /** Normalised live chat fan-out. */
+    val chatBus: ChatBus = ChatBus()
+
     private lateinit var openUiKey: KeyMapping
+
+    private var ticks = 0
 
     override fun onInitializeClient() {
         Dsd.logger.info("[{}] initializing", Dsd.NAME)
+
+        configStore = ConfigStore(Dsd.configDir.resolve("config.json"))
+        configStore.load()
+        httpClient = JdkHttpClient()
+
+        McChatListener.register(chatBus)
 
         // The only entry point the user needs: `/dsd` opens the settings UI.
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
@@ -36,7 +60,11 @@ object DsdMod : ClientModInitializer {
             ),
         )
 
-        ClientTickEvents.END_CLIENT_TICK.register {
+        ClientTickEvents.END_CLIENT_TICK.register { _ ->
+            ticks++
+            if (ticks % 20 == 0) {
+                configStore.flushIfDirty()
+            }
             while (openUiKey.consumeClick()) {
                 openUi(null)
             }
