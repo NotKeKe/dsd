@@ -1,0 +1,31 @@
+# Gradle / build output
+build/
+.gradle/
+out/
+*.hprof
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Dev run directories (contain game logs, options, and local configs)
+run/
+runs/
+logs/
+
+# Local config / secrets must never be committed
+config/
+*.env
+.env
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

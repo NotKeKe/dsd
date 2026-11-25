@@ -1,0 +1,10 @@
+{
+  "key.dsd.open_ui": "Open DSD settings",
+  "dsd.title": "DSD",
+  "dsd.category.general": "General",
+  "dsd.category.api": "API",
+  "dsd.category.stats": "Stats Display",
+  "dsd.category.block": "Block List",
+  "dsd.category.leap": "Leap",
+  "dsd.category.autofill": "AutoFill"
+}

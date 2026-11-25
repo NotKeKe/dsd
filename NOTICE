@@ -1,0 +1,32 @@
+DSD — Dungeon Stats Display (Fabric)
+Copyright 2026 NotKeKe
+
+This product includes software and specifications developed as
+"dungeon-stats-display" (DSD), Copyright 2026 NotKeKe,
+licensed under the Apache License, Version 2.0.
+  * The feature set, chat output format, colour rules, XP tables, item
+    check tables, trigger semantics and regexes were ported from DSD.
+  * Upstream: https://github.com/NotKeKe/dungeon-stats-display
+  * Modifications: the Python/Minescript implementation was rewritten as a
+    native Fabric client mod reading live game state instead of log files,
+    and its chat-command configuration was replaced by an in-game UI.
+
+This product includes software derived from "Odin",
+Copyright (c) 2025 odtheking, licensed under the BSD 3-Clause License.
+  * Architecture and implementation patterns were adapted from Odin
+    (party/tab-list chat parsers, Hypixel Skyblock data model shapes,
+    dungeon teammate parsing, leap menu sorting and slot-click behaviour),
+    then reimplemented in this project.
+  * Upstream: https://github.com/odtheking/Odin
+  * Odin's BSD 3-Clause licence text is reproduced in THIRD-PARTY-LICENSES/Odin-LICENSE.txt.
+  * This project is not affiliated with, endorsed by, or sponsored by the
+    authors of Odin. "Odin" is used only to describe the origin of the code.
+
+Third-party libraries are not bundled unless explicitly noted:
+  * Fabric API, Fabric Loader, Fabric Language Kotlin — Apache-2.0.
+  * Yet Another Config Lib (YACL) — LGPL-3.0, optional runtime dependency.
+  * ModMenu — MIT, optional runtime dependency.
+
+Hypixel and Minecraft are trademarks of their respective owners. This mod is
+not affiliated with Hypixel Inc. or Mojang Studios. Network use of the Hypixel
+API and the Mojang API is subject to their terms of service.

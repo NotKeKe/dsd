@@ -1,0 +1,261 @@
+# AGENTS.md — DSD (Fabric / Minecraft 26.2 / Kotlin)
+
+This file is the contract for every human or AI agent working in this repository. Read it fully
+before touching code. If something here conflicts with an instruction in a task, ask the lead first.
+
+---
+
+## 1. What this project is
+
+DSD (**Dungeon Stats Display**) was a Python/Minescript script for Hypixel Skyblock dungeons that was
+configured with in-game chat commands (`!dsd …`) and worked by tailing `latest.log`.
+
+This repository is the **native reimplementation**: a Fabric client mod for **Minecraft 26.2**
+(written in Kotlin, may be ported to future versions) that
+
+* ports DSD's features,
+* uses **Odin** (`github.com/odtheking/Odin`) as the code-base/architecture reference, and
+* reads **live game state** — never log files.
+
+Only features we actually change are included. Odin's other features (puzzle solvers, waypoints,
+HUD, dungeon map, terminals, Kuadra, render/ESP, …) are **out of scope**.
+
+### Owner requirements (原文整理)
+
+> 我需要你去創作一個 java mod，fabric, mc version 26.2（之後可能會換版本），可以使用 kotlin。
+> 參考 odtheking/Odin（Kotlin 基底）與 NotKeKe/dungeon-stats-display（要搬運的功能）。
+> 功能相關程式碼以 Odin 為基底，再把 DSD 的功能疊上去；最終只保留我們有異動的功能。
+> minescript 版依賴 `!dsd` 指令設定，我希望它有一個 **UI**（可以自己畫或用現成的，但不要直接複用 Odin 的），
+> UI 要**分類**，每個分類點進去後有細項可調。
+> `!dsd search` 對應 Odin 的 Dungeon → Better Party Finder → Stats display，但 DSD 多了其他檢查（pet、特殊 item），
+> 輸出顏色也不同；DSD 是 **BYOK**，所以要有 config 儲存使用者的 key。
+> leap：直接照抄 Odin 的 leap menu 與整體邏輯，但**點擊某位玩家時要在聊天欄送出使用者指定的訊息**。
+> autofill：Odin 沒有，參考 DSD 的邏輯復刻。其他 DSD 有但沒提到的功能同樣要實作。
+> 不要再讀 log，直接讀遊戲狀態。
+> 只用一個 `/dsd` 指令開啟 UI，使用者直接在 UI 上修改；**不保留 `!dsd` 或其他子指令**。
+> API key 儲存後在 UI 上只顯示**前 5 個字元**，其餘用 `*` 隱藏。
+> 用 git 做版控，避免奇怪的事情發生。
+
+Additional binding decisions taken with the owner:
+
+| Topic | Decision |
+|---|---|
+| Mod identity | id `dsd`, package `com.notkeke.dsd`, config dir `config/dsd/` |
+| UI | YACL (`3.9.7+26.2-fabric`) as the **soft** dependency; ModMenu entry point optional |
+| UI language | English |
+| Command surface | exactly one client command: `/dsd` → opens the settings UI |
+| API key storage | plaintext in `config/dsd/config.json` (like DSD), masked everywhere else |
+| Mixins | **none planned** — Fabric API events only. Adding a mixin requires lead approval. |
+
+---
+
+## 2. Layering rules (hard rules)
+
+```
+Minecraft events ─► mc/ adapters ─► core/ + feature packages (pure) ─► RichText ─► mc/ adapter ─► chat
+                                          ▲
+                              ConfigStore (Gson) ◄── ui/ (YACL screens, editor screens)
+```
+
+1. **`core/`, `stats/`, `leap/`, `block/`, `autofill/` and `ui/*Model.kt` must not import `net.minecraft.*`.**
+   Enforced by a grep gate in review (see §8).
+2. Any Minecraft type crossing the boundary is converted in `mc/` into a plain Kotlin model
+   (`ScannedItem`, `DungeonPlayer`, `GameChatLine`, …).
+3. Chat output is built as `RichText` (our own span model) and converted to `Component` only in
+   `mc/McTextAdapter`.
+4. Network access goes through the `HttpClient` interface; features never construct a JDK client
+   directly. Time comes from the injected `Clock`, never `System.currentTimeMillis()` in pure code.
+5. Everything user-visible that can fail must degrade gracefully: no exception may escape an event
+   handler (log it, show a one-line chat error at most).
+
+---
+
+## 3. Directory map
+
+```
+src/main/kotlin/com/notkeke/dsd/
+  Dsd.kt, DsdMod.kt            constants, logging, client initializer, `/dsd` + keybind
+  core/config/                 DsdConfig, ConfigCodec, ConfigStore, SchemaMigration
+  core/text/                   RichText, LegacyText (§ parser), Palette
+  core/chat/                   ChatNormalizer, ChatRouter
+  core/net/                    HttpClient, HttpGet, TtlCache, ApiErrorMapper
+  core/util/                   Clock, Mask, PlayerName
+  mc/                          Minecraft adapters (chat, events, commands, keybinds, text, scheduler,
+                               inventory, NBT reader, tab list)
+  stats/                       XpTable, ProfileParser, StatsFormatter, ItemScanner, ArmorLoreFilter,
+                               HypixelApi, MojangApi, StatsService, PartyFinderListener
+  block/                       BlockEntry, BlockList, AutoKick
+  leap/                        DungeonPlayer, TeammateParser, PartyTracker, LeapSorter, LeapTemplate,
+                               LeapMenuOverlay
+  autofill/                    AutofillRule, TriggerMatcher, AutofillPlanner, AutofillService,
+                               SkyblockItemIds
+  ui/                          SettingsModel (pure), DsdConfigScreen (YACL), UiGuard, panels/, list/,
+                               modmenu/
+src/test/kotlin/com/notkeke/dsd/   JUnit 5 tests, mirrored package layout; `parity/` is tester-owned
+src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fake keys only)
+```
+
+---
+
+## 4. Runtime behaviour contract
+
+* `/dsd`, Right Shift and (if installed) ModMenu open the settings UI. Nothing else is a command.
+* Settings live in `config/dsd/config.json` (schema shown in the plan/README). Writes are atomic
+  (temp file + move) and debounced; `schemaVersion` drives migrations.
+* The API key is never logged, never echoed in full, never committed. UI shows
+  `Mask.apiKey(key)` = first 5 characters + `*`.
+* Feature summary:
+  * **Stats**: auto-print on party-finder joins + manual search from the UI. Hypixel API v2
+    `skyblock/profiles` with `API-Key` header, Mojang UUID lookup, 180 s TTL cache, 7-line DSD
+    output with hover details.
+  * **Block list**: auto-kick blocked players who join the dungeon group (party-chat notice, then kick).
+  * **Leap**: overlay on the Spirit Leap / Teleport to Player container; 4 quadrant cards; clicking
+    performs the real slot click **and** sends the configured template message.
+  * **AutoFill**: exact-message triggers refill the configured Skyblock item with `/gfs`.
+* Non-Hypixel servers: features stay silent, never error-spam.
+
+---
+
+## 5. Build / run / test
+
+```powershell
+# First run downloads Gradle 9.8.2 + Minecraft 26.2 (needs network).
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.4.7-hotspot'
+.\gradlew.bat build            # compiles + runs unit tests + produces build/libs/dsd-<version>.jar
+.\gradlew.bat test             # unit tests only
+.\gradlew.bat runClient        # dev client (needs a GPU/display)
+```
+
+* Java **25** is mandatory (game requirement, `options.release = 25`, Kotlin `jvmTarget = 25`).
+* Minecraft 26.1+ is unobfuscated: there is deliberately **no `mappings(...)` line**.
+* Never run `gradle` from PATH; always the wrapper (repo pins Gradle 9.8.2).
+
+---
+
+## 6. TDD workflow
+
+We work test-first, in **vertical slices**: one seam, one failing test, the smallest implementation
+that passes, repeat. Refactoring happens in review, not in the red→green loop.
+
+Seams (test files mirror these names):
+
+1. `ChatNormalizer` / `ChatRouter`
+2. `ConfigCodec`
+3. `Mask` / `PlayerName`
+4. `TtlCache`
+5. `XpTable` + stats maths
+6. `ProfileParser`
+7. `StatsFormatter`
+8. `ItemScanner` + `ArmorLoreFilter`
+9. `LegacyText`
+10. `PartyTracker`
+11. `TeammateParser` + `LeapSorter`
+12. `LeapTemplate`
+13. `TriggerMatcher` + `AutofillPlanner`
+14. `BlockList` + auto-kick plan
+15. `SettingsModel` + editor/search models
+16. `UiGuard`
+17. `ApiErrorMapper`
+
+Test rules:
+
+* Assert **behaviour through the public API**, never private helpers.
+* Expected values come from the DSD specification (documented in this repo), not from re-deriving
+  the implementation.
+* No network, no Minecraft bootstrapping, no sleeps in unit tests.
+* Fixtures use obviously fake credentials (`TEST-KEY-0000`).
+
+---
+
+## 7. Git workflow (mandatory)
+
+* `main` is always green: compiles, `./gradlew test` passes.
+* **Only the lead merges into `main`** (`git merge --no-ff`). Everyone else works on a
+  `feat/<area>` branch in their own **git worktree** under `E:\my_workers\_wt\dsd-<area>`
+  (outside this repo), so parallel agents never share a working directory.
+* Commit style: Conventional Commits — `feat(stats): …`, `test(leap): …`, `fix(ui): …`,
+  `chore(build): …`, `docs: …`. One logical change per commit; never commit failing tests to a
+  feature branch tip that will be merged.
+* Before every commit: `./gradlew test` must pass, and `git status` must contain only files in your
+  write scope (§9).
+* Never commit: `build/`, `run/`, `.gradle/`, IDE files, logs, `config/`, real API keys.
+* Secrets: fixture keys only. Review greps the staged diff for `apiKey`/`API-Key` values and for
+  high-entropy 30+ character strings.
+* Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
+  approval and a clean `git status` first. Recovery is via `git reflog`.
+* Tags: `v0.0.1-skeleton`, `v0.1.0-core`, `v0.2.0-stats`, `v0.3.0-leap`, `v0.4.0-autofill`,
+  `v0.5.0-ui`, `v1.0.0`.
+* No remote is configured yet; do not add one without the owner asking.
+
+---
+
+## 8. Review gates
+
+A branch merges only if all of the following hold:
+
+1. `./gradlew build` is green on a clean checkout of the branch.
+2. Layering gate:
+   ```powershell
+   Select-String -Path src/main/kotlin/com/notkeke/dsd/{core,stats,leap,block,autofill}/**/*.kt -Pattern 'import net\.minecraft\.'
+   ```
+   returns nothing (contract §2).
+3. No real credentials in the diff; `Mask.apiKey` still used wherever a key is displayed.
+4. User-facing strings match the DSD spec (English, exact wording where specified).
+5. No copy-pasted Odin UI code, no Odin mod id / asset paths / private endpoints.
+6. New behaviour has tests at the agreed seam (tester-written parity tests count double).
+
+The reviewer posts findings as a task comment; the author fixes; the lead re-runs gates before
+merging.
+
+---
+
+## 9. Ownership / write scopes
+
+| Area | Owner | Write scope |
+|---|---|---|
+| build, core/, docs, integration | lead | `build.gradle.kts`, `gradle.properties`, `src/main/kotlin/com/notkeke/dsd/{Dsd,DsdMod,core}/**`, `*.md`, `NOTICE` |
+| stats | coder-stats | `src/main/kotlin/com/notkeke/dsd/{stats,core/net,core/text}/**` |
+| leap | coder-leap | `src/main/kotlin/com/notkeke/dsd/leap/**` |
+| autofill + block | coder-autofill | `src/main/kotlin/com/notkeke/dsd/{autofill,block}/**` |
+| UI | coder-ui | `src/main/kotlin/com/notkeke/dsd/ui/**`, `assets/dsd/lang/**` |
+| tests (independent) | tester | `src/test/kotlin/com/notkeke/dsd/parity/**`, `src/test/resources/fixtures/**` |
+| review | reviewer | none (read-only) |
+
+Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.gradle.kts`) are
+**lead-owned**: request a change instead of editing them.
+
+---
+
+## 10. Licensing
+
+* Our code: Apache-2.0 (`LICENSE`).
+* Ported feature specification and data tables: DSD, Apache-2.0, Copyright 2026 NotKeKe.
+* Adapted architecture/patterns: Odin, BSD-3-Clause, Copyright (c) 2025 odtheking
+  (`THIRD-PARTY-LICENSES/Odin-LICENSE.txt`).
+* Keep `NOTICE` accurate when adding code derived from either project. Never use Odin's mod id,
+  asset paths, or its private API endpoints (`*.odtheking.com`).
+
+---
+
+## 11. Version bump checklist (e.g. MC 26.3)
+
+1. Update `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `loader_version`,
+   `loom_version`, `fabric_api_version`, `fabric_kotlin_version`, `kotlin_version`, `yacl_version`.
+2. Update the wrapper if Fabric docs pin a newer Gradle.
+3. Compile; fix API drift **only in `mc/`** (that is why the boundary exists).
+4. Re-run all tests (`./gradlew test`) and the manual checklist in §12 of the plan.
+5. Re-verify third-party UI versions (YACL/ModMenu) for the new game version.
+6. Update `fabric.mod.json` ranges, run `runClient`, tag a new version.
+
+---
+
+## 12. Current status
+
+- [x] Phase 0 — repo, Gradle/Loom 26.2 skeleton, `/dsd` + placeholder screen, JUnit harness
+- [ ] Phase 1 — core layer (config, text, chat, net, utils) + tests
+- [ ] Phase 2 — stats display (BYOK)
+- [ ] Phase 3 — block list + auto kick
+- [ ] Phase 4 — party tracker + leap menu + leap message
+- [ ] Phase 5 — autofill
+- [ ] Phase 6 — YACL UI + editor screens + ModMenu
+- [ ] Phase 7 — integration, review, v1.0.0
