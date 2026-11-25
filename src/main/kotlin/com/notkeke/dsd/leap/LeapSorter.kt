@@ -1,0 +1,54 @@
+package com.notkeke.dsd.leap
+
+import com.notkeke.dsd.core.config.LeapSorting
+
+/**
+ * Orders the parsed teammates into the four leap-menu slots.
+ *
+ * Ported from Odin (BSD-3-Clause) — see NOTICE. The `ODIN` mode is Odin's `odinSorting`: every player
+ * tries their class's default quadrant first, and whoever finds it taken waits for the second round,
+ * which fills the still-empty quadrants in order. Every mode returns exactly four entries so the
+ * overlay can address quadrants by index; missing players are [DungeonPlayer.EMPTY].
+ */
+object LeapSorter {
+
+    /** Number of leap-menu quadrants. */
+    const val SLOTS: Int = 4
+
+    fun sort(
+        players: List<DungeonPlayer>,
+        mode: LeapSorting,
+        customOrder: List<String> = emptyList(),
+    ): List<DungeonPlayer> = when (mode) {
+        LeapSorting.ODIN -> odinSorting(players)
+        LeapSorting.CLASS -> pad(players.sortedWith(compareBy({ it.clazz.ordinal }, { it.name })))
+        LeapSorting.NAME -> pad(players.sortedBy { it.name })
+        LeapSorting.CUSTOM -> pad(players.sortedBy { customIndex(it.name, customOrder) })
+        LeapSorting.NONE -> pad(players)
+    }
+
+    private fun odinSorting(players: List<DungeonPlayer>): List<DungeonPlayer> {
+        val slots = MutableList(SLOTS) { DungeonPlayer.EMPTY }
+        val secondRound = mutableListOf<DungeonPlayer>()
+
+        for (player in players.sortedBy { it.clazz.priority }) {
+            val quadrant = player.clazz.defaultQuadrant
+            if (slots[quadrant].isEmpty) slots[quadrant] = player else secondRound += player
+        }
+
+        for (player in secondRound) {
+            val free = slots.indexOfFirst { it.isEmpty }
+            if (free < 0) break
+            slots[free] = player
+        }
+        return slots
+    }
+
+    /** First [SLOTS] entries, padded with [DungeonPlayer.EMPTY] — never more, never fewer. */
+    private fun pad(players: List<DungeonPlayer>): List<DungeonPlayer> =
+        List(SLOTS) { index -> players.getOrElse(index) { DungeonPlayer.EMPTY } }
+
+    /** Position in the configured custom order (case-insensitive); unknown names sort last. */
+    private fun customIndex(name: String, customOrder: List<String>): Int =
+        customOrder.indexOfFirst { it.equals(name, ignoreCase = true) }.takeIf { it >= 0 } ?: Int.MAX_VALUE
+}

@@ -80,13 +80,15 @@ src/main/kotlin/com/notkeke/dsd/
   core/chat/                   ChatNormalizer, ChatRouter
   core/net/                    HttpClient, HttpGet, TtlCache, ApiErrorMapper
   core/util/                   Clock, Mask, PlayerName
-  mc/                          Minecraft adapters (chat, events, commands, keybinds, text, scheduler,
-                               inventory, NBT reader, tab list)
+  mc/                          Minecraft adapters only (chat send/listen, commands, keybinds, text,
+                               tick scheduler, inventory + item ids, NBT/container scan, tab list,
+                               leap overlay rendering + container click)
   stats/                       XpTable, ProfileParser, StatsFormatter, ItemScanner, ArmorLoreFilter,
                                HypixelApi, MojangApi, StatsService, PartyFinderListener
-  block/                       BlockEntry, BlockList, AutoKick
-  leap/                        DungeonPlayer, TeammateParser, PartyTracker, LeapSorter, LeapTemplate,
-                               LeapMenuOverlay
+  block/                       BlockEntry, BlockList, KickLine, AutoKickPlanner, BlockFeature
+  leap/                        DungeonPlayer/DungeonClass, TeammateParser, TeammateRoster, PartyTracker,
+                               LeapSorter, LeapTemplate, LeapClickPlanner, LeapMenuOverlay (pure
+                               geometry/hover/hit-testing model), LeapFeature
   autofill/                    AutofillRule, TriggerMatcher, AutofillPlanner, AutofillService,
                                SkyblockItemIds
   ui/                          SettingsModel (pure), DsdConfigScreen (YACL), UiGuard, panels/, list/,
