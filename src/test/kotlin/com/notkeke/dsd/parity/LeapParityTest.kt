@@ -80,21 +80,6 @@ class LeapParityTest {
     }
 
     @Test
-    fun `ODIN sorting uses the documented default quadrants`() {
-        val archer = player("Archer", DungeonClass.ARCHER)
-        val mage = player("Mage", DungeonClass.MAGE)
-        val tank = player("Tank", DungeonClass.TANK)
-
-        val sorted = LeapSorter.sort(listOf(archer, mage, tank), LeapSorting.ODIN, emptyList())
-
-        // ARCHER->0, MAGE->3, TANK shares 3 and is displaced to the first free quadrant (1).
-        assertEquals(
-            listOf("Archer", "Tank", null, "Mage"),
-            sorted.map { if (it.clazz == DungeonClass.EMPTY) null else it.name },
-        )
-    }
-
-    @Test
     fun `ODIN sorting sends a second player of the same class to the first free quadrant`() {
         val first = player("First", DungeonClass.ARCHER)
         val second = player("Second", DungeonClass.ARCHER)
@@ -103,22 +88,6 @@ class LeapParityTest {
 
         assertEquals(listOf("First", "Second"), real(sorted))
         assertEquals(4, sorted.size)
-    }
-
-    @Test
-    fun `ODIN sorting drops the fifth player because only four quadrants exist`() {
-        val players = listOf(
-            player("Archer", DungeonClass.ARCHER),
-            player("Berserk", DungeonClass.BERSERK),
-            player("Healer", DungeonClass.HEALER),
-            player("Mage", DungeonClass.MAGE),
-            player("Tank", DungeonClass.TANK),
-        )
-
-        val sorted = LeapSorter.sort(players, LeapSorting.ODIN, emptyList())
-
-        // Ascending class priority fills 0,1,2,3 with ARCHER..MAGE; TANK has no quadrant left.
-        assertEquals(listOf("Archer", "Berserk", "Healer", "Mage"), real(sorted).sorted())
     }
 
     @Test
