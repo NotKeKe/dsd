@@ -114,6 +114,31 @@ class ProfileParserTest {
     }
 
     @Test
+    fun `a 200 body with success false is an api error carrying the cause`() {
+        assertEquals(
+            "Hypixel API error: 200 (Invalid API key)",
+            failure(parse("profiles-success-false.json")),
+        )
+    }
+
+    @Test
+    fun `a 200 body with success false and no cause is still an api error`() {
+        assertEquals("Hypixel API error: 200", failure(parse("profiles-failure-no-cause.json")))
+    }
+
+    @Test
+    fun `the real berserker key is read`() {
+        val stats = success(parse("profiles-full.json"))
+        assertEquals(LevelProgress(30, 30.0), stats.classProgress(DungeonClass.BERSERK))
+    }
+
+    @Test
+    fun `a legacy berserk key is tolerated`() {
+        val stats = success(parse("profiles-berserk-key.json"))
+        assertEquals(LevelProgress(1, 1.0), stats.classProgress(DungeonClass.BERSERK))
+    }
+
+    @Test
     fun `missing member data reports the exact DSD string`() {
         assertEquals("No profile data for Steve", failure(parse("profiles-no-member.json")))
     }

@@ -49,6 +49,19 @@ class StatsFormatterTest {
     private fun hover(text: RichText, value: String): List<RichText> =
         text.spans.first { it.text == value }.hover
 
+    /** Every span in the lines and in their tooltips, flattened. */
+    private fun allSpanTexts(lines: List<RichText>): List<String> {
+        val texts = mutableListOf<String>()
+        fun visit(text: RichText) {
+            text.spans.forEach { span ->
+                texts += span.text
+                span.hover.forEach(::visit)
+            }
+        }
+        lines.forEach(::visit)
+        return texts
+    }
+
     @Test
     fun `the display is exactly seven lines in DSD layout`() {
         val lines = StatsFormatter.format(sampleStats())
@@ -251,6 +264,29 @@ class StatsFormatterTest {
 
         assertEquals(listOf("Necron's Helmet"), helmet.map { it.plain })
         assertEquals(TextColor.BLUE, helmet[0].spans.single().style.color)
+    }
+
+    @Test
+    fun `no line or tooltip ever prints a section sign`() {
+        val stats = sampleStats().copy(
+            armor = listOf(
+                ArmorSlot(
+                    "\u00a76Ancient Golden Helmet",
+                    listOf("\u00a77Defense: \u00a7a+123", "\u00a7dLegion V, \u00a79Growth VI"),
+                ),
+                ArmorSlot(),
+                ArmorSlot(),
+                ArmorSlot(),
+            ),
+        )
+        val lines = StatsFormatter.format(stats)
+
+        assertTrue(allSpanTexts(lines).none { it.contains('\u00a7') })
+
+        val helmet = hover(lines[4], "⛑")
+        assertEquals("Ancient Golden Helmet", helmet[0].plain)
+        assertEquals(TextColor.GOLD, helmet[0].spans.single().style.color)
+        assertEquals("Defense: +123", helmet[1].plain)
     }
 
     @Test

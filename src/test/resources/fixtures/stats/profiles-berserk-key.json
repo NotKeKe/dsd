@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "profiles": [
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000001",
+      "cute_name": "Papaya",
+      "selected": true,
+      "members": {
+        "0123456789abcdef0123456789abcdef": {
+          "dungeons": {
+            "dungeon_types": {
+              "catacombs": { "experience": 0 }
+            },
+            "player_classes": {
+              "berserk": { "experience": 50 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

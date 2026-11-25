@@ -3,6 +3,7 @@ package com.notkeke.dsd.stats
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.notkeke.dsd.core.net.ApiErrorMapper
 
 /**
  * Parses a Hypixel v2 `skyblock/profiles` response into [PlayerDungeonStats].
@@ -37,8 +38,15 @@ object ProfileParser {
             return ParseResult.Failure("Error processing $name: response is not a JSON object")
         }
 
+        val rootObject = root.asJsonObject
+
+        // A 200 body can still be a failure: Hypixel reports it with success:false and a cause.
+        if (rootObject.booleanOrNull("success") == false) {
+            return ParseResult.Failure(ApiErrorMapper.errorLine(200, rootObject.causeOrNull()))
+        }
+
         val memberKey = uuid.replace("-", "").lowercase()
-        val profiles = root.asJsonObject.array("profiles")
+        val profiles = rootObject.array("profiles")
             ?.mapNotNull { element -> element.takeIf { it.isJsonObject }?.asJsonObject }
             ?: emptyList()
 
@@ -61,9 +69,12 @@ object ProfileParser {
         val playerClasses = dungeons.objectOrNull("player_classes")
 
         val classes = DungeonClass.entries.associateWith { dungeonClass ->
-            XpTable.levelWithProgress(
-                playerClasses?.objectOrNull(dungeonClass.apiKey)?.long("experience") ?: 0L,
-            )
+            val experience = playerClasses?.let { classes ->
+                dungeonClass.apiKeys.firstNotNullOfOrNull { key ->
+                    classes.objectOrNull(key)?.long("experience")
+                }
+            } ?: 0L
+            XpTable.levelWithProgress(experience)
         }
 
         val inventory = member.objectOrNull("inventory")
@@ -151,13 +162,14 @@ object ProfileParser {
     private fun processingFailure(name: String, error: Throwable): ParseResult<PlayerDungeonStats> =
         ParseResult.Failure("Error processing $name: ${error.message ?: error.javaClass.simpleName}")
 
-    private val DungeonClass.apiKey: String
+    /** API keys for each class, primary first; `berserk` is tolerated for old/handwritten payloads. */
+    private val DungeonClass.apiKeys: List<String>
         get() = when (this) {
-            DungeonClass.ARCHER -> "archer"
-            DungeonClass.BERSERK -> "berserker"
-            DungeonClass.HEALER -> "healer"
-            DungeonClass.MAGE -> "mage"
-            DungeonClass.TANK -> "tank"
+            DungeonClass.ARCHER -> listOf("archer")
+            DungeonClass.BERSERK -> listOf("berserker", "berserk")
+            DungeonClass.HEALER -> listOf("healer")
+            DungeonClass.MAGE -> listOf("mage")
+            DungeonClass.TANK -> listOf("tank")
         }
 
     private fun JsonObject.objectOrNull(key: String): JsonObject? =
@@ -180,6 +192,20 @@ object ProfileParser {
             ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }
             ?.asBoolean
             ?: false
+
+    /** Tri-state boolean, so a missing or malformed `success` is not mistaken for `false`. */
+    private fun JsonObject.booleanOrNull(key: String): Boolean? =
+        get(key)
+            ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }
+            ?.asBoolean
+
+    /** Hypixel's `cause` field, when the body carries a non-blank one. */
+    private fun JsonObject.causeOrNull(): String? =
+        get("cause")
+            ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }
+            ?.asString
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
 
     private fun JsonElement.longOrZero(): Long = runCatching { asLong }.getOrDefault(0L)
 }
