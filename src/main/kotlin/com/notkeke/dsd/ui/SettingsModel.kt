@@ -1,0 +1,366 @@
+package com.notkeke.dsd.ui
+
+import com.notkeke.dsd.core.config.DsdConfig
+import com.notkeke.dsd.core.config.LeapChannel
+import com.notkeke.dsd.core.config.LeapConfig
+import com.notkeke.dsd.core.config.LeapKeybindMode
+import com.notkeke.dsd.core.config.LeapSorting
+import com.notkeke.dsd.core.config.MatchMode
+import com.notkeke.dsd.core.util.Mask
+import com.notkeke.dsd.core.util.PlayerName
+
+/** The controller families the screen knows how to map to YACL. */
+enum class OptionKind { BOOLEAN, SLIDER, TEXT, ENUM, ACTION }
+
+/**
+ * One user-visible setting. Getters/setters bind directly to the live [DsdConfig] instance, so the
+ * screen never holds a second copy of a value and a rejected value can never be persisted.
+ */
+sealed interface OptionSpec {
+    val id: String
+    val labelKey: String
+    val descriptionKey: String?
+    val kind: OptionKind
+}
+
+data class BooleanOptionSpec(
+    override val id: String,
+    override val labelKey: String,
+    override val descriptionKey: String? = null,
+    val getter: () -> Boolean,
+    val setter: (Boolean) -> Unit,
+) : OptionSpec {
+    override val kind: OptionKind get() = OptionKind.BOOLEAN
+}
+
+data class IntSliderOptionSpec(
+    override val id: String,
+    override val labelKey: String,
+    override val descriptionKey: String? = null,
+    val min: Int,
+    val max: Int,
+    val step: Int,
+    val getter: () -> Int,
+    val setter: (Int) -> Unit,
+) : OptionSpec {
+    override val kind: OptionKind get() = OptionKind.SLIDER
+}
+
+data class FloatSliderOptionSpec(
+    override val id: String,
+    override val labelKey: String,
+    override val descriptionKey: String? = null,
+    val min: Float,
+    val max: Float,
+    val step: Float,
+    val getter: () -> Float,
+    val setter: (Float) -> Unit,
+) : OptionSpec {
+    override val kind: OptionKind get() = OptionKind.SLIDER
+}
+
+data class TextOptionSpec(
+    override val id: String,
+    override val labelKey: String,
+    override val descriptionKey: String? = null,
+    /** Masked fields are rendered read-only (the API key never appears in an editable field). */
+    val masked: Boolean = false,
+    val getter: () -> String,
+    val setter: (String) -> Unit,
+) : OptionSpec {
+    override val kind: OptionKind get() = OptionKind.TEXT
+}
+
+data class EnumOptionSpec(
+    override val id: String,
+    override val labelKey: String,
+    override val descriptionKey: String? = null,
+    val values: List<Enum<*>>,
+    val getter: () -> Enum<*>,
+    val setter: (Enum<*>) -> Unit,
+) : OptionSpec {
+    override val kind: OptionKind get() = OptionKind.ENUM
+}
+
+/** A button. `id` is either a namespaced action (`action.*`) or the config field it manages. */
+data class ActionOptionSpec(
+    override val id: String,
+    override val labelKey: String,
+    override val descriptionKey: String? = null,
+) : OptionSpec {
+    override val kind: OptionKind get() = OptionKind.ACTION
+}
+
+data class CategorySpec(
+    val id: String,
+    val titleKey: String,
+    val options: List<OptionSpec>,
+)
+
+sealed interface KeyInputResult {
+    data class Valid(val key: String) : KeyInputResult {
+        /** Keep the secret out of logs/stack traces even if a caller prints the result. */
+        override fun toString(): String = "KeyInputResult.Valid(key=***)"
+    }
+
+    data object Blank : KeyInputResult
+}
+
+data class TemplateValidation(val valid: Boolean, val errorKey: String? = null) {
+    companion object {
+        const val ERROR_MISSING_PLACEHOLDER: String = "dsd.error.leap.template_placeholder"
+    }
+}
+
+sealed interface SearchRequest {
+    data class Valid(val name: String) : SearchRequest
+    data class Invalid(val errorKey: String) : SearchRequest
+
+    companion object {
+        const val ERROR_INVALID_NAME: String = "dsd.error.search.invalid_name"
+    }
+}
+
+/**
+ * The pure description of the settings UI.
+ *
+ * The YACL screen is a thin mapping layer over this: it creates fresh YACL `Option`s from these
+ * specs every time the screen opens (a YACL requirement) and writes every change through the
+ * getter/setter pairs, which point at the live `ConfigStore.config`.
+ */
+object SettingsModel {
+
+    private const val ACTION_PREFIX = "action."
+
+    fun categories(config: DsdConfig): List<CategorySpec> = listOf(
+        CategorySpec("general", "dsd.category.general", general(config)),
+        CategorySpec("api", "dsd.category.api", api(config)),
+        CategorySpec("stats", "dsd.category.stats", stats(config)),
+        CategorySpec("block", "dsd.category.block", block(config)),
+        CategorySpec("leap", "dsd.category.leap", leap(config)),
+        CategorySpec("autofill", "dsd.category.autofill", autofill(config)),
+    )
+
+    private fun general(config: DsdConfig): List<OptionSpec> = listOf(
+        TextOptionSpec(
+            id = "ui.openKey",
+            labelKey = "dsd.option.ui.open_key",
+            descriptionKey = "dsd.option.ui.open_key.tooltip",
+            getter = { config.ui.openKey },
+            setter = { raw -> raw.trim().takeIf { it.isNotEmpty() }?.let { config.ui.openKey = it } },
+        ),
+        BooleanOptionSpec(
+            id = "ui.debugSampleStats",
+            labelKey = "dsd.option.ui.debug_sample_stats",
+            descriptionKey = "dsd.option.ui.debug_sample_stats.tooltip",
+            getter = { config.ui.debugSampleStats },
+            setter = { config.ui.debugSampleStats = it },
+        ),
+    )
+
+    private fun api(config: DsdConfig): List<OptionSpec> = listOf(
+        TextOptionSpec(
+            id = "api.key",
+            labelKey = "dsd.option.api.key",
+            descriptionKey = "dsd.option.api.key.tooltip",
+            masked = true,
+            getter = { Mask.apiKey(config.api.key) },
+            setter = { raw ->
+                (validateKeyInput(raw) as? KeyInputResult.Valid)?.let { config.api.key = it.key }
+            },
+        ),
+        IntSliderOptionSpec(
+            id = "api.cacheTtlSeconds",
+            labelKey = "dsd.option.api.cache_ttl",
+            descriptionKey = "dsd.option.api.cache_ttl.tooltip",
+            min = 30,
+            max = 600,
+            step = 30,
+            getter = { config.api.cacheTtlSeconds },
+            setter = { config.api.cacheTtlSeconds = it.coerceIn(30, 600) },
+        ),
+        ActionOptionSpec("${ACTION_PREFIX}api.changeKey", "dsd.button.change_key"),
+        ActionOptionSpec("${ACTION_PREFIX}api.clearKey", "dsd.button.clear_key"),
+        ActionOptionSpec("${ACTION_PREFIX}api.testKey", "dsd.button.test_key"),
+    )
+
+    private fun stats(config: DsdConfig): List<OptionSpec> = listOf(
+        BooleanOptionSpec(
+            id = "stats.onPartyFinderJoin",
+            labelKey = "dsd.option.stats.party_finder",
+            descriptionKey = "dsd.option.stats.party_finder.tooltip",
+            getter = { config.stats.onPartyFinderJoin },
+            setter = { config.stats.onPartyFinderJoin = it },
+        ),
+        BooleanOptionSpec(
+            id = "stats.showArmorHover",
+            labelKey = "dsd.option.stats.armor_hover",
+            getter = { config.stats.showArmorHover },
+            setter = { config.stats.showArmorHover = it },
+        ),
+        BooleanOptionSpec(
+            id = "stats.showFloorHover",
+            labelKey = "dsd.option.stats.floor_hover",
+            getter = { config.stats.showFloorHover },
+            setter = { config.stats.showFloorHover = it },
+        ),
+        BooleanOptionSpec(
+            id = "stats.showOwnedHover",
+            labelKey = "dsd.option.stats.owned_hover",
+            getter = { config.stats.showOwnedHover },
+            setter = { config.stats.showOwnedHover = it },
+        ),
+        ActionOptionSpec("${ACTION_PREFIX}stats.search", "dsd.button.search"),
+    )
+
+    private fun block(config: DsdConfig): List<OptionSpec> = listOf(
+        BooleanOptionSpec(
+            id = "block.autoKick",
+            labelKey = "dsd.option.block.auto_kick",
+            descriptionKey = "dsd.option.block.auto_kick.tooltip",
+            getter = { config.block.autoKick },
+            setter = { config.block.autoKick = it },
+        ),
+        BooleanOptionSpec(
+            id = "block.sendKickLine",
+            labelKey = "dsd.option.block.kick_line",
+            getter = { config.block.sendKickLine },
+            setter = { config.block.sendKickLine = it },
+        ),
+        BooleanOptionSpec(
+            id = "block.informReason",
+            labelKey = "dsd.option.block.inform_reason",
+            getter = { config.block.informReason },
+            setter = { config.block.informReason = it },
+        ),
+        ActionOptionSpec("block.entries", "dsd.button.manage_list"),
+    )
+
+    private fun leap(config: DsdConfig): List<OptionSpec> = listOf(
+        TextOptionSpec(
+            id = "leap.template",
+            labelKey = "dsd.option.leap.template",
+            descriptionKey = "dsd.option.leap.template.tooltip",
+            getter = { config.leap.template },
+            setter = { raw ->
+                if (validateTemplate(raw).valid) config.leap.template = raw.trim()
+            },
+        ),
+        EnumOptionSpec(
+            id = "leap.channel",
+            labelKey = "dsd.option.leap.channel",
+            values = LeapChannel.entries,
+            getter = { config.leap.channel },
+            setter = { config.leap.channel = it as LeapChannel },
+        ),
+        BooleanOptionSpec(
+            id = "leap.sendOnClick",
+            labelKey = "dsd.option.leap.send_on_click",
+            getter = { config.leap.sendOnClick },
+            setter = { config.leap.sendOnClick = it },
+        ),
+        EnumOptionSpec(
+            id = "leap.sorting",
+            labelKey = "dsd.option.leap.sorting",
+            values = LeapSorting.entries,
+            getter = { config.leap.sorting },
+            setter = { config.leap.sorting = it as LeapSorting },
+        ),
+        TextOptionSpec(
+            id = "leap.customOrder",
+            labelKey = "dsd.option.leap.custom_order",
+            descriptionKey = "dsd.option.leap.custom_order.tooltip",
+            getter = { config.leap.customOrder.joinToString(", ") },
+            setter = { raw ->
+                config.leap.customOrder = raw.split(',')
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .toMutableList()
+            },
+        ),
+        EnumOptionSpec(
+            id = "leap.keybindMode",
+            labelKey = "dsd.option.leap.keybind_mode",
+            values = LeapKeybindMode.entries,
+            getter = { config.leap.keybindMode },
+            setter = { config.leap.keybindMode = it as LeapKeybindMode },
+        ),
+        FloatSliderOptionSpec(
+            id = "leap.scale",
+            labelKey = "dsd.option.leap.scale",
+            descriptionKey = "dsd.option.leap.scale.tooltip",
+            min = 0.5f,
+            max = 2.0f,
+            step = 0.1f,
+            getter = { config.leap.scale },
+            setter = { config.leap.scale = it.coerceIn(0.5f, 2.0f) },
+        ),
+        BooleanOptionSpec(
+            id = "leap.colorStyle",
+            labelKey = "dsd.option.leap.color_style",
+            getter = { config.leap.colorStyle },
+            setter = { config.leap.colorStyle = it },
+        ),
+        BooleanOptionSpec(
+            id = "leap.announceOnManualLeap",
+            labelKey = "dsd.option.leap.announce_manual",
+            getter = { config.leap.announceOnManualLeap },
+            setter = { config.leap.announceOnManualLeap = it },
+        ),
+        BooleanOptionSpec(
+            id = "leap.onlyClass",
+            labelKey = "dsd.option.leap.only_class",
+            descriptionKey = "dsd.option.leap.only_class.tooltip",
+            getter = { config.leap.onlyClass },
+            setter = { config.leap.onlyClass = it },
+        ),
+    )
+
+    private fun autofill(config: DsdConfig): List<OptionSpec> = listOf(
+        EnumOptionSpec(
+            id = "autofill.matchMode",
+            labelKey = "dsd.option.autofill.match_mode",
+            descriptionKey = "dsd.option.autofill.match_mode.tooltip",
+            values = MatchMode.entries,
+            getter = { config.autofill.matchMode },
+            setter = { config.autofill.matchMode = it as MatchMode },
+        ),
+        IntSliderOptionSpec(
+            id = "autofill.commandDelayMs",
+            labelKey = "dsd.option.autofill.command_delay",
+            descriptionKey = "dsd.option.autofill.command_delay.tooltip",
+            min = 0,
+            max = 1000,
+            step = 50,
+            getter = { config.autofill.commandDelayMs },
+            setter = { config.autofill.commandDelayMs = it.coerceIn(0, 1000) },
+        ),
+        ActionOptionSpec("autofill.rules", "dsd.button.manage_rules"),
+    )
+
+    /** Blank (or whitespace-only) input is never a key; the result never contains an error echo. */
+    fun validateKeyInput(raw: String): KeyInputResult {
+        val trimmed = raw.trim()
+        return if (trimmed.isEmpty()) KeyInputResult.Blank else KeyInputResult.Valid(trimmed)
+    }
+
+    /** The leap template must contain the literal `{name}` placeholder. */
+    fun validateTemplate(raw: String): TemplateValidation {
+        val trimmed = raw.trim()
+        return if (trimmed.contains(LeapConfig.NAME_PLACEHOLDER)) {
+            TemplateValidation(valid = true)
+        } else {
+            TemplateValidation(valid = false, errorKey = TemplateValidation.ERROR_MISSING_PLACEHOLDER)
+        }
+    }
+
+    /** Player-name search input, normalised with the same rules the stats feature uses. */
+    fun searchRequest(rawName: String): SearchRequest {
+        val normalized = PlayerName.normalize(rawName)
+        return if (normalized != null) {
+            SearchRequest.Valid(normalized)
+        } else {
+            SearchRequest.Invalid(SearchRequest.ERROR_INVALID_NAME)
+        }
+    }
+}
