@@ -40,40 +40,24 @@ object McInventory {
     }
 
     /**
-     * Skyblock identity, first match wins (spec §Inventory scan):
-     * `custom_data.id` → `item_name`/`custom_name` translate key → legacy `ExtraAttributes.id` →
-     * vanilla registry id. Returns `null` only when even the registry has no id (never in practice).
+     * Skyblock identity, first match wins. The precedence itself lives in pure
+     * [SkyblockItemIds.resolve]; this adapter only extracts the raw strings from 26.2 components.
      */
     fun skyblockId(stack: ItemStack): String? {
         val customData = stack.get(DataComponents.CUSTOM_DATA)?.copyTag()
-
-        customData?.let { data ->
-            idFrom(data.getString("id"))?.let { return it }
-        }
-
-        translateId(stack)?.let { return it }
-
-        customData?.let { data ->
-            data.getCompound("ExtraAttributes").orElse(null)?.let { legacy ->
-                idFrom(legacy.getString("id"))?.let { return it }
-            }
-        }
-
-        val registryId = BuiltInRegistries.ITEM.getKey(stack.item) ?: return null
-        return SkyblockItemIds.vanillaFallback(registryId.path).ifEmpty { null }
+        return SkyblockItemIds.resolve(
+            customDataId = customData?.getString("id")?.orElse(null),
+            nameKey = nameKey(stack),
+            legacyId = customData?.getCompound("ExtraAttributes")?.orElse(null)?.getString("id")?.orElse(null),
+            registryId = BuiltInRegistries.ITEM.getKey(stack.item)?.toString(),
+        )
     }
 
-    private fun idFrom(raw: java.util.Optional<String>): String? =
-        raw.orElse(null)?.let(::normalizeId)
-
-    private fun normalizeId(raw: String): String? =
-        SkyblockItemIds.normalize(raw).ifEmpty { null }
-
-    /** Tries `item_name` first and `custom_name` second; only `skyblock:` keys identify an item. */
-    private fun translateId(stack: ItemStack): String? {
+    /** First `item_name` / `custom_name` key that actually names a Skyblock item. */
+    private fun nameKey(stack: ItemStack): String? {
         for (type in listOf(DataComponents.ITEM_NAME, DataComponents.CUSTOM_NAME)) {
-            val contents = stack.get(type)?.contents as? TranslatableContents ?: continue
-            SkyblockItemIds.fromTranslateKey(contents.key)?.let { return it }
+            val key = (stack.get(type)?.contents as? TranslatableContents)?.key ?: continue
+            if (SkyblockItemIds.fromTranslateKey(key) != null) return key
         }
         return null
     }

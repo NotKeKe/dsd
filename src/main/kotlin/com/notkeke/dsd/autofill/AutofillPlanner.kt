@@ -17,8 +17,12 @@ object AutofillPlanner {
         rules.mapNotNull { rule ->
             val target = rule.targetCount
             if (!rule.enabled || target < 1) return@mapNotNull null
-            val current = counts[rule.itemId] ?: 0
+            // Rules may be stored as "ender_pearl" or "skyblock:ENDER_PEARL"; counts use the
+            // normalised id, so normalise here too or the item looks permanently missing.
+            val itemId = SkyblockItemIds.normalize(rule.itemId)
+            if (itemId.isEmpty()) return@mapNotNull null
+            val current = counts[itemId] ?: 0
             if (current >= target) return@mapNotNull null
-            Refill(itemId = rule.itemId, current = current, target = target, need = target - current)
+            Refill(itemId = itemId, current = current, target = target, need = target - current)
         }
 }

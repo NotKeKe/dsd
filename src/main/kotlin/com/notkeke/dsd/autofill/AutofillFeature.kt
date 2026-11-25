@@ -7,6 +7,7 @@ import com.notkeke.dsd.core.text.RichText
 import com.notkeke.dsd.core.text.Span
 import com.notkeke.dsd.core.text.TextColor
 import com.notkeke.dsd.core.text.TextStyle
+import com.notkeke.dsd.core.util.Clock
 import com.notkeke.dsd.mc.McChat
 import com.notkeke.dsd.mc.McInventory
 import org.slf4j.LoggerFactory
@@ -22,9 +23,15 @@ import java.util.concurrent.TimeUnit
  */
 object AutofillFeature {
 
+    /** A duplicate delivery of the same line inside this window is handled once. */
+    private const val DUPLICATE_WINDOW_MS = 500L
+
     private val logger = LoggerFactory.getLogger(AutofillFeature::class.java)
 
     private val handlingLock = Any()
+
+    /** Text → monotonic timestamp of its last handling, pruned on every handled line. */
+    private val recentTexts = HashMap<String, Long>()
 
     private val scheduler = ScheduledThreadPoolExecutor(1) { runnable ->
         Thread(runnable, "dsd-autofill").apply { isDaemon = true }
@@ -42,6 +49,7 @@ object AutofillFeature {
                 TriggerMatcher.matches(rule, chatText, settings.matchMode)
             }
             if (matched.isEmpty()) return
+            if (isDuplicateDelivery(chatText.trim(), Clock.SYSTEM.nowMillis())) return
 
             val counts = runCatching { McInventory.counts(matched.map { it.itemId }) }
                 .getOrElse { error ->
@@ -54,7 +62,7 @@ object AutofillFeature {
 
             val delayMs = settings.commandDelayMs.coerceAtLeast(0).toLong()
             refills.forEachIndexed { index, refill ->
-                val delay = index * delayMs
+                val delay = index.toLong() * delayMs
                 if (delay <= 0L) {
                     sendRefill(refill)
                 } else {
@@ -64,6 +72,18 @@ object AutofillFeature {
                 }
             }
         }
+    }
+
+    /**
+     * The lock only serialises handlers; a duplicate delivery is two *sequential* invocations, so
+     * track recently seen lines. Repeated lines after the window still trigger again (DSD).
+     */
+    private fun isDuplicateDelivery(text: String, now: Long): Boolean {
+        recentTexts.entries.removeIf { now - it.value >= DUPLICATE_WINDOW_MS }
+        val last = recentTexts[text]
+        if (last != null && now - last < DUPLICATE_WINDOW_MS) return true
+        recentTexts[text] = now
+        return false
     }
 
     private fun sendRefill(refill: Refill) {
