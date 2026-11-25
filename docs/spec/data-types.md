@@ -34,18 +34,57 @@ Config access: `ConfigStore.config: DsdConfig` (read), `ConfigStore.update { …
 Fixed feature types:
 
 ```kotlin
-// stats
-data class LevelProgress(val level: Int, val withProgress: Double)
+// stats — as implemented and published by coder-stats (commit-verified)
 sealed interface ParseResult<out T> {
     data class Success<T>(val value: T) : ParseResult<T>
     data class Failure(val message: String) : ParseResult<Nothing>  // DSD user-facing text, no prefix
 }
-data class ScannedItem(val skyblockId: String?, val abilityScroll: Boolean)
-data class ArmorSlot(val name: String, val lore: List<String>)      // display order: helmet .. boots
-data class FloorRecord(val s: Long?, val sPlus: Long?, val comp: Long?)   // milliseconds
+enum class DungeonClass { ARCHER, BERSERK, HEALER, MAGE, TANK }        // stats package (no EMPTY)
+data class LevelProgress(val level: Int, val withProgress: Double)
+data class ClassProgress(val dungeonClass: DungeonClass, val progress: LevelProgress)
+data class FloorRecord(val s: Long? = null, val sPlus: Long? = null, val comp: Long? = null) {
+    val hasData: Boolean
+    companion object {
+        val NORMAL_LABELS: List<String>   // E, F1..F7 (8 entries)
+        val MASTER_LABELS: List<String>   // M1..M7 (7 entries)
+    }
+}
+data class ArmorSlot(val name: String = "", val lore: List<String> = emptyList())   // helmet..boots order
+data class ScannedItem(val skyblockId: String?, val abilityScroll: Boolean = false)
+data class OwnedEntry(val label: String, val count: Int)
+data class ItemCounts(val owned: List<OwnedEntry> = emptyList(), val missing: List<String> = emptyList()) {
+    val distinctOwned: Int
+}
+data class PlayerDungeonStats(
+    val name: String,
+    val catacombs: LevelProgress,
+    val secrets: Long,
+    val totalRuns: Long,
+    val classes: Map<DungeonClass, LevelProgress> = emptyMap(),
+    val magicalPower: Long = 0L,
+    val normalFloors: List<FloorRecord> = emptyList(),   // canonical order, NORMAL_LABELS
+    val masterFloors: List<FloorRecord> = emptyList(),   // canonical order, MASTER_LABELS
+    val armor: List<ArmorSlot> = emptyList(),
+    val items: ItemCounts = ItemCounts(),
+    val pets: List<String> = emptyList(),
+    val armorPayload: String? = null,                    // raw base64 for mc/McContainerScan
+    val itemPayloads: List<String> = emptyList(),
+) {
+    val averageSecrets: Double
+    fun classProgress(c: DungeonClass): LevelProgress
+}
 object ArmorLoreFilter { fun keep(line: String): Boolean }
+object StatsFormatter {
+    fun format(stats: PlayerDungeonStats,
+               showFloorHover: Boolean = true,
+               showArmorHover: Boolean = true,
+               showOwnedHover: Boolean = true): List<RichText>   // exactly 7 lines
+}
+object ProfileParser {
+    fun parse(json: String, uuid: String, displayName: String = uuid): ParseResult<PlayerDungeonStats>
+}
 
-// leap
+// leap — note: leap.DungeonClass is a separate enum that additionally has EMPTY
 enum class DungeonClass { ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY }
 data class DungeonPlayer(val name: String, val clazz: DungeonClass, val level: Int, val isDead: Boolean)
 object TeammateParser { fun parseTabLine(line: String): DungeonPlayer? }
