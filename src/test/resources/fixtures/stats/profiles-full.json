@@ -1,0 +1,99 @@
+{
+  "success": true,
+  "profiles": [
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000001",
+      "cute_name": "Papaya",
+      "selected": false,
+      "members": {
+        "0123456789abcdef0123456789abcdef": {
+          "dungeons": {
+            "secrets": 1,
+            "dungeon_types": {
+              "catacombs": {
+                "experience": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "profile_id": "00000000-0000-0000-0000-000000000002",
+      "cute_name": "Mango",
+      "selected": true,
+      "members": {
+        "0123456789abcdef0123456789abcdef": {
+          "dungeons": {
+            "secrets": 1234,
+            "dungeon_types": {
+              "catacombs": {
+                "experience": 569809640,
+                "milestone_completions": { "0": 10, "1": 20, "2": 30, "total": 60 },
+                "fastest_time_s": {
+                  "best": 77777,
+                  "0": 94000,
+                  "1": 95000,
+                  "8": 999999
+                },
+                "fastest_time_s_plus": {
+                  "0": 95000
+                },
+                "fastest_time": {
+                  "0": 95000,
+                  "1": 96000
+                }
+              },
+              "master_catacombs": {
+                "experience": 0,
+                "milestone_completions": { "1": 5, "total": 5 },
+                "fastest_time_s": { "0": 55555, "1": 120000 },
+                "fastest_time_s_plus": { "9": 88888 },
+                "fastest_time": {}
+              }
+            },
+            "player_classes": {
+              "archer": { "experience": 51559640 },
+              "berserker": { "experience": 3084640 },
+              "healer": { "experience": 0 },
+              "mage": { "experience": 668640 },
+              "tank": { "experience": 1821809640 }
+            }
+          },
+          "accessory_bag_storage": { "highest_magical_power": 1234 },
+          "pets_data": {
+            "pets": [
+              { "type": "SPIRIT", "tier": "LEGENDARY", "exp": 0 },
+              { "type": "GOLDEN_DRAGON", "tier": "LEGENDARY", "exp": 0 }
+            ]
+          },
+          "inventory": {
+            "inv_armor": { "type": 0, "data": "ARMOR-B64" },
+            "inv_contents": { "type": 0, "data": "INV-B64" },
+            "ender_chest_contents": { "type": 0, "data": "ECHEST-B64" },
+            "backpack_contents": {
+              "2": { "type": 0, "data": "BP2-B64" },
+              "0": { "type": 0, "data": "BP0-B64" }
+            }
+          },
+          "loadout": {
+            "armor": {
+              "1": {
+                "HELMET": { "type": 0, "data": "WARDROBE-HELM-B64" },
+                "CHESTPLATE": { "type": 0, "data": "WARDROBE-CHEST-B64" }
+              }
+            }
+          }
+        },
+        "fedcba9876543210fedcba9876543210": {
+          "dungeons": {
+            "secrets": 5,
+            "dungeon_types": {
+              "catacombs": { "experience": 50 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
