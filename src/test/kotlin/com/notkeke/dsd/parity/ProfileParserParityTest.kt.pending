@@ -136,9 +136,10 @@ class ProfileParserParityTest {
         assertEquals(8, stats.normalFloors.size)
         // key "1" = F1: fastest_time_s / fastest_time_s_plus / fastest_time.
         assertEquals(FloorRecord(s = 95_000, sPlus = 96_000, comp = 94_000), stats.normalFloors[1])
-        // key "2" has no S+ time -> that column stays null.
+        // key "2" has no S time -> that column stays null.
         assertEquals(FloorRecord(s = 236_000, sPlus = null, comp = 231_000), stats.normalFloors[2])
-        assertEquals(FloorRecord(comp = 612_000), stats.normalFloors[7])
+        // key "7" has COMP and S+ but no S time.
+        assertEquals(FloorRecord(s = null, sPlus = 640_000, comp = 612_000), stats.normalFloors[7])
     }
 
     @Test

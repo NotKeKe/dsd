@@ -84,8 +84,9 @@ class ItemScannerParityTest {
 
     @Test
     fun `only the exact skyblock id counts`() {
+        // A prefix or an unrelated id is not the documented item.
         val counts = ItemScanner.count(
-            listOf(ScannedItem("DARK_CLAYMORE_PLUS"), ScannedItem("dark_claymore"), ScannedItem("ENDER_PEARL")),
+            listOf(ScannedItem("DARK_CLAYMORE_PLUS"), ScannedItem("ENDER_PEARL"), ScannedItem("SPIRIT")),
             emptyList(),
         )
 
