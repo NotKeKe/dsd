@@ -59,6 +59,10 @@ LEVEL_CAP = 50  (beyond it, every level costs 200_000_000 XP)
 Reference points: cumulative to level 25 = 668,640; 30 = 3,084,640; 40 = 51,559,640; 50 = 569,809,640.
 `1,821,809,640` XP ⇒ `56.26`.
 
+**Rendering of a level** (catacombs and every class): two decimals with trailing zeros removed, but
+never fewer than one decimal digit — `56.26`, `27.7`, `49.0`, `0.0`. (DSD printed Python `str(float)`,
+which behaves exactly like that.)
+
 `formatTime(millis)`: truncate, never round: `1m34s`, `10m01s`, `59s` → `0m59s` (always `XmYYs`).
 
 ## 5. Output (7 chat lines, DSD layout)
