@@ -16,9 +16,14 @@ package com.notkeke.dsd.leap
  */
 object TeammateParser {
 
-    /** `docs/spec/leap.md` §1, verbatim. Groups: 1 dungeon level, 2 name, 3 class, 4 class level. */
+    /**
+     * `docs/spec/leap.md` §1, verbatim. Groups: 1 dungeon level, 2 name, 3 class, 4 class level.
+     *
+     * The rank prefix accepts any short bracket token (`[VIP]`, `[MVP+]`, `[MVP++]`, `[YOUTUBE]`), not
+     * only `\w` characters — Hypixel's `+` ranks are the common case in the dungeon tab list.
+     */
     private val TAB_LINE =
-        Regex("""^\[(\d+)] (?:\[\w+] )*(\w+) .*?\((\w+)(?: (\w+))*\)$""")
+        Regex("""^\[(\d+)] (?:\[[^\]]{1,8}] ?)*(\w+) .*?\((\w+)(?: (\w+))*\)$""")
 
     private const val DEAD_TOKEN = "DEAD"
 

@@ -29,13 +29,15 @@ class TeammateParserTest {
     }
 
     /**
-     * The regex in `docs/spec/leap.md` §1 only allows a `\w`-only rank prefix, so a `+` rank is not
-     * matched. Pinned here because it affects real Hypixel ranks (`[MVP+]`); the spec owner decides
-     * whether the pattern should be widened, not this parser.
+     * Real Hypixel ranks carry symbols (`[MVP+]`, `[MVP++]`), so the rank prefix accepts any short
+     * bracket token (`docs/spec/leap.md` §1).
      */
-    @Test
-    fun `a rank containing a plus is not matched by the pinned pattern`() {
-        assertNull(TeammateParser.parseTabLine("[30] [MVP+] Keke (Archer XL)"))
+    @ParameterizedTest
+    @ValueSource(strings = ["[VIP]", "[MVP+]", "[MVP++]", "[YOUTUBE]", "[MINISTER]"])
+    fun `parses a rank prefix containing symbols`(rank: String) {
+        val player = TeammateParser.parseTabLine("[30] $rank Keke (Archer XL)")
+
+        assertEquals(DungeonPlayer("Keke", DungeonClass.ARCHER, 40, false), player)
     }
 
     @Test
@@ -75,6 +77,7 @@ class TeammateParserTest {
             "[30] Keke",
             "[30] Keke (NotAClass)",
             "[30] Keke (Archer ???)",
+            "[30] [SUPERLONG] Keke (Archer XL)",
             "Party (2)",
             "",
         ],
