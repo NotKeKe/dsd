@@ -19,6 +19,12 @@
         "adapter": "kotlin",
         "value": "com.notkeke.dsd.DsdMod"
       }
+    ],
+    "modmenu": [
+      {
+        "adapter": "kotlin",
+        "value": "com.notkeke.dsd.ui.modmenu.ModMenuIntegration"
+      }
     ]
   },
   "depends": {
