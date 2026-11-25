@@ -15,12 +15,12 @@ out/
 .project
 
 # Dev run directories (contain game logs, options, and local configs)
-run/
+/run/
 runs/
-logs/
+/logs/
 
 # Local config / secrets must never be committed
-config/
+/config/
 *.env
 .env
 *.log

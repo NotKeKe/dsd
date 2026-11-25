@@ -1,0 +1,98 @@
+package com.notkeke.dsd.core.config
+
+/** Where the configured leap message is sent. */
+enum class LeapChannel { PARTY, CHAT }
+
+/** How the four leap-menu cards are ordered. */
+enum class LeapSorting { ODIN, CLASS, NAME, CUSTOM, NONE }
+
+/** What the 1-5 hotkeys inside the leap menu mean. */
+enum class LeapKeybindMode { CORNERS, CLASS }
+
+/** How auto-fill triggers are compared with the chat line. */
+enum class MatchMode { EXACT, CONTAINS }
+
+data class ApiConfig(
+    var key: String = "",
+    var cacheTtlSeconds: Int = 180,
+)
+
+data class StatsConfig(
+    var onPartyFinderJoin: Boolean = true,
+    var showArmorHover: Boolean = true,
+    var showFloorHover: Boolean = true,
+    var showOwnedHover: Boolean = true,
+)
+
+data class BlockEntry(
+    var uuid: String = "",
+    var name: String = "",
+    var reason: String = "",
+    var addedAt: String = "",
+)
+
+data class BlockConfig(
+    var entries: MutableList<BlockEntry> = mutableListOf(),
+    var autoKick: Boolean = false,
+    var sendKickLine: Boolean = true,
+    var informReason: Boolean = true,
+)
+
+data class LeapConfig(
+    var template: String = DEFAULT_TEMPLATE,
+    var channel: LeapChannel = LeapChannel.PARTY,
+    var sendOnClick: Boolean = true,
+    var sorting: LeapSorting = LeapSorting.ODIN,
+    var customOrder: MutableList<String> = mutableListOf(),
+    var keybindMode: LeapKeybindMode = LeapKeybindMode.CORNERS,
+    var scale: Float = 1.0f,
+    var colorStyle: Boolean = false,
+    var announceOnManualLeap: Boolean = false,
+    var onlyClass: Boolean = false,
+) {
+    companion object {
+        /** DSD's default leap announcement template. */
+        const val DEFAULT_TEMPLATE: String = "Leaped to {name}"
+
+        /** The only placeholder the template supports. */
+        const val NAME_PLACEHOLDER: String = "{name}"
+    }
+}
+
+data class AutofillRule(
+    var itemId: String = "",
+    var targetCount: Int = 1,
+    var trigger: String = "",
+    var enabled: Boolean = true,
+)
+
+data class AutofillConfig(
+    var rules: MutableList<AutofillRule> = mutableListOf(),
+    var matchMode: MatchMode = MatchMode.EXACT,
+    var commandDelayMs: Int = 100,
+)
+
+data class UiConfig(
+    var openKey: String = "key.keyboard.right.shift",
+    var debugSampleStats: Boolean = false,
+)
+
+/**
+ * Whole persisted configuration, mirroring DSD's settings but in a single JSON document.
+ *
+ * Fields are `var` so the settings UI can bind getter/setter pairs directly; everything is still a
+ * data class so tests can compare whole documents.
+ */
+data class DsdConfig(
+    var schemaVersion: Int = CURRENT_SCHEMA,
+    var api: ApiConfig = ApiConfig(),
+    var stats: StatsConfig = StatsConfig(),
+    var block: BlockConfig = BlockConfig(),
+    var leap: LeapConfig = LeapConfig(),
+    var autofill: AutofillConfig = AutofillConfig(),
+    var ui: UiConfig = UiConfig(),
+) {
+    companion object {
+        const val CURRENT_SCHEMA: Int = 1
+    }
+}

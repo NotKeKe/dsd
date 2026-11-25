@@ -1,0 +1,140 @@
+package com.notkeke.dsd.core.config
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class ConfigCodecTest {
+
+    @Test
+    fun `empty json yields documented defaults`() {
+        val config = ConfigCodec.decode("")
+
+        assertEquals(1, config.schemaVersion)
+        assertEquals("", config.api.key)
+        assertEquals(180, config.api.cacheTtlSeconds)
+        assertTrue(config.stats.onPartyFinderJoin)
+        assertFalse(config.block.autoKick)
+        assertTrue(config.block.entries.isEmpty())
+        assertEquals("Leaped to {name}", config.leap.template)
+        assertEquals(LeapChannel.PARTY, config.leap.channel)
+        assertEquals(LeapSorting.ODIN, config.leap.sorting)
+        assertEquals(1.0f, config.leap.scale)
+        assertEquals(false, config.leap.onlyClass)
+        assertTrue(config.leap.customOrder.isEmpty())
+        assertEquals(MatchMode.EXACT, config.autofill.matchMode)
+        assertEquals(100, config.autofill.commandDelayMs)
+    }
+
+    @Test
+    fun `round trip preserves every documented value`() {
+        val original = DsdConfig(
+            api = ApiConfig(key = "TEST-KEY-0000", cacheTtlSeconds = 60),
+            stats = StatsConfig(onPartyFinderJoin = false, showArmorHover = false),
+            block = BlockConfig(
+                entries = mutableListOf(BlockEntry("uuid-1", "steve", "no carries", "2026-11-25T10:32:09Z")),
+                autoKick = true,
+                sendKickLine = false,
+            ),
+            leap = LeapConfig(
+                template = "Leaping to {name}!",
+                channel = LeapChannel.CHAT,
+                sendOnClick = false,
+                sorting = LeapSorting.CUSTOM,
+                customOrder = mutableListOf("archer", "healer", "mage", "tank"),
+                keybindMode = LeapKeybindMode.CLASS,
+                scale = 0.8f,
+                colorStyle = true,
+                announceOnManualLeap = true,
+                onlyClass = true,
+            ),
+            autofill = AutofillConfig(
+                rules = mutableListOf(AutofillRule("ENDER_PEARL", 16, "Starting in 3 seconds.", false)),
+                matchMode = MatchMode.CONTAINS,
+                commandDelayMs = 250,
+            ),
+            ui = UiConfig(openKey = "key.keyboard.g", debugSampleStats = true),
+        )
+
+        val decoded = ConfigCodec.decode(ConfigCodec.encode(original))
+
+        assertEquals(original, decoded)
+    }
+
+    @Test
+    fun `unknown keys are ignored`() {
+        val json = """{"api":{"key":"k","nope":true},"somethingElse":{"a":1},"schemaVersion":1}"""
+        val config = ConfigCodec.decode(json)
+        assertEquals("k", config.api.key)
+        assertEquals(180, config.api.cacheTtlSeconds)
+    }
+
+    @Test
+    fun `missing sections and missing fields fall back to defaults`() {
+        val json = """{"api":{"cacheTtlSeconds":30},"leap":{"template":"x {name}"}}"""
+        val config = ConfigCodec.decode(json)
+        assertEquals("", config.api.key)
+        assertEquals(30, config.api.cacheTtlSeconds)
+        assertEquals("x {name}", config.leap.template)
+        assertEquals(LeapChannel.PARTY, config.leap.channel)
+        assertTrue(config.stats.onPartyFinderJoin)
+    }
+
+    @Test
+    fun `wrong types fall back to defaults instead of throwing`() {
+        val json = """{"api":{"key":123,"cacheTtlSeconds":"often"},"leap":{"scale":"big"}}"""
+        val config = ConfigCodec.decode(json)
+        assertEquals("", config.api.key)
+        assertEquals(180, config.api.cacheTtlSeconds)
+        assertEquals(1.0f, config.leap.scale)
+    }
+
+    @Test
+    fun `invalid enum names fall back to defaults`() {
+        val json = """{"leap":{"channel":"SHOUT","sorting":"RANDOM"},"autofill":{"matchMode":"FUZZY"}}"""
+        val config = ConfigCodec.decode(json)
+        assertEquals(LeapChannel.PARTY, config.leap.channel)
+        assertEquals(LeapSorting.ODIN, config.leap.sorting)
+        assertEquals(MatchMode.EXACT, config.autofill.matchMode)
+    }
+
+    @Test
+    fun `legacy documents without a schema version are migrated to the current schema`() {
+        val config = ConfigCodec.decode("""{"api":{"key":"LEGACY-KEY"}}""")
+        assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
+        assertEquals("LEGACY-KEY", config.api.key)
+    }
+
+    @Test
+    fun `newer schema versions still decode known fields`() {
+        val config = ConfigCodec.decode("""{"schemaVersion":99,"api":{"key":"FUTURE-KEY"}}""")
+        assertEquals("FUTURE-KEY", config.api.key)
+        assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
+    }
+
+    @Test
+    fun `lists round trip in order, including empty lists`() {
+        val config = DsdConfig(
+            autofill = AutofillConfig(
+                rules = mutableListOf(
+                    AutofillRule("ENDER_PEARL", 16, "one", true),
+                    AutofillRule("SUPERBOOM_TNT", 4, "two", true),
+                ),
+            ),
+        )
+        val decoded = ConfigCodec.decode(ConfigCodec.encode(config))
+        assertEquals(listOf("ENDER_PEARL", "SUPERBOOM_TNT"), decoded.autofill.rules.map { it.itemId })
+        assertEquals("one", decoded.autofill.rules[0].trigger)
+
+        val empty = ConfigCodec.decode("""{"block":{"entries":[]}}""")
+        assertTrue(empty.block.entries.isEmpty())
+    }
+
+    @Test
+    fun `garbage that is not json yields defaults`() {
+        assertEquals(DsdConfig(), ConfigCodec.decode("not json at all"))
+        assertEquals(DsdConfig(), ConfigCodec.decode("[]"))
+        assertEquals(DsdConfig(), ConfigCodec.decode("null"))
+    }
+}

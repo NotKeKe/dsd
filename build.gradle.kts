@@ -16,6 +16,7 @@ repositories {
     mavenCentral()
     maven("https://maven.isxander.dev/releases") { name = "Xander Maven" }
     maven("https://maven.terraformersmc.com/") { name = "TerraformersMC" }
+    maven("https://api.modrinth.com/maven") { name = "Modrinth" }
 }
 
 dependencies {
@@ -28,6 +29,9 @@ dependencies {
     // Optional integrations: soft dependencies, never bundled. Users install them separately.
     compileOnly("dev.isxander:yet-another-config-lib:${property("yacl_version")}")
     compileOnly("com.terraformersmc:modmenu:${property("modmenu_version")}")
+
+    // Dev runtime only, so `runClient` can exercise the settings UI (not shipped in the jar).
+    runtimeOnly("maven.modrinth:yacl:${property("yacl_version")}")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
