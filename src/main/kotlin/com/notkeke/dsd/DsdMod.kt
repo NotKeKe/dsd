@@ -1,6 +1,8 @@
 package com.notkeke.dsd
 
 import com.mojang.blaze3d.platform.InputConstants
+import com.notkeke.dsd.autofill.AutofillFeature
+import com.notkeke.dsd.block.BlockFeature
 import com.notkeke.dsd.core.chat.ChatBus
 import com.notkeke.dsd.core.config.ConfigStore
 import com.notkeke.dsd.core.net.HttpClient
@@ -40,6 +42,10 @@ object DsdMod : ClientModInitializer {
         httpClient = JdkHttpClient()
 
         McChatListener.register(chatBus)
+
+        // Feature wiring: each feature owns its own listeners and never touches this class again.
+        AutofillFeature.init(configStore, chatBus)
+        BlockFeature.init(configStore, httpClient, chatBus)
 
         // The only entry point the user needs: `/dsd` opens the settings UI.
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
