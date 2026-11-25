@@ -29,6 +29,11 @@ level, isDead)` where `clazz` is `ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY`.
 * `CUSTOM`: by the configured custom order (names, lowercase), unknown names last.
 * `NONE`: as parsed.
 
+**Every mode returns exactly 4 slots**, padded with `EMPTY` (`DungeonPlayer("Empty", EMPTY, 0, false)`).
+For `ODIN`, overflow follows the spec above: players are placed in ascending class order
+(ARCHER, BERSERK, HEALER, MAGE, TANK), so MAGE wins quadrant 3 over TANK and TANK spills into a free
+quadrant (or is dropped when none is free).
+
 ## 3. Overlay
 
 * Active only while the open screen is an `AbstractContainerScreen` whose title is `Spirit Leap` or

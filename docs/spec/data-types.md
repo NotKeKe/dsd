@@ -96,6 +96,11 @@ data class Refill(val itemId: String, val current: Int, val target: Int, val nee
 object TriggerMatcher { fun matches(rule: AutofillRule, chatText: String, mode: MatchMode): Boolean }
 object AutofillPlanner { fun plan(rules: List<AutofillRule>, counts: Map<String, Int>): List<Refill> }
 object KickLine { fun text(name: String, reason: String?, informReason: Boolean, addedAt: java.time.Instant): String }
+class BlockList(entries: MutableList<BlockEntry>) {          // config's list, mutated in place
+    fun add(uuid: String, name: String, reason: String, addedAt: String)
+    fun remove(nameOrUuid: String): Boolean
+    fun find(byName: String = "", byUuid: String = ""): BlockEntry?
+}
 ```
 
 `PlayerDungeonStats` / `ItemCounts` / `StatsFormatter.format(...)` are owned by the stats
