@@ -7,7 +7,9 @@ import com.notkeke.dsd.core.chat.ChatBus
 import com.notkeke.dsd.core.config.ConfigStore
 import com.notkeke.dsd.core.net.HttpClient
 import com.notkeke.dsd.core.net.JdkHttpClient
+import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.mc.McChatListener
+import com.notkeke.dsd.mc.McLeapOverlay
 import com.notkeke.dsd.ui.DsdRootScreen
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
@@ -46,6 +48,8 @@ object DsdMod : ClientModInitializer {
         // Feature wiring: each feature owns its own listeners and never touches this class again.
         AutofillFeature.init(configStore, chatBus)
         BlockFeature.init(configStore, httpClient, chatBus)
+        LeapFeature.init(configStore, chatBus)
+        McLeapOverlay.register()
 
         // The only entry point the user needs: `/dsd` opens the settings UI.
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
