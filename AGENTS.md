@@ -58,6 +58,9 @@ Minecraft events ─► mc/ adapters ─► core/ + feature packages (pure) ─�
 ```
 
 1. **`core/`, `stats/`, `leap/`, `block/`, `autofill/` and `ui/*Model.kt` must not import `net.minecraft.*`.**
+   One deliberate exception: the `*Feature.kt` wiring objects and the two screen entry points
+   (`ui/DsdRootScreen.kt`, `ui/DsdConfigScreen.kt`) may import `mc/` and Fabric events, because they
+   register listeners and send chat. Keep them thin: every decision belongs in a pure class.
    Enforced by a grep gate in review (see §8).
 2. Any Minecraft type crossing the boundary is converted in `mc/` into a plain Kotlin model
    (`ScannedItem`, `DungeonPlayer`, `GameChatLine`, …).
@@ -196,11 +199,15 @@ Test rules:
 A branch merges only if all of the following hold:
 
 1. `./gradlew build` is green on a clean checkout of the branch.
-2. Layering gate:
+2. Layering gate (`*Feature.kt` wiring files are exempt, see §2):
    ```powershell
-   Select-String -Path src/main/kotlin/com/notkeke/dsd/{core,stats,leap,block,autofill}/**/*.kt -Pattern 'import net\.minecraft\.'
+   Get-ChildItem -Recurse -Include *.kt src\main\kotlin\com\notkeke\dsd\core,
+       src\main\kotlin\com\notkeke\dsd\stats, src\main\kotlin\com\notkeke\dsd\leap,
+       src\main\kotlin\com\notkeke\dsd\autofill, src\main\kotlin\com\notkeke\dsd\block |
+     Where-Object { $_.Name -notlike '*Feature.kt' } |
+     Select-String -Pattern 'import net\.minecraft\.'
    ```
-   returns nothing (contract §2).
+   must return nothing (the brace-path form does not parse in PowerShell 7).
 3. No real credentials in the diff; `Mask.apiKey` still used wherever a key is displayed.
 4. User-facing strings match the DSD spec (English, exact wording where specified).
 5. No copy-pasted Odin UI code, no Odin mod id / asset paths / private endpoints.

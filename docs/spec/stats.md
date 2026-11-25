@@ -31,8 +31,9 @@ Manual: the Stats Display page has a name field + Search button; same pipeline, 
 * Both UUID and profile responses are cached for `api.cacheTtlSeconds` (default 180 s), keyed
   case-insensitively; cache is in-memory and empty after restart.
 * Concurrent lookups for the same UUID must issue a single request (single-flight).
-* HTTP 429: show the API error with Hypixel's `cause` when present and respect `Retry-After` (do not
-  hammer, no automatic retry storm).
+* HTTP 429: show the API error with Hypixel's `cause` when present. There is **no automatic retry**
+  (DSD's behaviour), so a `Retry-After` header is informational only and is not consumed; the
+  implementation must never loop on a rate limit.
 * A 200 response whose body is `{"success": false, "cause": "..."}` is an error, not a success.
 * No API key: `DSD (StatsDisplay)> No API key set. Set it in /dsd -> API.`
 

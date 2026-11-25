@@ -5,13 +5,24 @@ import com.notkeke.dsd.autofill.AutofillFeature
 import com.notkeke.dsd.block.BlockFeature
 import com.notkeke.dsd.core.chat.ChatBus
 import com.notkeke.dsd.core.config.ConfigStore
+import com.notkeke.dsd.core.net.ApiErrorMapper
 import com.notkeke.dsd.core.net.HttpClient
 import com.notkeke.dsd.core.net.JdkHttpClient
+import com.notkeke.dsd.core.text.RichText
+import com.notkeke.dsd.core.text.TextColor
 import com.notkeke.dsd.leap.LeapFeature
+import com.notkeke.dsd.mc.McChat
 import com.notkeke.dsd.mc.McChatListener
 import com.notkeke.dsd.mc.McLeapOverlay
+import com.notkeke.dsd.stats.HypixelApi
+import com.notkeke.dsd.stats.HypixelResponse
+import com.notkeke.dsd.stats.StatsFeature
 import com.notkeke.dsd.ui.DsdRootScreen
 import com.notkeke.dsd.ui.OpenKeyBinding
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
@@ -37,6 +48,11 @@ object DsdMod : ClientModInitializer {
 
     private var ticks = 0
 
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Hypixel accepts any well-formed UUID; this one only exists to validate an API key. */
+    private const val KEY_PROBE_UUID: String = "00000000000000000000000000000000"
+
     override fun onInitializeClient() {
         Dsd.logger.info("[{}] initializing", Dsd.NAME)
 
@@ -51,6 +67,11 @@ object DsdMod : ClientModInitializer {
         BlockFeature.init(configStore, httpClient, chatBus)
         LeapFeature.init(configStore, chatBus)
         McLeapOverlay.register()
+        StatsFeature.init(configStore, httpClient, chatBus)
+
+        // UI → feature callbacks (the UI does no networking itself).
+        DsdRootScreen.statsSearch = { name -> ioScope.launch { StatsFeature.search(name) } }
+        DsdRootScreen.keyTester = { key -> ioScope.launch { testApiKey(key) } }
 
         // The only entry point the user needs: `/dsd` opens the settings UI.
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
@@ -78,6 +99,10 @@ object DsdMod : ClientModInitializer {
             if (ticks % 20 == 0) {
                 configStore.flushIfDirty()
             }
+            // Dev aid: -Ddsd.debug.openUi=true opens the settings screen once, for headless smoke checks.
+            if (ticks == 40 && System.getProperty("dsd.debug.openUi") != null) {
+                openUi(null)
+            }
             while (openUiKey.consumeClick()) {
                 openUi(null)
             }
@@ -87,5 +112,28 @@ object DsdMod : ClientModInitializer {
     /** Opens the settings UI, optionally with a parent screen (used by ModMenu later). */
     fun openUi(parent: Screen?) {
         Dsd.mc.gui.setScreen(DsdRootScreen(parent))
+    }
+
+    /**
+     * Validates a key without storing it: one anonymous profiles request. A 200 + `success:true`
+     * answer means Hypixel accepted the key; anything else is reported with the DSD error wording.
+     */
+    private suspend fun testApiKey(rawKey: String) {
+        val key = rawKey.trim()
+        if (key.isEmpty()) {
+            McChat.line(RichText.text("DSD> Enter a key first.", TextColor.RED))
+            return
+        }
+        val line = when (val response = HypixelApi(httpClient).profiles(KEY_PROBE_UUID, key)) {
+            is HypixelResponse.Success ->
+                RichText.text("DSD> API key is valid.", TextColor.GREEN)
+
+            is HypixelResponse.StatusError ->
+                RichText.text("DSD> ${ApiErrorMapper.errorLine(response.status, response.cause)}", TextColor.RED)
+
+            is HypixelResponse.TransportError ->
+                RichText.text("DSD> Key check failed: ${response.message}", TextColor.RED)
+        }
+        McChat.line(line)
     }
 }
