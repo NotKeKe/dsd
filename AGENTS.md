@@ -252,7 +252,7 @@ Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.g
 ## 12. Current status
 
 - [x] Phase 0 — repo, Gradle/Loom 26.2 skeleton, `/dsd` + placeholder screen, JUnit harness
-- [ ] Phase 1 — core layer (config, text, chat, net, utils) + tests
+- [x] Phase 1 — core layer (config, text, chat, net, utils) + tests
 - [ ] Phase 2 — stats display (BYOK)
 - [ ] Phase 3 — block list + auto kick
 - [ ] Phase 4 — party tracker + leap menu + leap message
