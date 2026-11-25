@@ -71,13 +71,13 @@ data class TextOptionSpec(
     override val kind: OptionKind get() = OptionKind.TEXT
 }
 
-data class EnumOptionSpec<E : Enum<E>>(
+data class EnumOptionSpec(
     override val id: String,
     override val labelKey: String,
     override val descriptionKey: String? = null,
-    val values: List<E>,
-    val getter: () -> E,
-    val setter: (E) -> Unit,
+    val values: List<Enum<*>>,
+    val getter: () -> Enum<*>,
+    val setter: (Enum<*>) -> Unit,
 ) : OptionSpec {
     override val kind: OptionKind get() = OptionKind.ENUM
 }
@@ -251,7 +251,7 @@ object SettingsModel {
             labelKey = "dsd.option.leap.channel",
             values = LeapChannel.entries,
             getter = { config.leap.channel },
-            setter = { config.leap.channel = it },
+            setter = { config.leap.channel = it as LeapChannel },
         ),
         BooleanOptionSpec(
             id = "leap.sendOnClick",
@@ -264,7 +264,7 @@ object SettingsModel {
             labelKey = "dsd.option.leap.sorting",
             values = LeapSorting.entries,
             getter = { config.leap.sorting },
-            setter = { config.leap.sorting = it },
+            setter = { config.leap.sorting = it as LeapSorting },
         ),
         TextOptionSpec(
             id = "leap.customOrder",
@@ -283,7 +283,7 @@ object SettingsModel {
             labelKey = "dsd.option.leap.keybind_mode",
             values = LeapKeybindMode.entries,
             getter = { config.leap.keybindMode },
-            setter = { config.leap.keybindMode = it },
+            setter = { config.leap.keybindMode = it as LeapKeybindMode },
         ),
         FloatSliderOptionSpec(
             id = "leap.scale",
@@ -323,7 +323,7 @@ object SettingsModel {
             descriptionKey = "dsd.option.autofill.match_mode.tooltip",
             values = MatchMode.entries,
             getter = { config.autofill.matchMode },
-            setter = { config.autofill.matchMode = it },
+            setter = { config.autofill.matchMode = it as MatchMode },
         ),
         IntSliderOptionSpec(
             id = "autofill.commandDelayMs",

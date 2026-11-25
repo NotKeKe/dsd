@@ -168,18 +168,18 @@ class SettingsModelTest {
 
     @Test
     fun `enum options expose all values and write through`() {
-        val channel = typed<EnumOptionSpec<LeapChannel>>("leap.channel")
+        val channel = typed<EnumOptionSpec>("leap.channel")
         assertEquals(LeapChannel.entries.toList(), channel.values)
         channel.setter(LeapChannel.CHAT)
         assertEquals(LeapChannel.CHAT, config.leap.channel)
 
-        typed<EnumOptionSpec<LeapSorting>>("leap.sorting").setter(LeapSorting.CUSTOM)
+        typed<EnumOptionSpec>("leap.sorting").setter(LeapSorting.CUSTOM)
         assertEquals(LeapSorting.CUSTOM, config.leap.sorting)
 
-        typed<EnumOptionSpec<LeapKeybindMode>>("leap.keybindMode").setter(LeapKeybindMode.CLASS)
+        typed<EnumOptionSpec>("leap.keybindMode").setter(LeapKeybindMode.CLASS)
         assertEquals(LeapKeybindMode.CLASS, config.leap.keybindMode)
 
-        typed<EnumOptionSpec<MatchMode>>("autofill.matchMode").setter(MatchMode.CONTAINS)
+        typed<EnumOptionSpec>("autofill.matchMode").setter(MatchMode.CONTAINS)
         assertEquals(MatchMode.CONTAINS, config.autofill.matchMode)
     }
 
