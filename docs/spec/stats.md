@@ -108,7 +108,9 @@ Data: `dungeon_types.{catacombs,master_catacombs}.fastest_time_s` (S), `.fastest
 **Armor hover**: for each slot, the item display name then one line per retained lore line.
 Empty slot → `None` in dark_gray. Data: `inventory.inv_armor.data` (base64 + gzip NBT) → root `i`
 list; each item's `tag.display.Name` and `tag.display.Lore`. Reverse the list (API order is
-boots→helmet; display is helmet→boots).
+boots→helmet; display is helmet→boots). Both the name and the lore lines are **legacy `§`-coded
+strings**; convert them with `LegacyText` so the colours/styles survive — no span text may contain a
+literal `§`.
 
 Retained lore lines (DSD's two rules):
 ```python

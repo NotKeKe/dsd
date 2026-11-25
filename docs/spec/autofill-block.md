@@ -67,12 +67,15 @@ Blocking does not affect stats display, leap or auto-fill (DSD ran both hooks; k
 ```kotlin
 object TriggerMatcher { fun matches(rule: AutofillRule, chatText: String, mode: MatchMode): Boolean }
 object AutofillPlanner { fun plan(rules: List<AutofillRule>, counts: Map<String, Int>): List<Refill> }
-class BlockList(entries: List<BlockEntry>) {
+class BlockList(entries: MutableList<BlockEntry>) {          // the config's own list, mutated in place
     fun add(uuid: String, name: String, reason: String, addedAt: String)
     fun remove(nameOrUuid: String): Boolean
-    fun find(byName: String): BlockEntry?
-    fun find(byUuid: String): BlockEntry?
+    fun find(byName: String = "", byUuid: String = ""): BlockEntry?   // one method, two named params
     val entries: List<BlockEntry>
 }
+// No channel prefix: the service wraps it into "/pc …" / plain chat.
 object KickLine { fun text(name: String, reason: String?, informReason: Boolean, addedAt: Instant): String }
 ```
+
+Kotlin cannot overload two `find(String)` functions, so `find` exposes `byName` / `byUuid` named
+parameters (both default to empty; at most one is meaningful).
