@@ -302,9 +302,18 @@ class StatsFormatterParityTest {
         )
         val line = StatsFormatter.format(stats(armor = armor))[4]
 
+        val hover = line.spanWith("⛑")!!.hover
         assertEquals(
             listOf("Ancient Golden Helmet", "Defense: +123", "Mana: +50"),
-            hoverLines(line, "⛑"),
+            hover.map { it.plain },
+        )
+        // The §6 colour of the display name must survive as a span colour, never as literal text.
+        assertEquals(TextColor.GOLD, hover[0].spanWith("Ancient Golden Helmet")?.style?.color)
+        assertEquals(TextColor.GRAY, hover[1].spanWith("Defense: ")?.style?.color)
+        assertEquals(TextColor.GREEN, hover[1].spanWith("+123")?.style?.color)
+        assertTrue(
+            hover.all { tooltip -> tooltip.spans.none { "§" in it.text } },
+            "legacy codes must be converted, never rendered: ${hover.map { it.plain }}",
         )
     }
 

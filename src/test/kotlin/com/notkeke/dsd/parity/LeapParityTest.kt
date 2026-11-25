@@ -15,9 +15,8 @@ import org.junit.jupiter.api.Test
 /**
  * Golden parity tests for the leap menu (`docs/spec/leap.md` §1–§2, §5).
  *
- * `leap.DungeonClass` is the menu enum and additionally has `EMPTY` for padded quadrants. The spec
- * does not pin the padding placeholder's display name, so assertions compare classes/slots and real
- * player names only.
+ * `leap.DungeonClass` is the menu enum and additionally has `EMPTY` for padded quadrants. Every sort
+ * mode returns exactly four slots; padding is `DungeonPlayer("Empty", EMPTY, 0, false)`.
  */
 class LeapParityTest {
 
@@ -26,6 +25,13 @@ class LeapParityTest {
 
     private fun real(sorted: List<DungeonPlayer>): List<String> =
         sorted.filter { it.clazz != DungeonClass.EMPTY }.map { it.name }
+
+    /** `docs/spec/leap.md` §2: every mode returns exactly 4 slots, EMPTY-padded. */
+    private fun assertPadded(sorted: List<DungeonPlayer>) {
+        assertEquals(4, sorted.size)
+        val padding = sorted.filter { it.clazz == DungeonClass.EMPTY }
+        assertTrue(padding.all { it.name == "Empty" && it.level == 0 && !it.isDead })
+    }
 
     // -------------------------------------------------------------- parsing
 
@@ -75,7 +81,7 @@ class LeapParityTest {
     fun `ODIN sorting always returns exactly four quadrants padded with EMPTY`() {
         val sorted = LeapSorter.sort(emptyList(), LeapSorting.ODIN, emptyList())
 
-        assertEquals(4, sorted.size)
+        assertPadded(sorted)
         assertTrue(sorted.all { it.clazz == DungeonClass.EMPTY })
     }
 
@@ -87,7 +93,7 @@ class LeapParityTest {
         val sorted = LeapSorter.sort(listOf(first, second), LeapSorting.ODIN, emptyList())
 
         assertEquals(listOf("First", "Second"), real(sorted))
-        assertEquals(4, sorted.size)
+        assertPadded(sorted)
     }
 
     @Test
@@ -100,6 +106,7 @@ class LeapParityTest {
             listOf(null, null, "Healer", null),
             sorted.map { if (it.clazz == DungeonClass.EMPTY) null else it.name },
         )
+        assertPadded(sorted)
     }
 
     @Test
@@ -111,6 +118,7 @@ class LeapParityTest {
         val sorted = LeapSorter.sort(listOf(tank, berserk, archer), LeapSorting.CLASS, emptyList())
 
         assertEquals(listOf("alice", "bob", "zed"), real(sorted))
+        assertPadded(sorted)
     }
 
     @Test
@@ -122,6 +130,7 @@ class LeapParityTest {
         val sorted = LeapSorter.sort(listOf(carol, alice, bob), LeapSorting.NAME, emptyList())
 
         assertEquals(listOf("alice", "bob", "carol"), real(sorted))
+        assertPadded(sorted)
     }
 
     @Test
@@ -133,6 +142,7 @@ class LeapParityTest {
         val sorted = LeapSorter.sort(listOf(alice, bob, carol), LeapSorting.CUSTOM, listOf("bob", "alice"))
 
         assertEquals(listOf("Bob", "Alice", "Carol"), real(sorted))
+        assertPadded(sorted)
     }
 
     @Test
@@ -143,6 +153,7 @@ class LeapParityTest {
         val sorted = LeapSorter.sort(listOf(tank, archer), LeapSorting.NONE, emptyList())
 
         assertEquals(listOf("zed", "alice"), real(sorted))
+        assertPadded(sorted)
     }
 
     // ------------------------------------------------------------- template

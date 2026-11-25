@@ -107,10 +107,11 @@ class ProfileParserParityTest {
 
     @Test
     fun `a success false body is an error and carries hypixel's cause`() {
-        val message = failure(fixture("hypixel-error.json"))
-
-        assertTrue(message.contains("Invalid API key"), "Hypixel's cause must be surfaced: $message")
-        assertTrue(!message.contains("No profile data"), "success:false is not an empty profile list: $message")
+        // docs/spec/stats.md §2: a 200 body with success:false is an error, not an empty profile list.
+        assertEquals(
+            "Hypixel API error: 200 (Invalid API key)",
+            failure(fixture("hypixel-error.json")),
+        )
     }
 
     @Test
