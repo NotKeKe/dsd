@@ -8,10 +8,12 @@ The **only** behavioural change: clicking a player also sends the user's configu
 Source: the player-info (tab) list. Each display name line is parsed by
 
 ```
-^\[(\d+)] (?:\[\w+] )*(\w+) .*?\((\w+)(?: (\w+))*\)$
+^\[(\d+)] (?:\[[^\]]{1,8}] ?)*(\w+) .*?\((\w+)(?: (\w+))*\)$
 ```
 
 Group 1 = dungeon level, group 2 = name, group 3 = class, group 4 = class level.
+The rank prefix is tolerated in any bracket form (`[MVP+]`, `[VIP]`, …) — `\w` alone would reject the
+`+` in real Hypixel ranks, so the character class is `[^\]]{1,8}`.
 
 `isDead` when the class token is `DEAD`. The local player is excluded. `DungeonPlayer(name, clazz,
 level, isDead)` where `clazz` is `ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY`.
@@ -47,7 +49,9 @@ level, isDead)` where `clazz` is `ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY`.
 
 1. Find the container slot index in `menu.slots[11..15]` whose `hoverName` ends with the player name
    (case-insensitive, colour codes stripped). If none, do nothing (log at debug).
-2. Perform the real leap: `interactionManager.clickSlot(menu.containerId, slotIndex, 0, PICKUP, player)`.
+2. Perform the real leap: `interactionManager.handleContainerInput(menu.containerId, slotIndex, 0,
+   ContainerInput.PICKUP, player)` — in 26.2 `clickSlot`/`SlotActionType.PICKUP` no longer exist;
+   `MultiPlayerGameMode.handleContainerInput(..., ContainerInput.PICKUP, ...)` is the replacement.
 3. If `leap.sendOnClick`, send the template message: replace `{name}` with the player name and send it
    to `leap.channel` (`PARTY` → `/pc <msg>`, `CHAT` → plain chat).
 4. De-duplicate: ignore repeat activations for the same player within 500 ms.
