@@ -53,8 +53,10 @@ On a party-finder join (`PartyFinderJoin` event), when `block.autoKick`:
 1. Resolve the joiner's UUID (cached).
 2. If not on the list → do nothing.
 3. If `block.sendKickLine`, send party chat:
-   `/pc Kicking <name>, reason: "<reason | "You are on the block list"> (added at <yyyy-MM-dd HH:mm ZZZ>)"`
+   `/pc Kicking <name>, reason: "<reason | "You are on the block list"> (added at <yyyy-MM-dd HH:mm UTC+0000>)"`
    using the stored reason when non-empty and `block.informReason`, otherwise the default.
+   The timestamp is UTC and rendered exactly like DSD's Python `strftime("%Y-%m-%d %H:%M %Z%z")` on a
+   UTC datetime, i.e. `2026-11-25 10:32 UTC+0000` (zone name then numeric offset, no space between).
 4. Wait 5 ticks, then `/party kick <name>`.
 5. Never kick the local player. A Mojang failure means "not blocked" (log only).
 
