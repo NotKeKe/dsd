@@ -65,6 +65,13 @@ displayed again.
 | Leap | Message template, channel, sorting, keybind mode, scale, colour style |
 | AutoFill | Rule editor, match mode, command delay |
 
+![Settings — General](docs/screenshots/settings-general.png)
+![Settings — API](docs/screenshots/settings-api.png)
+![Settings — Leap](docs/screenshots/settings-leap.png)
+
+The API key is shown as `abcde********` (first five characters, then `*`) — the full key is never
+displayed again after saving, and it is never logged.
+
 ## Build from source
 
 ```powershell

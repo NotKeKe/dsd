@@ -262,9 +262,13 @@ Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.g
 
 - [x] Phase 0 — repo, Gradle/Loom 26.2 skeleton, `/dsd` + placeholder screen, JUnit harness
 - [x] Phase 1 — core layer (config, text, chat, net, utils) + tests
-- [ ] Phase 2 — stats display (BYOK)
-- [ ] Phase 3 — block list + auto kick
-- [ ] Phase 4 — party tracker + leap menu + leap message
-- [ ] Phase 5 — autofill
-- [ ] Phase 6 — YACL UI + editor screens + ModMenu
-- [ ] Phase 7 — integration, review, v1.0.0
+- [x] Phase 2 — stats display (BYOK)
+- [x] Phase 3 — block list + auto kick
+- [x] Phase 4 — party tracker + leap menu + leap message
+- [x] Phase 5 — autofill
+- [x] Phase 6 — YACL UI + editor screens + ModMenu
+- [x] Phase 7 — integration, review, v1.0.0
+
+Known follow-ups (not blocking v1.0.0): unify the Mojang UUID resolver used by `block/` and `stats/`;
+extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
+gametest CI job (Linux + Xvfb) is not set up.
