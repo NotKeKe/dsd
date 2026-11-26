@@ -7,9 +7,11 @@ import com.notkeke.dsd.core.config.BlockConfig
 import com.notkeke.dsd.core.config.BlockEntry
 import com.notkeke.dsd.core.config.ConfigCodec
 import com.notkeke.dsd.core.config.DsdConfig
+import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
+import com.notkeke.dsd.core.config.LeapPreviewBackdrop
 import com.notkeke.dsd.core.config.LeapSorting
 import com.notkeke.dsd.core.config.MatchMode
 import com.notkeke.dsd.core.config.StatsConfig
@@ -55,7 +57,8 @@ class ConfigParityTest {
         assertTrue(config.leap.customOrder.isEmpty())
         assertEquals(LeapKeybindMode.CORNERS, config.leap.keybindMode)
         assertEquals(1.0f, config.leap.scale)
-        assertFalse(config.leap.colorStyle)
+        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground, "no panel is drawn by default")
+        assertEquals(LeapPreviewBackdrop.CLEAN, config.leap.previewBackdrop, "the preview shows the world untouched by default")
         assertFalse(config.leap.onlyClass)
 
         assertTrue(config.autofill.rules.isEmpty(), "there are no default auto-fill rules")
@@ -107,7 +110,8 @@ class ConfigParityTest {
                 customOrder = mutableListOf("paritytester", "notkeke"),
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 1.25f,
-                colorStyle = true,
+                cardBackground = LeapCardBackground.CLASS_COLOR,
+                previewBackdrop = LeapPreviewBackdrop.DIM,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(
@@ -136,6 +140,7 @@ class ConfigParityTest {
         assertTrue(json.contains("\"onPartyFinderJoin\": true"))
         assertTrue(json.contains("\"template\": \"Leaped to {name}\""))
         assertTrue(json.contains("\"matchMode\": \"EXACT\""))
+        assertTrue(json.contains("\"previewBackdrop\": \"CLEAN\""))
         assertTrue(json.contains("\"commandDelayMs\": 100"))
         assertTrue(json.contains("\"openKey\": \"key.keyboard.right.shift\""))
     }
@@ -156,7 +161,7 @@ class ConfigParityTest {
               "leap": {
                 "template": "Jumped to {name}", "channel": "CHAT", "sendOnClick": false,
                 "sorting": "NAME", "customOrder": [ "paritytester" ], "keybindMode": "CLASS",
-                "scale": 1.5, "colorStyle": true, "onlyClass": true
+                "scale": 1.5, "cardBackground": "CLASS_COLOR", "onlyClass": true
               },
               "autofill": {
                 "rules": [ { "itemId": "ENDER_PEARL", "targetCount": 16,

@@ -9,6 +9,8 @@ import com.notkeke.dsd.ui.screens.ApiKeyScreen
 import com.notkeke.dsd.ui.screens.AutofillScreen
 import com.notkeke.dsd.ui.screens.BlockListScreen
 import com.notkeke.dsd.ui.screens.SearchScreen
+import com.notkeke.dsd.ui.screens.ChoiceScreen
+import com.notkeke.dsd.ui.screens.LeapPreviewScreen
 import dev.isxander.yacl3.api.ButtonOption
 import dev.isxander.yacl3.api.ConfigCategory
 import dev.isxander.yacl3.api.LabelOption
@@ -16,7 +18,6 @@ import dev.isxander.yacl3.api.Option
 import dev.isxander.yacl3.api.OptionDescription
 import dev.isxander.yacl3.api.YetAnotherConfigLib
 import dev.isxander.yacl3.api.controller.ControllerBuilder
-import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder
 import dev.isxander.yacl3.api.controller.StringControllerBuilder
@@ -53,6 +54,27 @@ object DsdConfigScreen {
         return builder.build().generateScreen(parent)
     }
 
+    /** Category tab the given config screen is showing, or `-1` when it cannot be read. */
+    fun currentCategoryIndex(screen: Screen): Int = runCatching {
+        val yacl = screen as? YACLScreen ?: return -1
+        yacl.tabNavigationBar.tabs.indexOf(yacl.tabManager.currentTab)
+    }.getOrDefault(-1)
+
+    /**
+     * Reopens [screen] on [categoryIndex].
+     *
+     * Rebuilding the YACL screen always lands on the first tab, which would send a user who just changed
+     * a Leap setting back to General. The screen must already be initialised (i.e. after `setScreen`).
+     */
+    fun selectCategory(screen: Screen, categoryIndex: Int) {
+        if (categoryIndex < 0) return
+        runCatching {
+            val yacl = screen as? YACLScreen ?: return
+            val tab = yacl.tabNavigationBar.tabs.getOrNull(categoryIndex) ?: return
+            yacl.tabManager.setCurrentTab(tab, false)
+        }.onFailure { error -> Dsd.logger.warn("[DSD] could not restore settings tab", error) }
+    }
+
     private fun buildCategory(spec: CategorySpec, config: DsdConfig, configParent: Screen?): ConfigCategory {
         val category = ConfigCategory.createBuilder().name(Component.translatable(spec.titleKey))
 
@@ -77,7 +99,7 @@ object DsdConfigScreen {
         is IntSliderOptionSpec -> intSliderOption(spec)
         is FloatSliderOptionSpec -> floatSliderOption(spec)
         is TextOptionSpec -> if (spec.masked) maskedTextLabel(spec) else textOption(spec)
-        is EnumOptionSpec -> enumOption(spec)
+        is EnumOptionSpec -> enumChoiceOption(spec, configParent)
         is ActionOptionSpec -> actionOption(spec, config, configParent)
     }
 
@@ -173,38 +195,24 @@ object DsdConfigScreen {
         )
 
     /**
-     * A real dropdown (not a click-to-cycle control) for every enum setting.
+     * A button showing the value in effect; pressing it opens [ChoiceScreen].
      *
-     * YACL's `EnumDropdownControllerBuilder` requires the concrete `E extends Enum<E>` type at compile
-     * time, which an erased `Option<Enum<*>>` cannot satisfy ??an earlier attempt cast the option to a
-     * marker enum and crashed at runtime with `ClassCastException`. The dropdown is therefore built over
-     * the enum **name**, and the name is mapped back to the real constant when the value is applied.
+     * YACL's dropdown popup renders broken on 26.2 (transparent window drawn over the neighbouring
+     * rows), so enums are no longer dropdown controllers. This also keeps the value list in one place:
+     * `ChoiceScreen` renders [EnumOptionSpec.values] and writes the pick through the same setter.
      */
-    private fun enumOption(spec: EnumOptionSpec): Option<*> {
-        fun label(value: Enum<*>): String =
-            Component.translatable("dsd.enum." + value.name.lowercase()).string
-
-        val byLabel = spec.values.associateBy(::label)
-
-        return Option.createBuilder<String>()
+    private fun enumChoiceOption(spec: EnumOptionSpec, configParent: Screen?): Option<*> =
+        ButtonOption.createBuilder()
             .name(Component.translatable(spec.labelKey))
+            .text(Component.translatable(SettingsModel.enumLabelKey(spec.getter())))
             .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
-            .binding(
-                label(spec.getter()),
-                Supplier { label(spec.getter()) },
-                Consumer { chosen ->
-                    byLabel[chosen]?.let { spec.setter(it) }
-                    DsdMod.configStore.markDirty()
-                },
-            )
-            .controller { option ->
-                DropdownStringControllerBuilder.create(option)
-                    .values(byLabel.keys.toList())
-                    .allowAnyValue(false)
+            .action { screen, _ ->
+                applyPending(screen)
+                val category = currentCategoryIndex(screen)
+                Dsd.mc.gui.setScreen(ChoiceScreen(screen, spec, configParent, category))
             }
             .build()
-    }
 
     private fun actionOption(spec: ActionOptionSpec, config: DsdConfig, configParent: Screen?): Option<*> =
         ButtonOption.createBuilder()
@@ -260,6 +268,9 @@ object DsdConfigScreen {
 
             "autofill.rules" ->
                 Dsd.mc.gui.setScreen(AutofillScreen(screen))
+
+            "action.leap.preview" ->
+                Dsd.mc.gui.setScreen(LeapPreviewScreen(screen))
         }
     }
 

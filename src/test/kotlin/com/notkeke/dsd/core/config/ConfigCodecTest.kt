@@ -21,6 +21,8 @@ class ConfigCodecTest {
         assertEquals(LeapChannel.PARTY, config.leap.channel)
         assertEquals(LeapSorting.ODIN, config.leap.sorting)
         assertEquals(1.0f, config.leap.scale)
+        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground)
+        assertEquals(LeapPreviewBackdrop.CLEAN, config.leap.previewBackdrop)
         assertEquals(false, config.leap.onlyClass)
         assertTrue(config.leap.customOrder.isEmpty())
         assertEquals(MatchMode.EXACT, config.autofill.matchMode)
@@ -45,8 +47,8 @@ class ConfigCodecTest {
                 customOrder = mutableListOf("archer", "healer", "mage", "tank"),
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 0.8f,
-                drawBackground = true,
-                colorStyle = true,
+                cardBackground = LeapCardBackground.CLASS_COLOR,
+                previewBackdrop = LeapPreviewBackdrop.DIM,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(
@@ -60,6 +62,56 @@ class ConfigCodecTest {
         val decoded = ConfigCodec.decode(ConfigCodec.encode(original))
 
         assertEquals(original, decoded)
+    }
+
+    @Test
+    fun `a v3 document with the removed background booleans keeps its panel`() {
+        // The old pair maps one-to-one onto the enum; losing it on upgrade would be a silent regression.
+        val cases = mapOf(
+            "{}" to LeapCardBackground.NONE,
+            """{"drawBackground":false,"colorStyle":false}""" to LeapCardBackground.NONE,
+            """{"drawBackground":false,"colorStyle":true}""" to LeapCardBackground.NONE,
+            """{"drawBackground":true,"colorStyle":false}""" to LeapCardBackground.DARK,
+            """{"drawBackground":true,"colorStyle":true}""" to LeapCardBackground.CLASS_COLOR,
+        )
+
+        cases.forEach { (leap, expected) ->
+            val config = ConfigCodec.decode("""{"schemaVersion":3,"leap":$leap}""")
+            assertEquals(expected, config.leap.cardBackground, "v3 leap=$leap")
+            assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
+        }
+    }
+
+    @Test
+    fun `a v3 document is rewritten without the removed booleans`() {
+        val decoded = ConfigCodec.decode("""{"schemaVersion":3,"leap":{"drawBackground":true,"colorStyle":true}}""")
+        val saved = ConfigCodec.encode(decoded)
+
+        assertFalse(saved.contains("drawBackground"), saved)
+        assertFalse(saved.contains("colorStyle"), saved)
+        assertTrue(saved.contains("\"cardBackground\": \"CLASS_COLOR\""), saved)
+    }
+
+    @Test
+    fun `the card background enum round trips and rejects unknown names`() {
+        val config = DsdConfig(leap = LeapConfig(cardBackground = LeapCardBackground.CLASS_COLOR))
+        assertEquals(LeapCardBackground.CLASS_COLOR, ConfigCodec.decode(ConfigCodec.encode(config)).leap.cardBackground)
+
+        val bogus = ConfigCodec.decode("""{"leap":{"cardBackground":"RAINBOW"}}""")
+        assertEquals(LeapCardBackground.NONE, bogus.leap.cardBackground)
+    }
+
+    @Test
+    fun `the preview backdrop round trips and rejects unknown names`() {
+        val config = DsdConfig(leap = LeapConfig(previewBackdrop = LeapPreviewBackdrop.DIM))
+        assertEquals(LeapPreviewBackdrop.DIM, ConfigCodec.decode(ConfigCodec.encode(config)).leap.previewBackdrop)
+
+        // A config written before the field existed must stay clean rather than blurry.
+        val missing = ConfigCodec.decode("""{"leap":{"cardBackground":"DARK"}}""")
+        assertEquals(LeapPreviewBackdrop.CLEAN, missing.leap.previewBackdrop)
+
+        val bogus = ConfigCodec.decode("""{"leap":{"previewBackdrop":"FROSTED"}}""")
+        assertEquals(LeapPreviewBackdrop.CLEAN, bogus.leap.previewBackdrop)
     }
 
     @Test

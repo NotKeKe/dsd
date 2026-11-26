@@ -1,16 +1,24 @@
 package com.notkeke.dsd.ui
 
 import com.notkeke.dsd.core.config.DsdConfig
+import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
+import com.notkeke.dsd.core.config.LeapPreviewBackdrop
 import com.notkeke.dsd.core.config.LeapSorting
 import com.notkeke.dsd.core.config.MatchMode
 import com.notkeke.dsd.core.util.Mask
 import com.notkeke.dsd.core.util.PlayerName
 
-/** The controller families the screen knows how to map to YACL. */
-enum class OptionKind { BOOLEAN, SLIDER, TEXT, ENUM, ACTION }
+/**
+ * The controller families the screen knows how to map to YACL.
+ *
+ * There is deliberately no `ENUM`/dropdown kind: YACL's dropdown popup renders broken on 26.2
+ * (transparent, drawn over other rows), so every enum setting is a [OptionKind.CHOICE] button that
+ * opens [com.notkeke.dsd.ui.screens.ChoiceScreen].
+ */
+enum class OptionKind { BOOLEAN, SLIDER, TEXT, ACTION, CHOICE }
 
 /**
  * One user-visible setting. Getters/setters bind directly to the live [DsdConfig] instance, so the
@@ -86,7 +94,8 @@ data class EnumOptionSpec(
     val getter: () -> Enum<*>,
     val setter: (Enum<*>) -> Unit,
 ) : OptionSpec {
-    override val kind: OptionKind get() = OptionKind.ENUM
+    /** Rendered as a button showing the current value; the value list lives on `ChoiceScreen`. */
+    override val kind: OptionKind get() = OptionKind.CHOICE
 }
 
 /** A button. `id` is either a namespaced action (`action.*`) or the config field it manages. */
@@ -250,7 +259,7 @@ object SettingsModel {
             descriptionKey = "dsd.option.leap.channel.tooltip",
             values = LeapChannel.entries,
             getter = { config.leap.channel },
-            setter = { config.leap.channel = it as LeapChannel },
+            setter = { value -> (value as? LeapChannel)?.let { config.leap.channel = it } },
         ),
         BooleanOptionSpec(
             id = "leap.sendOnClick",
@@ -265,7 +274,7 @@ object SettingsModel {
             descriptionKey = "dsd.option.leap.sorting.tooltip",
             values = LeapSorting.entries,
             getter = { config.leap.sorting },
-            setter = { config.leap.sorting = it as LeapSorting },
+            setter = { value -> (value as? LeapSorting)?.let { config.leap.sorting = it } },
         ),
         TextOptionSpec(
             id = "leap.customOrder",
@@ -287,7 +296,7 @@ object SettingsModel {
             descriptionKey = "dsd.option.leap.keybind_mode.tooltip",
             values = LeapKeybindMode.entries,
             getter = { config.leap.keybindMode },
-            setter = { config.leap.keybindMode = it as LeapKeybindMode },
+            setter = { value -> (value as? LeapKeybindMode)?.let { config.leap.keybindMode = it } },
         ),
         FloatSliderOptionSpec(
             id = "leap.scale",
@@ -299,19 +308,21 @@ object SettingsModel {
             getter = { config.leap.scale },
             setter = { config.leap.scale = it.coerceIn(0.5f, 2.0f) },
         ),
-        BooleanOptionSpec(
-            id = "leap.drawBackground",
-            labelKey = "dsd.option.leap.draw_background",
-            descriptionKey = "dsd.option.leap.draw_background.tooltip",
-            getter = { config.leap.drawBackground },
-            setter = { config.leap.drawBackground = it },
+        EnumOptionSpec(
+            id = "leap.cardBackground",
+            labelKey = "dsd.option.leap.card_background",
+            descriptionKey = "dsd.option.leap.card_background.tooltip",
+            values = LeapCardBackground.entries,
+            getter = { config.leap.cardBackground },
+            setter = { value -> (value as? LeapCardBackground)?.let { config.leap.cardBackground = it } },
         ),
-        BooleanOptionSpec(
-            id = "leap.colorStyle",
-            labelKey = "dsd.option.leap.color_style",
-            descriptionKey = "dsd.option.leap.color_style.tooltip",
-            getter = { config.leap.colorStyle },
-            setter = { config.leap.colorStyle = it },
+        EnumOptionSpec(
+            id = "leap.previewBackdrop",
+            labelKey = "dsd.option.leap.preview_backdrop",
+            descriptionKey = "dsd.option.leap.preview_backdrop.tooltip",
+            values = LeapPreviewBackdrop.entries,
+            getter = { config.leap.previewBackdrop },
+            setter = { value -> (value as? LeapPreviewBackdrop)?.let { config.leap.previewBackdrop = it } },
         ),
         BooleanOptionSpec(
             id = "leap.onlyClass",
@@ -319,6 +330,11 @@ object SettingsModel {
             descriptionKey = "dsd.option.leap.only_class.tooltip",
             getter = { config.leap.onlyClass },
             setter = { config.leap.onlyClass = it },
+        ),
+        ActionOptionSpec(
+            id = "action.leap.preview",
+            labelKey = "dsd.option.leap.preview",
+            descriptionKey = "dsd.option.leap.preview.tooltip",
         ),
     )
 
@@ -329,7 +345,7 @@ object SettingsModel {
             descriptionKey = "dsd.option.autofill.match_mode.tooltip",
             values = MatchMode.entries,
             getter = { config.autofill.matchMode },
-            setter = { config.autofill.matchMode = it as MatchMode },
+            setter = { value -> (value as? MatchMode)?.let { config.autofill.matchMode = it } },
         ),
         IntSliderOptionSpec(
             id = "autofill.commandDelayMs",
@@ -343,6 +359,21 @@ object SettingsModel {
         ),
         ActionOptionSpec("autofill.rules", "dsd.button.manage_rules"),
     )
+
+    /** The single place that turns an enum constant into its language key (`dsd.enum.class_color`). */
+    fun enumLabelKey(value: Enum<*>): String = "dsd.enum." + value.name.lowercase()
+
+    /**
+     * Applies a pick from `ChoiceScreen`.
+     *
+     * Returns `true` when the value belonged to [spec] and was written to the live config; `false` for a
+     * foreign constant, so a mis-wired picker can never corrupt another setting.
+     */
+    fun applyEnumChoice(spec: EnumOptionSpec, value: Enum<*>): Boolean {
+        val chosen = spec.values.firstOrNull { it == value } ?: return false
+        spec.setter(chosen)
+        return true
+    }
 
     /** Blank (or whitespace-only) input is never a key; the result never contains an error echo. */
     fun validateKeyInput(raw: String): KeyInputResult {

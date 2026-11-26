@@ -1,6 +1,7 @@
 package com.notkeke.dsd.ui
 
 import com.notkeke.dsd.core.config.DsdConfig
+import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapKeybindMode
 import com.notkeke.dsd.core.config.LeapSorting
@@ -69,8 +70,8 @@ class SettingsModelTest {
             "leap.customOrder",
             "leap.keybindMode",
             "leap.scale",
-            "leap.drawBackground",
-            "leap.colorStyle",
+            "leap.cardBackground",
+            "leap.previewBackdrop",
             "leap.onlyClass",
             "autofill.rules",
             "autofill.matchMode",
@@ -90,10 +91,52 @@ class SettingsModelTest {
         assertEquals(OptionKind.SLIDER, option("api.cacheTtlSeconds").kind)
         assertEquals(OptionKind.BOOLEAN, option("stats.onPartyFinderJoin").kind)
         assertEquals(OptionKind.ACTION, option("block.entries").kind)
-        assertEquals(OptionKind.ENUM, option("leap.channel").kind)
+        assertEquals(OptionKind.CHOICE, option("leap.channel").kind)
         assertEquals(OptionKind.SLIDER, option("leap.scale").kind)
         assertEquals(OptionKind.ACTION, option("autofill.rules").kind)
-        assertEquals(OptionKind.ENUM, option("autofill.matchMode").kind)
+        assertEquals(OptionKind.CHOICE, option("autofill.matchMode").kind)
+    }
+
+    @Test
+    fun `enum settings open a choice page, never a dropdown`() {
+        // YACL's dropdown popup renders broken on 26.2, so every enum must be a CHOICE option.
+        val enums = options().filterIsInstance<EnumOptionSpec>()
+        assertEquals(
+            listOf("leap.channel", "leap.sorting", "leap.keybindMode", "leap.cardBackground", "leap.previewBackdrop", "autofill.matchMode"),
+            enums.map { it.id },
+        )
+        assertTrue(enums.all { it.kind == OptionKind.CHOICE }, "an ENUM/dropdown kind would rebuild the broken popup")
+        assertTrue(enums.all { it.values.isNotEmpty() }, "a choice page needs at least one value")
+    }
+
+    @Test
+    fun `a choice pick writes the value it was asked for`() {
+        val spec = typed<EnumOptionSpec>("leap.cardBackground")
+
+        assertTrue(SettingsModel.applyEnumChoice(spec, LeapCardBackground.DARK))
+        assertEquals(LeapCardBackground.DARK, config.leap.cardBackground)
+
+        assertTrue(SettingsModel.applyEnumChoice(spec, LeapCardBackground.CLASS_COLOR))
+        assertEquals(LeapCardBackground.CLASS_COLOR, config.leap.cardBackground)
+    }
+
+    @Test
+    fun `a pick from another option never reaches the config`() {
+        val spec = typed<EnumOptionSpec>("leap.cardBackground")
+        config.leap.cardBackground = LeapCardBackground.DARK
+
+        assertFalse(SettingsModel.applyEnumChoice(spec, LeapSorting.CUSTOM), "foreign enum must be rejected")
+        assertFalse(SettingsModel.applyEnumChoice(spec, LeapChannel.CHAT), "same-package foreign enum rejected")
+        assertEquals(LeapCardBackground.DARK, config.leap.cardBackground)
+    }
+
+    @Test
+    fun `enum labels come from one namespaced helper`() {
+        assertEquals("dsd.enum.class_color", SettingsModel.enumLabelKey(LeapCardBackground.CLASS_COLOR))
+        assertEquals("dsd.enum.odin", SettingsModel.enumLabelKey(LeapSorting.ODIN))
+        assertEquals("dsd.enum.corners", SettingsModel.enumLabelKey(LeapKeybindMode.CORNERS))
+        assertEquals("dsd.enum.contains", SettingsModel.enumLabelKey(MatchMode.CONTAINS))
+        assertEquals("dsd.enum.party", SettingsModel.enumLabelKey(LeapChannel.PARTY))
     }
 
     @Test
@@ -211,24 +254,35 @@ class SettingsModelTest {
 
     @Test
     fun `every multi-value option explains each of its choices`() {
-        val enumIds = listOf("leap.channel", "leap.sorting", "leap.keybindMode", "autofill.matchMode")
+        val enumIds = listOf(
+            "leap.channel",
+            "leap.sorting",
+            "leap.keybindMode",
+            "leap.cardBackground",
+            "leap.previewBackdrop",
+            "autofill.matchMode",
+        )
         enumIds.forEach { id ->
             assertNotNull(option(id).descriptionKey, "missing description for $id")
         }
 
-        listOf("leap.customOrder", "leap.drawBackground", "leap.colorStyle", "leap.onlyClass").forEach { id ->
+        listOf("leap.customOrder", "leap.onlyClass").forEach { id ->
             assertNotNull(option(id).descriptionKey, "missing description for $id")
         }
     }
 
     @Test
-    fun `the draw background toggle binds to the config`() {
-        val spec = typed<BooleanOptionSpec>("leap.drawBackground")
-        assertFalse(spec.getter())
-        spec.setter(true)
-        assertTrue(config.leap.drawBackground)
-        spec.setter(false)
-        assertFalse(config.leap.drawBackground)
+    fun `the card background option is a three-way enum bound to the config`() {
+        val spec = typed<EnumOptionSpec>("leap.cardBackground")
+        assertEquals(LeapCardBackground.entries.toList(), spec.values)
+        assertEquals(LeapCardBackground.NONE, spec.getter())
+
+        spec.setter(LeapCardBackground.DARK)
+        assertEquals(LeapCardBackground.DARK, config.leap.cardBackground)
+        spec.setter(LeapCardBackground.CLASS_COLOR)
+        assertEquals(LeapCardBackground.CLASS_COLOR, config.leap.cardBackground)
+        spec.setter(LeapCardBackground.NONE)
+        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground)
     }
 
     @Test
@@ -295,8 +349,22 @@ class SettingsModelTest {
     }
 
     @Test
+    fun `the leap category offers a card preview action`() {
+        // The preview is the only way to check the card styling without a Spirit Leap menu.
+        val spec = option("action.leap.preview")
+
+        assertEquals(OptionKind.ACTION, spec.kind)
+        assertEquals("dsd.option.leap.preview", spec.labelKey)
+        assertNotNull(spec.descriptionKey)
+        assertTrue(
+            SettingsModel.categories(config).single { it.id == "leap" }.options.contains(spec),
+            "the preview belongs to the Leap category",
+        )
+    }
+
+    @Test
     fun `action options are namespaced and labelled`() {
-        val actions = options().filter { it.kind == OptionKind.ACTION }
+        val actions = options().filterIsInstance<ActionOptionSpec>()
         assertTrue(actions.isNotEmpty())
         assertTrue(actions.any { it.id == "block.entries" })
         assertTrue(actions.any { it.id == "autofill.rules" })

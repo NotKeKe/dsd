@@ -1,5 +1,7 @@
 package com.notkeke.dsd.leap
 
+import com.notkeke.dsd.core.config.LeapCardBackground
+import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -128,28 +130,18 @@ class LeapMenuOverlayTest {
         assertNull(LeapKeymap.quadrantFor(LeapKeybindMode.CLASS, '6'.code, slots))
     }
 
-    // `leap.drawBackground` (default off) decides whether a card gets a filled panel at all.
+    // `leap.cardBackground` (default NONE) is the single source of truth for the panel and the title.
+    // The three-way painting rules are covered by `CardBackgroundTest`.
 
     @Test
-    fun `no panel is drawn while the background is off`() {
-        assertEquals(LeapCardBackground.NONE, LeapCardBackground.of(drawBackground = false, colorStyle = false))
+    fun `the default config draws no panel`() {
+        assertEquals(LeapCardBackground.NONE, LeapConfig().cardBackground)
     }
 
     @Test
-    fun `the class colour does not force a panel while the background is off`() {
-        assertEquals(LeapCardBackground.NONE, LeapCardBackground.of(drawBackground = false, colorStyle = true))
-    }
-
-    @Test
-    fun `the panel is dark grey unless the class colour is requested`() {
-        assertEquals(LeapCardBackground.DARK, LeapCardBackground.of(drawBackground = true, colorStyle = false))
-        assertEquals(LeapCardBackground.CLASS_COLOR, LeapCardBackground.of(drawBackground = true, colorStyle = true))
-    }
-
-    @Test
-    fun `the title is only white on a class-coloured panel`() {
-        assertFalse(LeapCardBackground.NONE.whiteTitle)
-        assertFalse(LeapCardBackground.DARK.whiteTitle)
-        assertTrue(LeapCardBackground.CLASS_COLOR.whiteTitle)
+    fun `the config value drives the panel directly`() {
+        // No local mapping left to drift: the overlay reads the stored enum as-is.
+        assertEquals(LeapCardBackground.DARK, LeapConfig(cardBackground = LeapCardBackground.DARK).cardBackground)
+        assertEquals(3, LeapCardBackground.entries.size)
     }
 }

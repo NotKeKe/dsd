@@ -93,41 +93,6 @@ object LeapLayout {
 }
 
 /**
- * Whether a card gets a filled panel, and which colour family it uses.
- *
- * `docs/spec/leap.md` §3: `leap.drawBackground` (default `false`) keeps the panel off so only the head
- * and the text sit on top of the vanilla container screen; when it is on, `leap.colorStyle` picks the
- * class colour instead of the translucent dark grey.
- */
-enum class LeapCardBackground {
-
-    /** No panel at all — head and text only. */
-    NONE,
-
-    /** Translucent dark grey panel. */
-    DARK,
-
-    /** Translucent panel in the player's class colour. */
-    CLASS_COLOR,
-    ;
-
-    /**
-     * `true` when the panel is as bright as the class colour, so the title switches to white to stay
-     * readable. Without a panel the title keeps the class colour.
-     */
-    val whiteTitle: Boolean
-        get() = this == CLASS_COLOR
-
-    companion object {
-        fun of(drawBackground: Boolean, colorStyle: Boolean): LeapCardBackground = when {
-            !drawBackground -> NONE
-            colorStyle -> CLASS_COLOR
-            else -> DARK
-        }
-    }
-}
-
-/**
  * Per-card hover animation progress (`0` resting … `1` fully grown).
  *
  * The overlay advances it once per rendered frame with the frame's delta; `docs/spec/leap.md` §3 asks

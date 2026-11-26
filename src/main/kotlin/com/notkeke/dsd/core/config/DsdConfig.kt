@@ -12,6 +12,42 @@ enum class LeapKeybindMode { CORNERS, CLASS }
 /** How auto-fill triggers are compared with the chat line. */
 enum class MatchMode { EXACT, CONTAINS }
 
+/**
+ * What is drawn behind each leap card.
+ *
+ * A single choice instead of two booleans: `drawBackground` + `colorStyle` could not express "no
+ * panel but keep the class-coloured title", which is exactly what turning the panel off should mean.
+ */
+enum class LeapCardBackground {
+
+    /** No panel at all — head, class-coloured title and text only. */
+    NONE,
+
+    /** Translucent dark grey panel behind the card. */
+    DARK,
+
+    /** Translucent panel in the player's class colour; the title switches to white to stay readable. */
+    CLASS_COLOR,
+}
+
+/**
+ * What is drawn behind the whole card cluster in the preview screen.
+ *
+ * Deliberately separate from [LeapCardBackground]: that one styles each card, this one answers the
+ * different question of what the surroundings should look like while you judge those cards.
+ */
+enum class LeapPreviewBackdrop {
+
+    /** The world, untouched — no blur, no tint. */
+    CLEAN,
+
+    /** Vanilla menu blur, the same background the settings screens sit on. */
+    BLUR,
+
+    /** The blurred world plus a translucent black sheet. */
+    DIM,
+}
+
 data class ApiConfig(
     var key: String = "",
     var cacheTtlSeconds: Int = 180,
@@ -46,8 +82,8 @@ data class LeapConfig(
     var customOrder: MutableList<String> = mutableListOf(),
     var keybindMode: LeapKeybindMode = LeapKeybindMode.CORNERS,
     var scale: Float = 1.0f,
-    var drawBackground: Boolean = false,
-    var colorStyle: Boolean = false,
+    var cardBackground: LeapCardBackground = LeapCardBackground.NONE,
+    var previewBackdrop: LeapPreviewBackdrop = LeapPreviewBackdrop.CLEAN,
     var onlyClass: Boolean = false,
 ) {
     companion object {
@@ -92,6 +128,6 @@ data class DsdConfig(
     var ui: UiConfig = UiConfig(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 3
+        const val CURRENT_SCHEMA: Int = 4
     }
 }

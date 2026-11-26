@@ -16,11 +16,14 @@ enum class LeapChannel { PARTY, CHAT }
 enum class LeapSorting { ODIN, CLASS, NAME, CUSTOM, NONE }
 enum class LeapKeybindMode { CORNERS, CLASS }
 enum class MatchMode { EXACT, CONTAINS }
+enum class LeapCardBackground { NONE, DARK, CLASS_COLOR }
+enum class LeapPreviewBackdrop { CLEAN, BLUR, DIM }
 data class LeapConfig(var template: String = "Leaped to {name}", var channel: LeapChannel = LeapChannel.PARTY,
                       var sendOnClick: Boolean = true, var sorting: LeapSorting = LeapSorting.ODIN,
                       var customOrder: MutableList<String> = mutableListOf(),
                       var keybindMode: LeapKeybindMode = LeapKeybindMode.CORNERS, var scale: Float = 1.0f,
-                      var drawBackground: Boolean = false, var colorStyle: Boolean = false,
+                      var cardBackground: LeapCardBackground = LeapCardBackground.NONE,
+                      var previewBackdrop: LeapPreviewBackdrop = LeapPreviewBackdrop.CLEAN,
                       var onlyClass: Boolean = false)
 data class AutofillRule(var itemId: String = "", var targetCount: Int = 1, var trigger: String = "", var enabled: Boolean = true)
 data class AutofillConfig(var rules: MutableList<AutofillRule>, var matchMode: MatchMode = MatchMode.EXACT,
