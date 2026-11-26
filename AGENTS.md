@@ -192,6 +192,11 @@ Test rules:
   `E:\my_workers\_wt\dsd-<area>` (outside this repo), so they never share a working directory.
   Local branch count is unconstrained; the remote may also hold several branches at once (ours and
   the other collaborator's) — that is normal, not a problem.
+* **Before any push, read the remote first**: `git fetch`, `gh pr list --state all` and
+  `git ls-remote --heads --tags` (or `gh api repos/NotKeKe/dsd/branches`). The second collaborator
+  may have moved `main`, opened or merged a PR, or pushed a tag since you last looked. If `main`
+  moved, rebase your branch onto the latest `origin/main` before pushing; if someone else already
+  pushed a branch or tag you were about to create, stop and ask instead of overwriting it.
 * Branch → test → PR flow:
   1. Make the change on a feature branch; keep `./gradlew test` green.
   2. Push the feature branch to `origin` and hand it to the owner. The owner and the agent
@@ -216,10 +221,14 @@ Test rules:
   high-entropy 30+ character strings.
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
-* Tags: `v0.0.1-skeleton`, `v0.1.0-core`, `v0.2.0-stats`, `v0.3.0-leap`, `v0.4.0-autofill`,
-  `v0.5.0-ui`, `v1.0.0`, `v1.1.0` are historical (pre-release era). From v1.1.0 on the project is
-  **0.1.0-beta.N**: the agent may bump the beta number freely, but any change to the `0.x.x` part
-  requires the owner's explicit approval.
+* Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
+  **0.1.0-beta.N**) and the jar is stamped with it. A tag must equal that string exactly and may
+  only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
+  0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
+  approval.
+* Release tags are **annotated** — `git tag -a v0.1.0-beta.4 -m "DSD 0.1.0-beta.4"` — and are
+  created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
+  run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
   Do not add other remotes without the owner asking.
 
@@ -299,7 +308,7 @@ Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.g
 - [x] Phase 5 — autofill
 - [x] Phase 6 — YACL UI + editor screens + ModMenu
 - [x] Phase 7 — integration, review, v1.0.0
-- [x] v1.1.0 — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
+- [x] v0.1.0 — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
   click-to-bind keybind, real "Show sample stats" button, config schema v2
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
