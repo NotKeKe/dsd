@@ -10,7 +10,7 @@ description: 交接文件 — DSD Fabric mod（MC 26.2）目前狀態、已完�
 - Repo：`https://github.com/NotKeKe/dsd`（**private**）
 - `main` ＝ `0.1.0-beta.3`（未動）
 - 交接時的工作分支：`feat/leap-card-background`（＝ `0.1.0-beta.4`，已 push 到 origin 等 lead 合併）
-- 該分支上是**綠的**：`./gradlew build` 成功、**511 tests / 0 failures**、working tree 乾淨
+- 該分支上是**綠的**：`./gradlew build` 成功、**512 tests / 0 failures**、working tree 乾淨
 - 產物：`build/libs/dsd-0.1.0-beta.4.jar`
 - 版本規則（使用者指示）：`0.1.0-beta.N` 的 **beta 號可以自由改**；`0.x.x` 要**使用者同意**才能動
 - 合併規則：只有 lead（使用者）能把分支 `--no-ff` 併回 `main`；agent 只推自己的 `feat/*`
@@ -52,11 +52,11 @@ sh ./gradlew build --no-daemon     # 用 sh 呼叫，不要把 gradlew 的 chmod
 | `0.1.0-beta.1` | 版本號改 beta；`leap.drawBackground`（初版，預設關）與 `leap.announceOnManualLeap` 移除（schema v3，點擊是唯一發送時機） |
 | `0.1.0-beta.2` | `StatsFeature.search` 先印 `DSD (StatsDisplay)> Searching for <name>...`；leap 頁所有 enum 改下拉；每個選項逐值說明；`custom order` 只在 sorting=Custom 可編輯 |
 | `0.1.0-beta.3` | 修 `fabric.mod.json` 的 YACL recommend id（`yacl` → `yet_another_config_lib_v3`）；修 enum dropdown 的 `ClassCastException` |
-| `0.1.0-beta.4` | ① `leap.drawBackground` + `leap.colorStyle` 兩個布林 → 單一 `LeapCardBackground { NONE, DARK, CLASS_COLOR }`，schema v4，v3 的舊布林在 `SchemaMigration` 一對一轉成新值（draw=false→NONE、draw+style→CLASS_COLOR、draw only→DARK），設定不會在升級時被清掉；`NONE` 只取消黑色底板、標題維持職業色。② 廢掉 YACL 下拉，所有 enum 改成按鈕（顯示目前值）→ `ChoiceScreen` 自製選擇頁，Esc 取消、選了就寫回 config 並重建設定頁且**留在同一分類**；③ 卡片繪製規則抽到純 `leap/CardBackground.kt`（`panelRgb`/`classRgb`/`cardTitleIsWhite`）並補測試 |
+| `0.1.0-beta.4` | ① `leap.drawBackground` + `leap.colorStyle` 兩個布林 → 單一 `LeapCardBackground { NONE, DARK, CLASS_COLOR }`，schema v4，v3 的舊布林在 `SchemaMigration` 一對一轉成新值（draw=false→NONE、draw+style→CLASS_COLOR、draw only→DARK），設定不會在升級時被清掉；`NONE` 只取消黑色底板、標題維持職業色。② 廢掉 YACL 下拉，所有 enum 改成按鈕（顯示目前值）→ `ChoiceScreen` 自製選擇頁，Esc 取消、選了就寫回 config 並重建設定頁且**留在同一分類**；③ 卡片繪製規則抽到純 `leap/CardBackground.kt`（`panelRgb`/`classRgb`/`cardTitleIsWhite`）並補測試；④ Leap 分類加 **Preview 按鈕** → `LeapPreviewScreen`，用四個假玩家（arch/dark red/light purple/aqua，其中一個 DEAD）走同一支 `McLeapCardRenderer` 畫出四張卡，滑鼠移上去會長大，畫面頂端顯示目前 cardBackground |
 
 驗證證據：
 
-- `./gradlew build`：511 tests / 0 failures（Linux 容器、JDK 25）
+- `./gradlew build`：512 tests / 0 failures（Linux 容器、JDK 25）
 - 上一輪留下的實機截圖 `docs/screenshots/settings-general.png`、`settings-leap.png` 是 **beta.3** 的畫面，beta.4 的 UI **尚未在遊戲內截圖**
 - 背景/選擇頁的**視覺**沒有在 dungeon 內驗證過（容器只有軟體渲染，且本機無法進 Hypixel dungeon）
 
@@ -67,10 +67,13 @@ sh ./gradlew build --no-daemon     # 用 sh 呼叫，不要把 gradlew 的 chmod
 程式與測試都綠了，缺的是**眼睛**：
 
 - `/dsd` → Leap 頁：`Card background` 應為按鈕，按下去開 `ChoiceScreen`（三列：None / Dark / Class colour，目前值前有 `>`），標題下方顯示 `Current: ...`
-- 選 `None` 後在 Spirit Leap 容器裡看：**不該有黑色底板，但標題仍是職業色**（這是使用者回報的 bug）
-- 選 `Dark`：深灰半透明底板 + 職業色標題
-- 選 `Class colour`：職業色底板 + 白色標題
+- **先用 `Preview leap cards` 驗樣式**（不用進 dungeon）：四張卡、hover 會長大、頂端顯示 `Card background: <值>`
+  - `None`：沒有底板，但標題仍是職業色（這是使用者回報的 bug，不要復發）
+  - `Dark`：深灰半透明底板 + 職業色標題
+  - `Class colour`：職業色底板 + 白色標題
+- 選完值應該**留在 Leap 分頁**（不是被踢回 General）
 - 順便確認 `Card sorting` / `Channel` / `Keybind mode` / `Trigger match mode` 四個按鈕都能開選擇頁且寫回成功
+- 目前四張卡沒有真頭像（預覽用的假玩家不在 tab list），顯示的是灰色佔位方塊；真機在 dungeon 內才會貼皮膚
 
 截圖建議存成 `docs/screenshots/settings-choice.png`（未進版控前先放 `build/mc-test/`）。
 
