@@ -20,7 +20,7 @@ data class LeapConfig(var template: String = "Leaped to {name}", var channel: Le
                       var sendOnClick: Boolean = true, var sorting: LeapSorting = LeapSorting.ODIN,
                       var customOrder: MutableList<String> = mutableListOf(),
                       var keybindMode: LeapKeybindMode = LeapKeybindMode.CORNERS, var scale: Float = 1.0f,
-                      var colorStyle: Boolean = false, var announceOnManualLeap: Boolean = false,
+                      var drawBackground: Boolean = false, var colorStyle: Boolean = false,
                       var onlyClass: Boolean = false)
 data class AutofillRule(var itemId: String = "", var targetCount: Int = 1, var trigger: String = "", var enabled: Boolean = true)
 data class AutofillConfig(var rules: MutableList<AutofillRule>, var matchMode: MatchMode = MatchMode.EXACT,

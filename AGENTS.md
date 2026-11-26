@@ -190,7 +190,9 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Tags: `v0.0.1-skeleton`, `v0.1.0-core`, `v0.2.0-stats`, `v0.3.0-leap`, `v0.4.0-autofill`,
-  `v0.5.0-ui`, `v1.0.0`.
+  `v0.5.0-ui`, `v1.0.0`, `v1.1.0` are historical (pre-release era). From v1.1.0 on the project is
+  **0.1.0-beta.N**: the agent may bump the beta number freely, but any change to the `0.x.x` part
+  requires the owner's explicit approval.
 * No remote is configured yet; do not add one without the owner asking.
 
 ---

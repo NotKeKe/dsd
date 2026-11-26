@@ -39,9 +39,11 @@ quadrant (or is dropped when none is free).
 * Active only while the open screen is an `AbstractContainerScreen` whose title is `Spirit Leap` or
   `Teleport to Player`, and the local player is in a dungeon.
 * Four cards, one per quadrant (200×75 logical units, scaled by `leap.scale`):
-  rounded background (class colour when `leap.colorStyle`, otherwise a translucent dark grey),
-  player head, name (or class name when only-class mode), class subtitle; `DEAD` in red.
+  player head, name (or class name when `onlyClass`), class subtitle; `DEAD` in red.
   Hover grows the card slightly (~5 units over ~200 ms).
+* **Background is opt-in** (`leap.drawBackground`, default `false`): off means no panel at all behind
+  the cards — just the head and text (with shadow). When on, the card gets the translucent dark panel,
+  or the player's class colour when `leap.colorStyle` is also on.
 * Draw with `ScreenEvents.AFTER_INIT` → `ScreenEvents.afterForeground(screen)`; do not reuse Odin's
   UI framework, draw directly with `GuiGraphicsExtractor` (rects + text + `blit` of the player face).
 * Mouse: `ScreenMouseEvents.allowMouseClick(screen)` — intercept clicks inside a card, act, return
@@ -67,12 +69,13 @@ Default: `Leaped to {name}`. Validation: must contain the literal `{name}`; `{}`
 other tokens must **not** be interpreted (no `String.format`), so `{0}` stays literal text.
 `/dsd → Leap` shows the template with inline validation.
 
-## 6. Manual leaps (optional)
+## 5a. No manual-leap announce
 
-`leap.announceOnManualLeap` (default `false`): when chat says `You have teleported to <name>!` and the
-player is in a dungeon, send the template message — this reproduces DSD's original leap notify.
+Earlier builds also reacted to `You have teleported to <name>!` and sent the template again
+(`leap.announceOnManualLeap`). That duplicated the click message whenever "send message on click" was
+enabled, so the option and the chat path were removed. **The click is the only trigger.**
 
-## 7. Party tracking
+## 6. Party tracking
 
 Port Odin's party chat parser (`PartyTracker`) so future features and the UI can show party state:
 join/leave/kick/offline-kick/transfer/leader-disconnect/leader-rejoin/party-chat/invite/
