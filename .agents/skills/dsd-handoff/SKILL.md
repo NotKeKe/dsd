@@ -10,7 +10,7 @@ description: 交接文件 — DSD Fabric mod（MC 26.2）目前狀態、已完�
 - Repo：`https://github.com/NotKeKe/dsd`（**private**）
 - `main` ＝ `0.1.0-beta.3`（未動）
 - 交接時的工作分支：`feat/leap-card-background`（＝ `0.1.0-beta.4`，已 push 到 origin 等 lead 合併）
-- 該分支上是**綠的**：`./gradlew build` 成功、**504 tests / 0 failures**、working tree 乾淨
+- 該分支上是**綠的**：`./gradlew build` 成功、**511 tests / 0 failures**、working tree 乾淨
 - 產物：`build/libs/dsd-0.1.0-beta.4.jar`
 - 版本規則（使用者指示）：`0.1.0-beta.N` 的 **beta 號可以自由改**；`0.x.x` 要**使用者同意**才能動
 - 合併規則：只有 lead（使用者）能把分支 `--no-ff` 併回 `main`；agent 只推自己的 `feat/*`
@@ -52,11 +52,11 @@ sh ./gradlew build --no-daemon     # 用 sh 呼叫，不要把 gradlew 的 chmod
 | `0.1.0-beta.1` | 版本號改 beta；`leap.drawBackground`（初版，預設關）與 `leap.announceOnManualLeap` 移除（schema v3，點擊是唯一發送時機） |
 | `0.1.0-beta.2` | `StatsFeature.search` 先印 `DSD (StatsDisplay)> Searching for <name>...`；leap 頁所有 enum 改下拉；每個選項逐值說明；`custom order` 只在 sorting=Custom 可編輯 |
 | `0.1.0-beta.3` | 修 `fabric.mod.json` 的 YACL recommend id（`yacl` → `yet_another_config_lib_v3`）；修 enum dropdown 的 `ClassCastException` |
-| `0.1.0-beta.4` | ① `leap.drawBackground` + `leap.colorStyle` 兩個布林 → 單一 `LeapCardBackground { NONE, DARK, CLASS_COLOR }`，schema v4，舊布林直接丟棄；`NONE` 只取消黑色底板、標題維持職業色。② 廢掉 YACL 下拉，所有 enum 改成按鈕（顯示目前值）→ `ChoiceScreen` 自製選擇頁，Esc 取消、選了就寫回 config 並重建設定頁 |
+| `0.1.0-beta.4` | ① `leap.drawBackground` + `leap.colorStyle` 兩個布林 → 單一 `LeapCardBackground { NONE, DARK, CLASS_COLOR }`，schema v4，v3 的舊布林在 `SchemaMigration` 一對一轉成新值（draw=false→NONE、draw+style→CLASS_COLOR、draw only→DARK），設定不會在升級時被清掉；`NONE` 只取消黑色底板、標題維持職業色。② 廢掉 YACL 下拉，所有 enum 改成按鈕（顯示目前值）→ `ChoiceScreen` 自製選擇頁，Esc 取消、選了就寫回 config 並重建設定頁且**留在同一分類**；③ 卡片繪製規則抽到純 `leap/CardBackground.kt`（`panelRgb`/`classRgb`/`cardTitleIsWhite`）並補測試 |
 
 驗證證據：
 
-- `./gradlew build`：504 tests / 0 failures（Linux 容器、JDK 25）
+- `./gradlew build`：511 tests / 0 failures（Linux 容器、JDK 25）
 - 上一輪留下的實機截圖 `docs/screenshots/settings-general.png`、`settings-leap.png` 是 **beta.3** 的畫面，beta.4 的 UI **尚未在遊戲內截圖**
 - 背景/選擇頁的**視覺**沒有在 dungeon 內驗證過（容器只有軟體渲染，且本機無法進 Hypixel dungeon）
 
