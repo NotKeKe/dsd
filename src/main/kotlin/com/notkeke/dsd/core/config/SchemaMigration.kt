@@ -18,6 +18,8 @@ object SchemaMigration {
         // v1 -> v2: `ui.debugSampleStats` was removed (it was a toggle that never triggered anything;
         // the General page exposes an explicit "Show sample stats" button instead). Unknown keys are
         // ignored by the decoder, so the old field simply disappears on the next save.
+        // v2 -> v3: `leap.announceOnManualLeap` was removed (it duplicated the click message), and
+        // `leap.drawBackground` was added (default off: no translucent black panel behind the cards).
         return root
     }
 }

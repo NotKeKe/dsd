@@ -59,8 +59,8 @@ object ConfigCodec {
                     customOrder = section.stringList("customOrder"),
                     keybindMode = section.enumValue("keybindMode", defaults.leap.keybindMode),
                     scale = section.float("scale", defaults.leap.scale),
+                    drawBackground = section.bool("drawBackground", defaults.leap.drawBackground),
                     colorStyle = section.bool("colorStyle", defaults.leap.colorStyle),
-                    announceOnManualLeap = section.bool("announceOnManualLeap", defaults.leap.announceOnManualLeap),
                     onlyClass = section.bool("onlyClass", defaults.leap.onlyClass),
                 )
             } ?: defaults.leap,

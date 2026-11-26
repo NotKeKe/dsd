@@ -56,7 +56,6 @@ class ConfigParityTest {
         assertEquals(LeapKeybindMode.CORNERS, config.leap.keybindMode)
         assertEquals(1.0f, config.leap.scale)
         assertFalse(config.leap.colorStyle)
-        assertFalse(config.leap.announceOnManualLeap, "manual-leap announce is off by default")
         assertFalse(config.leap.onlyClass)
 
         assertTrue(config.autofill.rules.isEmpty(), "there are no default auto-fill rules")
@@ -109,7 +108,6 @@ class ConfigParityTest {
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 1.25f,
                 colorStyle = true,
-                announceOnManualLeap = true,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(
@@ -158,7 +156,7 @@ class ConfigParityTest {
               "leap": {
                 "template": "Jumped to {name}", "channel": "CHAT", "sendOnClick": false,
                 "sorting": "NAME", "customOrder": [ "paritytester" ], "keybindMode": "CLASS",
-                "scale": 1.5, "colorStyle": true, "announceOnManualLeap": true, "onlyClass": true
+                "scale": 1.5, "colorStyle": true, "onlyClass": true
               },
               "autofill": {
                 "rules": [ { "itemId": "ENDER_PEARL", "targetCount": 16,

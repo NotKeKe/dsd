@@ -45,8 +45,8 @@ class ConfigCodecTest {
                 customOrder = mutableListOf("archer", "healer", "mage", "tank"),
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 0.8f,
+                drawBackground = true,
                 colorStyle = true,
-                announceOnManualLeap = true,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(

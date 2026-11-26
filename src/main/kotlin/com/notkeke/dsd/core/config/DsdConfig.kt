@@ -46,8 +46,8 @@ data class LeapConfig(
     var customOrder: MutableList<String> = mutableListOf(),
     var keybindMode: LeapKeybindMode = LeapKeybindMode.CORNERS,
     var scale: Float = 1.0f,
+    var drawBackground: Boolean = false,
     var colorStyle: Boolean = false,
-    var announceOnManualLeap: Boolean = false,
     var onlyClass: Boolean = false,
 ) {
     companion object {
@@ -92,6 +92,6 @@ data class DsdConfig(
     var ui: UiConfig = UiConfig(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 2
+        const val CURRENT_SCHEMA: Int = 3
     }
 }

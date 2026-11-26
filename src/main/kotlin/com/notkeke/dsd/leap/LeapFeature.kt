@@ -105,20 +105,6 @@ object LeapFeature {
     }
 
     /**
-     * `leap.announceOnManualLeap`: announce a manual `/p warp`-style leap detected in chat
-     * (`You have teleported to <name>!`).
-     */
-    fun onManualTeleport(playerName: String) {
-        val leap = settings()
-        if (!leap.announceOnManualLeap) return
-        if (!isInDungeon()) return
-
-        val message = LeapTemplate.render(leap.template, playerName)
-        if (message.isBlank()) return
-        send(leap.channel, message)
-    }
-
-    /**
      * `true` while dungeon teammates are visible in the tab list.
      *
      * The tab-list entries are themselves the dungeon signal until a dedicated dungeon tracker lands;
@@ -134,9 +120,6 @@ object LeapFeature {
     private fun onChat(routed: RoutedChat) {
         runCatching {
             party.onChat(routed.text)
-            routed.events.forEach { event ->
-                if (event is ChatEvent.TeleportedTo) onManualTeleport(event.playerName)
-            }
         }.onFailure { logger.warn("[DSD] leap chat handler failed", it) }
     }
 }
