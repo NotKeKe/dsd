@@ -21,6 +21,12 @@ sealed interface OptionSpec {
     val labelKey: String
     val descriptionKey: String?
     val kind: OptionKind
+
+    /**
+     * Whether the control is enabled. Evaluated when the screen is built (YACL options are recreated
+     * every time the screen opens), so a dependency on another setting is a static availability flag.
+     */
+    val available: () -> Boolean get() = { true }
 }
 
 data class BooleanOptionSpec(
@@ -67,6 +73,7 @@ data class TextOptionSpec(
     val masked: Boolean = false,
     val getter: () -> String,
     val setter: (String) -> Unit,
+    override val available: () -> Boolean = { true },
 ) : OptionSpec {
     override val kind: OptionKind get() = OptionKind.TEXT
 }
@@ -143,8 +150,9 @@ object SettingsModel {
 
     private fun general(config: DsdConfig): List<OptionSpec> = listOf(
         // Click-to-bind: the screen opens KeybindCaptureScreen, the user presses a key, and the
-        // button label always shows the binding currently in effect.
-        ActionOptionSpec("${ACTION_PREFIX}general.changeKey", "dsd.option.ui.open_key"),
+        // button label always shows the binding currently in effect. The id is the config field it
+        // manages, so the "every config field exactly once" test covers it like block.entries.
+        ActionOptionSpec("ui.openKey", "dsd.option.ui.open_key"),
         ActionOptionSpec("${ACTION_PREFIX}general.sampleStats", "dsd.option.ui.debug_sample_stats"),
     )
 
@@ -239,6 +247,7 @@ object SettingsModel {
         EnumOptionSpec(
             id = "leap.channel",
             labelKey = "dsd.option.leap.channel",
+            descriptionKey = "dsd.option.leap.channel.tooltip",
             values = LeapChannel.entries,
             getter = { config.leap.channel },
             setter = { config.leap.channel = it as LeapChannel },
@@ -246,12 +255,14 @@ object SettingsModel {
         BooleanOptionSpec(
             id = "leap.sendOnClick",
             labelKey = "dsd.option.leap.send_on_click",
+            descriptionKey = "dsd.option.leap.send_on_click.tooltip",
             getter = { config.leap.sendOnClick },
             setter = { config.leap.sendOnClick = it },
         ),
         EnumOptionSpec(
             id = "leap.sorting",
             labelKey = "dsd.option.leap.sorting",
+            descriptionKey = "dsd.option.leap.sorting.tooltip",
             values = LeapSorting.entries,
             getter = { config.leap.sorting },
             setter = { config.leap.sorting = it as LeapSorting },
@@ -262,15 +273,18 @@ object SettingsModel {
             descriptionKey = "dsd.option.leap.custom_order.tooltip",
             getter = { config.leap.customOrder.joinToString(", ") },
             setter = { raw ->
-                config.leap.customOrder = raw.split(',')
+                config.leap.customOrder = raw.split(',', '\n', '\r')
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
                     .toMutableList()
             },
+            // Custom order only matters for Custom sorting, so grey it out for every other mode.
+            available = { config.leap.sorting == LeapSorting.CUSTOM },
         ),
         EnumOptionSpec(
             id = "leap.keybindMode",
             labelKey = "dsd.option.leap.keybind_mode",
+            descriptionKey = "dsd.option.leap.keybind_mode.tooltip",
             values = LeapKeybindMode.entries,
             getter = { config.leap.keybindMode },
             setter = { config.leap.keybindMode = it as LeapKeybindMode },
