@@ -192,6 +192,11 @@ Test rules:
   `E:\my_workers\_wt\dsd-<area>` (outside this repo), so they never share a working directory.
   Local branch count is unconstrained; the remote may also hold several branches at once (ours and
   the other collaborator's) — that is normal, not a problem.
+* **Before any push, read the remote first**: `git fetch`, `gh pr list --state all` and
+  `git ls-remote --heads --tags` (or `gh api repos/NotKeKe/dsd/branches`). The second collaborator
+  may have moved `main`, opened or merged a PR, or pushed a tag since you last looked. If `main`
+  moved, rebase your branch onto the latest `origin/main` before pushing; if someone else already
+  pushed a branch or tag you were about to create, stop and ask instead of overwriting it.
 * Branch → test → PR flow:
   1. Make the change on a feature branch; keep `./gradlew test` green.
   2. Push the feature branch to `origin` and hand it to the owner. The owner and the agent
