@@ -15,7 +15,8 @@ import dev.isxander.yacl3.api.LabelOption
 import dev.isxander.yacl3.api.Option
 import dev.isxander.yacl3.api.OptionDescription
 import dev.isxander.yacl3.api.YetAnotherConfigLib
-import dev.isxander.yacl3.api.controller.CyclingListControllerBuilder
+import dev.isxander.yacl3.api.controller.ControllerBuilder
+import dev.isxander.yacl3.api.controller.EnumDropdownControllerBuilder
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder
 import dev.isxander.yacl3.api.controller.StringControllerBuilder
@@ -87,6 +88,7 @@ object DsdConfigScreen {
     private fun booleanOption(spec: BooleanOptionSpec): Option<Boolean> =
         Option.createBuilder<Boolean>()
             .name(Component.translatable(spec.labelKey))
+            .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
             .binding(
                 spec.getter(),
@@ -102,6 +104,7 @@ object DsdConfigScreen {
     private fun intSliderOption(spec: IntSliderOptionSpec): Option<Int> =
         Option.createBuilder<Int>()
             .name(Component.translatable(spec.labelKey))
+            .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
             .binding(
                 spec.getter(),
@@ -121,6 +124,7 @@ object DsdConfigScreen {
     private fun floatSliderOption(spec: FloatSliderOptionSpec): Option<Float> =
         Option.createBuilder<Float>()
             .name(Component.translatable(spec.labelKey))
+            .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
             .binding(
                 spec.getter(),
@@ -140,6 +144,7 @@ object DsdConfigScreen {
     private fun textOption(spec: TextOptionSpec): Option<String> =
         Option.createBuilder<String>()
             .name(Component.translatable(spec.labelKey))
+            .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
             .binding(
                 spec.getter(),
@@ -170,6 +175,7 @@ object DsdConfigScreen {
     private fun enumOption(spec: EnumOptionSpec): Option<Enum<*>> =
         Option.createBuilder<Enum<*>>()
             .name(Component.translatable(spec.labelKey))
+            .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
             .binding(
                 spec.getter(),
@@ -179,17 +185,32 @@ object DsdConfigScreen {
                     DsdMod.configStore.markDirty()
                 },
             )
-            .controller { option ->
-                CyclingListControllerBuilder.create(option)
-                    .values(spec.values)
-                    .formatValue { value -> Component.translatable("dsd.enum." + value.name.lowercase()) }
-            }
+            .controller { option -> enumDropdown(option) }
             .build()
+
+    /**
+     * A real dropdown (not a click-to-cycle control) for every enum setting.
+     *
+     * [dev.isxander.yacl3.gui.controllers.dropdown.EnumDropdownController] reads the constants from
+     * the *current value's* declaring class at runtime, so the erased static type used here is safe:
+     * the binding still stores the real enum instance.
+     */
+    @Suppress("UNCHECKED_CAST")
+    private fun enumDropdown(option: Option<Enum<*>>): ControllerBuilder<Enum<*>> {
+        val typedOption = option as Option<ErasedEnum>
+        val builder = EnumDropdownControllerBuilder.create(typedOption)
+            .formatValue { value -> Component.translatable("dsd.enum." + value.name.lowercase()) }
+        return builder as ControllerBuilder<Enum<*>>
+    }
+
+    /** Only used to satisfy the builder's generic bound; no value of this type is ever created. */
+    private enum class ErasedEnum { UNUSED }
 
     private fun actionOption(spec: ActionOptionSpec, config: DsdConfig, configParent: Screen?): Option<*> =
         ButtonOption.createBuilder()
             .name(Component.translatable(spec.labelKey))
             .text(buttonText(spec.id, config))
+            .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
             .action { screen, _ -> runAction(spec.id, screen, config, configParent) }
             .build()
@@ -200,7 +221,7 @@ object DsdConfigScreen {
         "action.api.testKey" -> Component.translatable("dsd.button.test")
         "action.stats.search" -> Component.translatable("dsd.button.search")
         // Click-to-bind control: the button itself displays the binding, so pressing it starts capture.
-        "action.general.changeKey" -> Component.literal(prettyKey(config.ui.openKey))
+        "ui.openKey" -> Component.literal(prettyKey(config.ui.openKey))
         "action.general.sampleStats" -> Component.translatable("dsd.button.show")
         else -> Component.translatable("dsd.button.open")
     }
@@ -214,7 +235,7 @@ object DsdConfigScreen {
         applyPending(screen)
 
         when (id) {
-            "action.general.changeKey" ->
+            "ui.openKey" ->
                 Dsd.mc.gui.setScreen(KeybindCaptureScreen(configParent, config.ui.openKey))
 
             "action.general.sampleStats" ->

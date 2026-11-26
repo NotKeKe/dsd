@@ -9,6 +9,7 @@ import com.notkeke.dsd.core.util.Mask
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -50,6 +51,7 @@ class SettingsModelTest {
     @Test
     fun `every user-editable config field appears exactly once`() {
         val expected = setOf(
+            "ui.openKey",
             "api.key",
             "api.cacheTtlSeconds",
             "stats.onPartyFinderJoin",
@@ -189,6 +191,47 @@ class SettingsModelTest {
     }
 
     @Test
+    fun `the custom order text field also accepts one name per line`() {
+        val spec = typed<TextOptionSpec>("leap.customOrder")
+        spec.setter("Steve\nAlex\r\nNotch, Philza")
+        assertEquals(listOf("Steve", "Alex", "Notch", "Philza"), config.leap.customOrder)
+    }
+
+    @Test
+    fun `custom order is only enabled while custom sorting is selected`() {
+        val spec = typed<TextOptionSpec>("leap.customOrder")
+        for (mode in LeapSorting.entries.filterNot { it == LeapSorting.CUSTOM }) {
+            config.leap.sorting = mode
+            assertFalse(spec.available(), "custom order must be disabled for $mode")
+        }
+
+        config.leap.sorting = LeapSorting.CUSTOM
+        assertTrue(spec.available())
+    }
+
+    @Test
+    fun `every multi-value option explains each of its choices`() {
+        val enumIds = listOf("leap.channel", "leap.sorting", "leap.keybindMode", "autofill.matchMode")
+        enumIds.forEach { id ->
+            assertNotNull(option(id).descriptionKey, "missing description for $id")
+        }
+
+        listOf("leap.customOrder", "leap.drawBackground", "leap.colorStyle", "leap.onlyClass").forEach { id ->
+            assertNotNull(option(id).descriptionKey, "missing description for $id")
+        }
+    }
+
+    @Test
+    fun `the draw background toggle binds to the config`() {
+        val spec = typed<BooleanOptionSpec>("leap.drawBackground")
+        assertFalse(spec.getter())
+        spec.setter(true)
+        assertTrue(config.leap.drawBackground)
+        spec.setter(false)
+        assertFalse(config.leap.drawBackground)
+    }
+
+    @Test
     fun `the custom order text field renders the stored list`() {
         config.leap.customOrder = mutableListOf("Steve", "Alex")
         assertEquals("Steve, Alex", typed<TextOptionSpec>("leap.customOrder").getter())
@@ -206,8 +249,8 @@ class SettingsModelTest {
 
     @Test
     fun `the open keybind is a click-to-bind action, not a text field`() {
-        assertEquals(OptionKind.ACTION, option("action.general.changeKey").kind)
-        assertEquals("dsd.option.ui.open_key", option("action.general.changeKey").labelKey)
+        assertEquals(OptionKind.ACTION, option("ui.openKey").kind)
+        assertEquals("dsd.option.ui.open_key", option("ui.openKey").labelKey)
     }
 
     @Test
