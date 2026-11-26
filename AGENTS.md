@@ -126,11 +126,15 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
 
 ```powershell
 # First run downloads Gradle 9.8.2 + Minecraft 26.2 (needs network).
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.4.7-hotspot'
+$env:JAVA_HOME = 'FIND_YOUR_JAVA_HOME_HERE'
 .\gradlew.bat build            # compiles + runs unit tests + produces build/libs/dsd-<version>.jar
 .\gradlew.bat test             # unit tests only
 .\gradlew.bat runClient        # dev client (needs a GPU/display)
 ```
+(
+  Possible java home path: 
+    - `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`
+)
 
 * Java **25** is mandatory (game requirement, `options.release = 25`, Kotlin `jvmTarget = 25`).
 * Minecraft 26.1+ is unobfuscated: there is deliberately **no `mappings(...)` line**.
@@ -216,7 +220,8 @@ Test rules:
   `v0.5.0-ui`, `v1.0.0`, `v1.1.0` are historical (pre-release era). From v1.1.0 on the project is
   **0.1.0-beta.N**: the agent may bump the beta number freely, but any change to the `0.x.x` part
   requires the owner's explicit approval.
-* No remote is configured yet; do not add one without the owner asking.
+* The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
+  Do not add other remotes without the owner asking.
 
 ---
 
