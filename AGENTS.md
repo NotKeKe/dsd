@@ -228,10 +228,7 @@ Test rules:
   approval.
 * Release tags are **annotated** — `git tag -a v0.1.0-beta.4 -m "DSD 0.1.0-beta.4"` — and are
   created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
-  run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`; the
-  early `v0.0.1-skeleton`, `v0.1.0-core`, `v0.2.0-stats`, `v0.3.0-leap`, `v0.4.0-autofill`,
-  `v0.5.0-ui`, `v1.0.0` and `v1.1.0` tags were scaffolding whose commits never carried those
-  versions, and they were deleted on 2026-11-26 — do not recreate those names.
+  run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
   Do not add other remotes without the owner asking.
 
@@ -311,7 +308,7 @@ Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.g
 - [x] Phase 5 — autofill
 - [x] Phase 6 — YACL UI + editor screens + ModMenu
 - [x] Phase 7 — integration, review, v1.0.0
-- [x] v1.1.0 — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
+- [x] v0.1.0 — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
   click-to-bind keybind, real "Show sample stats" button, config schema v2
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
