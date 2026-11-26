@@ -48,6 +48,9 @@ quadrant (or is dropped when none is free).
   `CLASS_COLOR` = the same panel in the player's class colour, and the title turns white so it stays
   readable. Turning the panel off must never turn the class colour off: the title stays class-coloured
   under `NONE` and `DARK`.
+* The overlay does **not** draw a full-screen backdrop: in a dungeon the background is the Spirit Leap
+  container, and a HUD-level overlay cannot blur the world. `leap.previewBackdrop` styles the preview
+  screen only (see `ui.md`).
 * Draw with `ScreenEvents.AFTER_INIT` → `ScreenEvents.afterForeground(screen)`; do not reuse Odin's
   UI framework, draw directly with `GuiGraphicsExtractor` (rects + text + `blit` of the player face).
 * Mouse: `ScreenMouseEvents.allowMouseClick(screen)` — intercept clicks inside a card, act, return

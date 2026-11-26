@@ -22,6 +22,7 @@ class ConfigCodecTest {
         assertEquals(LeapSorting.ODIN, config.leap.sorting)
         assertEquals(1.0f, config.leap.scale)
         assertEquals(LeapCardBackground.NONE, config.leap.cardBackground)
+        assertEquals(LeapPreviewBackdrop.CLEAN, config.leap.previewBackdrop)
         assertEquals(false, config.leap.onlyClass)
         assertTrue(config.leap.customOrder.isEmpty())
         assertEquals(MatchMode.EXACT, config.autofill.matchMode)
@@ -47,6 +48,7 @@ class ConfigCodecTest {
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 0.8f,
                 cardBackground = LeapCardBackground.CLASS_COLOR,
+                previewBackdrop = LeapPreviewBackdrop.DIM,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(
@@ -97,6 +99,19 @@ class ConfigCodecTest {
 
         val bogus = ConfigCodec.decode("""{"leap":{"cardBackground":"RAINBOW"}}""")
         assertEquals(LeapCardBackground.NONE, bogus.leap.cardBackground)
+    }
+
+    @Test
+    fun `the preview backdrop round trips and rejects unknown names`() {
+        val config = DsdConfig(leap = LeapConfig(previewBackdrop = LeapPreviewBackdrop.DIM))
+        assertEquals(LeapPreviewBackdrop.DIM, ConfigCodec.decode(ConfigCodec.encode(config)).leap.previewBackdrop)
+
+        // A config written before the field existed must stay clean rather than blurry.
+        val missing = ConfigCodec.decode("""{"leap":{"cardBackground":"DARK"}}""")
+        assertEquals(LeapPreviewBackdrop.CLEAN, missing.leap.previewBackdrop)
+
+        val bogus = ConfigCodec.decode("""{"leap":{"previewBackdrop":"FROSTED"}}""")
+        assertEquals(LeapPreviewBackdrop.CLEAN, bogus.leap.previewBackdrop)
     }
 
     @Test

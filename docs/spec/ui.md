@@ -57,6 +57,12 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * card background (`None` / `Dark` / `Class colour`, default `None`): `None` draws no panel but keeps
      the class-coloured title, `Dark` draws the translucent dark panel, `Class colour` paints the panel
      in the class colour and turns the title white; overlay scale, only-class title
+   * backdrop (`Clean` / `Blur` / `Dim`, default `Clean`): what sits behind the whole card cluster in
+     the preview screen. `Clean` skips the vanilla background entirely so the world stays sharp,
+     `Blur` is the vanilla menu blur, `Dim` adds a translucent black sheet (`0xC0101010`) on top of the
+     blur. It is a separate setting from the card background: one styles each card, this one styles the
+     surroundings. It only affects the preview — in a dungeon the background belongs to the Spirit Leap
+     container, and a HUD overlay cannot blur the world
    * "Preview leap cards" button: opens `LeapPreviewScreen`, which draws the four cards through the
      same `McLeapCardRenderer` as the dungeon overlay, with four dummy players covering the class
      colours. It never leaps; `Esc`/Done returns to the settings screen. This is the only way to see

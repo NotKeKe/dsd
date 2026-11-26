@@ -52,6 +52,8 @@
   "dsd.option.leap.scale.tooltip": "Scales the four leap cards.",
   "dsd.option.leap.card_background": "Card background",
   "dsd.option.leap.card_background.tooltip": "None = no panel behind the cards, only the head, title and class text (with shadow) are drawn; the title keeps the class colour.\nDark = a translucent dark grey panel behind each card; the title keeps the class colour.\nClass colour = a translucent panel in the player's class colour; the title turns white so it stays readable.",
+  "dsd.option.leap.preview_backdrop": "Backdrop",
+  "dsd.option.leap.preview_backdrop.tooltip": "Only affects the preview screen, not the in-dungeon overlay (there the background belongs to the Spirit Leap container).\nClean = the world as it is: no blur, no tint.\nBlur = the vanilla menu blur.\nDim = blur plus a translucent black sheet.",
   "dsd.option.leap.only_class": "Show class instead of name",
   "dsd.option.leap.only_class.tooltip": "On = the card title shows the class instead of the player name.\nOff = the card title shows the player name.",
   "dsd.option.leap.preview": "Preview leap cards",
@@ -119,6 +121,7 @@
 
   "dsd.leap_preview.title": "Leap card preview",
   "dsd.leap_preview.backdrop": "Card background: %s",
+  "dsd.leap_preview.screen_backdrop": "Backdrop: %s",
   "dsd.leap_preview.hint": "Dummy players. Hover a card to see the growth; this screen never leaps.",
 
   "dsd.error.block.name_invalid": "Player names must be 3-16 characters (letters, digits, underscore).",
@@ -140,6 +143,9 @@
   "dsd.enum.corners": "Corners",
   "dsd.enum.dark": "Dark",
   "dsd.enum.class_color": "Class colour",
+  "dsd.enum.clean": "Clean",
+  "dsd.enum.blur": "Blur",
+  "dsd.enum.dim": "Dim",
   "dsd.enum.exact": "Exact",
   "dsd.enum.contains": "Contains",
 

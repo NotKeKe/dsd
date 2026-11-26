@@ -5,6 +5,7 @@ import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
+import com.notkeke.dsd.core.config.LeapPreviewBackdrop
 import com.notkeke.dsd.core.config.LeapSorting
 import com.notkeke.dsd.core.config.MatchMode
 import com.notkeke.dsd.core.util.Mask
@@ -314,6 +315,14 @@ object SettingsModel {
             values = LeapCardBackground.entries,
             getter = { config.leap.cardBackground },
             setter = { value -> (value as? LeapCardBackground)?.let { config.leap.cardBackground = it } },
+        ),
+        EnumOptionSpec(
+            id = "leap.previewBackdrop",
+            labelKey = "dsd.option.leap.preview_backdrop",
+            descriptionKey = "dsd.option.leap.preview_backdrop.tooltip",
+            values = LeapPreviewBackdrop.entries,
+            getter = { config.leap.previewBackdrop },
+            setter = { value -> (value as? LeapPreviewBackdrop)?.let { config.leap.previewBackdrop = it } },
         ),
         BooleanOptionSpec(
             id = "leap.onlyClass",

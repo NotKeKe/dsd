@@ -10,7 +10,7 @@ description: 交接文件 — DSD Fabric mod（MC 26.2）目前狀態、已完�
 - Repo：`https://github.com/NotKeKe/dsd`（**private**）
 - `main` ＝ `0.1.0-beta.3`（未動）
 - 交接時的工作分支：`feat/leap-card-background`（＝ `0.1.0-beta.4`，已 push 到 origin 等 lead 合併）
-- 該分支上是**綠的**：`./gradlew build` 成功、**512 tests / 0 failures**、working tree 乾淨
+- 該分支上是**綠的**：`./gradlew build` 成功、**513 tests / 0 failures**、working tree 乾淨
 - 產物：`build/libs/dsd-0.1.0-beta.4.jar`
 - 版本規則（使用者指示）：`0.1.0-beta.N` 的 **beta 號可以自由改**；`0.x.x` 要**使用者同意**才能動
 - 合併規則：只有 lead（使用者）能把分支 `--no-ff` 併回 `main`；agent 只推自己的 `feat/*`
@@ -56,7 +56,7 @@ sh ./gradlew build --no-daemon     # 用 sh 呼叫，不要把 gradlew 的 chmod
 
 驗證證據：
 
-- `./gradlew build`：512 tests / 0 failures（Linux 容器、JDK 25）
+- `./gradlew build`：513 tests / 0 failures（Linux 容器、JDK 25）
 - 上一輪留下的實機截圖 `docs/screenshots/settings-general.png`、`settings-leap.png` 是 **beta.3** 的畫面，beta.4 的 UI **尚未在遊戲內截圖**
 - 背景/選擇頁的**視覺**沒有在 dungeon 內驗證過（容器只有軟體渲染，且本機無法進 Hypixel dungeon）
 
@@ -67,7 +67,8 @@ sh ./gradlew build --no-daemon     # 用 sh 呼叫，不要把 gradlew 的 chmod
 程式與測試都綠了，缺的是**眼睛**：
 
 - `/dsd` → Leap 頁：`Card background` 應為按鈕，按下去開 `ChoiceScreen`（三列：None / Dark / Class colour，目前值前有 `>`），標題下方顯示 `Current: ...`
-- **先用 `Preview leap cards` 驗樣式**（不用進 dungeon）：四張卡、hover 會長大、頂端顯示 `Card background: <值>`
+- **先用 `Preview leap cards` 驗樣式**（不用進 dungeon）：四張卡、hover 會長大、頂端兩行顯示 `Card background: <值>` 與 `Backdrop: <值>`
+- 新的 **`Backdrop`** 列（`leap.previewBackdrop`，預設 `Clean`）只影響預覽畫面：`Clean` 世界保持清晰、`Blur` 原版模糊、`Dim` 模糊再加半透明黑（`0xC0101010`）。實戰 dungeon 不吃這個值 —— 那裡背景是 Spirit Leap 容器，HUD overlay 也沒辦法模糊世界
   - `None`：沒有底板，但標題仍是職業色（這是使用者回報的 bug，不要復發）
   - `Dark`：深灰半透明底板 + 職業色標題
   - `Class colour`：職業色底板 + 白色標題

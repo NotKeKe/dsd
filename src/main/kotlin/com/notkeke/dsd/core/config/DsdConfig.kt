@@ -30,6 +30,24 @@ enum class LeapCardBackground {
     CLASS_COLOR,
 }
 
+/**
+ * What is drawn behind the whole card cluster in the preview screen.
+ *
+ * Deliberately separate from [LeapCardBackground]: that one styles each card, this one answers the
+ * different question of what the surroundings should look like while you judge those cards.
+ */
+enum class LeapPreviewBackdrop {
+
+    /** The world, untouched — no blur, no tint. */
+    CLEAN,
+
+    /** Vanilla menu blur, the same background the settings screens sit on. */
+    BLUR,
+
+    /** The blurred world plus a translucent black sheet. */
+    DIM,
+}
+
 data class ApiConfig(
     var key: String = "",
     var cacheTtlSeconds: Int = 180,
@@ -65,6 +83,7 @@ data class LeapConfig(
     var keybindMode: LeapKeybindMode = LeapKeybindMode.CORNERS,
     var scale: Float = 1.0f,
     var cardBackground: LeapCardBackground = LeapCardBackground.NONE,
+    var previewBackdrop: LeapPreviewBackdrop = LeapPreviewBackdrop.CLEAN,
     var onlyClass: Boolean = false,
 ) {
     companion object {

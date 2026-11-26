@@ -11,6 +11,7 @@ import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
+import com.notkeke.dsd.core.config.LeapPreviewBackdrop
 import com.notkeke.dsd.core.config.LeapSorting
 import com.notkeke.dsd.core.config.MatchMode
 import com.notkeke.dsd.core.config.StatsConfig
@@ -57,6 +58,7 @@ class ConfigParityTest {
         assertEquals(LeapKeybindMode.CORNERS, config.leap.keybindMode)
         assertEquals(1.0f, config.leap.scale)
         assertEquals(LeapCardBackground.NONE, config.leap.cardBackground, "no panel is drawn by default")
+        assertEquals(LeapPreviewBackdrop.CLEAN, config.leap.previewBackdrop, "the preview shows the world untouched by default")
         assertFalse(config.leap.onlyClass)
 
         assertTrue(config.autofill.rules.isEmpty(), "there are no default auto-fill rules")
@@ -109,6 +111,7 @@ class ConfigParityTest {
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 1.25f,
                 cardBackground = LeapCardBackground.CLASS_COLOR,
+                previewBackdrop = LeapPreviewBackdrop.DIM,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(
@@ -137,6 +140,7 @@ class ConfigParityTest {
         assertTrue(json.contains("\"onPartyFinderJoin\": true"))
         assertTrue(json.contains("\"template\": \"Leaped to {name}\""))
         assertTrue(json.contains("\"matchMode\": \"EXACT\""))
+        assertTrue(json.contains("\"previewBackdrop\": \"CLEAN\""))
         assertTrue(json.contains("\"commandDelayMs\": 100"))
         assertTrue(json.contains("\"openKey\": \"key.keyboard.right.shift\""))
     }

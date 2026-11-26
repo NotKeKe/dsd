@@ -60,6 +60,7 @@ object ConfigCodec {
                     keybindMode = section.enumValue("keybindMode", defaults.leap.keybindMode),
                     scale = section.float("scale", defaults.leap.scale),
                     cardBackground = section.enumValue("cardBackground", defaults.leap.cardBackground),
+                    previewBackdrop = section.enumValue("previewBackdrop", defaults.leap.previewBackdrop),
                     onlyClass = section.bool("onlyClass", defaults.leap.onlyClass),
                 )
             } ?: defaults.leap,

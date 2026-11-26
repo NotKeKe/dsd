@@ -71,6 +71,7 @@ class SettingsModelTest {
             "leap.keybindMode",
             "leap.scale",
             "leap.cardBackground",
+            "leap.previewBackdrop",
             "leap.onlyClass",
             "autofill.rules",
             "autofill.matchMode",
@@ -101,7 +102,7 @@ class SettingsModelTest {
         // YACL's dropdown popup renders broken on 26.2, so every enum must be a CHOICE option.
         val enums = options().filterIsInstance<EnumOptionSpec>()
         assertEquals(
-            listOf("leap.channel", "leap.sorting", "leap.keybindMode", "leap.cardBackground", "autofill.matchMode"),
+            listOf("leap.channel", "leap.sorting", "leap.keybindMode", "leap.cardBackground", "leap.previewBackdrop", "autofill.matchMode"),
             enums.map { it.id },
         )
         assertTrue(enums.all { it.kind == OptionKind.CHOICE }, "an ENUM/dropdown kind would rebuild the broken popup")
@@ -258,6 +259,7 @@ class SettingsModelTest {
             "leap.sorting",
             "leap.keybindMode",
             "leap.cardBackground",
+            "leap.previewBackdrop",
             "autofill.matchMode",
         )
         enumIds.forEach { id ->

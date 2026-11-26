@@ -1,6 +1,7 @@
 package com.notkeke.dsd.ui.screens
 
 import com.notkeke.dsd.DsdMod
+import com.notkeke.dsd.core.config.LeapPreviewBackdrop
 import com.notkeke.dsd.leap.DungeonClass
 import com.notkeke.dsd.leap.DungeonPlayer
 import com.notkeke.dsd.leap.LeapOverlayState
@@ -40,10 +41,11 @@ class LeapPreviewScreen(
     }
 
     /**
-     * Only the vanilla blur/dim is drawn — no extra dark sheet.
+     * Draws whatever `leap.previewBackdrop` asks for, and nothing else.
      *
-     * The point of the preview is to judge the cards against what is behind them, so covering the world
-     * with a black fill would hide exactly the difference between "no panel" and "dark panel".
+     * CLEAN skips the vanilla background entirely so the world stays sharp — the point of the preview is
+     * to judge the cards against real surroundings, and the world is the closest thing to a dungeon
+     * backdrop we have outside one.
      */
     override fun extractBackground(
         guiGraphics: GuiGraphicsExtractor,
@@ -51,7 +53,14 @@ class LeapPreviewScreen(
         mouseY: Int,
         partialTick: Float,
     ) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
+        when (DsdMod.configStore.config.leap.previewBackdrop) {
+            LeapPreviewBackdrop.CLEAN -> return
+            LeapPreviewBackdrop.BLUR -> super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
+            LeapPreviewBackdrop.DIM -> {
+                super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
+                guiGraphics.fill(0, 0, width, height, DIM_SHEET)
+            }
+        }
     }
 
     override fun extractRenderState(
@@ -78,13 +87,22 @@ class LeapPreviewScreen(
         guiGraphics.centeredText(font, title, width / 2, 8, WHITE)
         guiGraphics.centeredText(
             font,
-            Component.translatable("dsd.leap_preview.backdrop", Component.translatable("dsd.enum." + settings.cardBackground.name.lowercase())),
+            Component.translatable("dsd.leap_preview.backdrop", Component.translatable(enumKey(settings.cardBackground))),
             width / 2,
             20,
             GREY,
         )
+        guiGraphics.centeredText(
+            font,
+            Component.translatable("dsd.leap_preview.screen_backdrop", Component.translatable(enumKey(settings.previewBackdrop))),
+            width / 2,
+            30,
+            GREY,
+        )
         guiGraphics.centeredText(font, Component.translatable("dsd.leap_preview.hint"), width / 2, height - 44, GREY)
     }
+
+    private fun enumKey(value: Enum<*>): String = "dsd.enum." + value.name.lowercase()
 
     override fun onClose() {
         minecraft.gui.setScreen(parent)
@@ -93,6 +111,9 @@ class LeapPreviewScreen(
     private companion object {
         const val WHITE = 0xFFFFFFFF.toInt()
         const val GREY = 0xFFAAAAAA.toInt()
+
+        /** The translucent black sheet behind the cards for `previewBackdrop = DIM`. */
+        const val DIM_SHEET = 0xC0101010.toInt()
         const val MIN_SCALE = 0.5f
         const val MAX_SCALE = 2f
 
