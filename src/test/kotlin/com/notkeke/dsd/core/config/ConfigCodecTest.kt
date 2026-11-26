@@ -63,13 +63,31 @@ class ConfigCodecTest {
     }
 
     @Test
-    fun `a v3 document with the removed background booleans still decodes`() {
-        // Old files carry `drawBackground`/`colorStyle`; unknown keys degrade to the new default (NONE).
-        val json = """{"schemaVersion":3,"leap":{"drawBackground":true,"colorStyle":true}}"""
-        val config = ConfigCodec.decode(json)
+    fun `a v3 document with the removed background booleans keeps its panel`() {
+        // The old pair maps one-to-one onto the enum; losing it on upgrade would be a silent regression.
+        val cases = mapOf(
+            "{}" to LeapCardBackground.NONE,
+            """{"drawBackground":false,"colorStyle":false}""" to LeapCardBackground.NONE,
+            """{"drawBackground":false,"colorStyle":true}""" to LeapCardBackground.NONE,
+            """{"drawBackground":true,"colorStyle":false}""" to LeapCardBackground.DARK,
+            """{"drawBackground":true,"colorStyle":true}""" to LeapCardBackground.CLASS_COLOR,
+        )
 
-        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground)
-        assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
+        cases.forEach { (leap, expected) ->
+            val config = ConfigCodec.decode("""{"schemaVersion":3,"leap":$leap}""")
+            assertEquals(expected, config.leap.cardBackground, "v3 leap=$leap")
+            assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
+        }
+    }
+
+    @Test
+    fun `a v3 document is rewritten without the removed booleans`() {
+        val decoded = ConfigCodec.decode("""{"schemaVersion":3,"leap":{"drawBackground":true,"colorStyle":true}}""")
+        val saved = ConfigCodec.encode(decoded)
+
+        assertFalse(saved.contains("drawBackground"), saved)
+        assertFalse(saved.contains("colorStyle"), saved)
+        assertTrue(saved.contains("\"cardBackground\": \"CLASS_COLOR\""), saved)
     }
 
     @Test

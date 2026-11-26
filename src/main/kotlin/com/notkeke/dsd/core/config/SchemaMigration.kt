@@ -21,9 +21,35 @@ object SchemaMigration {
         // v2 -> v3: `leap.announceOnManualLeap` was removed (it duplicated the click message), and
         // `leap.drawBackground` was added (default off: no translucent black panel behind the cards).
         // v3 -> v4: `leap.drawBackground` + `leap.colorStyle` were replaced by the single
-        // `leap.cardBackground` enum (NONE / DARK / CLASS_COLOR). The old booleans are dropped instead of
-        // being mapped: `drawBackground = false` used to mean "no panel *and* no class colour", which is
-        // now `NONE`, so the default already matches the only unambiguous reading.
+        // `leap.cardBackground` enum (NONE / DARK / CLASS_COLOR). The old pair maps onto the enum
+        // one-to-one, so below the booleans are translated instead of dropped — otherwise every user who
+        // already had a panel would silently lose it on the next save.
+        // Old files store `drawBackground` + `colorStyle`; map them so an existing look survives the
+        // upgrade instead of silently falling back to "no panel".
+        if (root.has("leap")) {
+            val leap = root.getAsJsonObject("leap")
+            if (leap.has("drawBackground") || leap.has("colorStyle")) {
+                if (!leap.has("cardBackground")) {
+                    val draw = leap.booleanOrNull("drawBackground") ?: false
+                    val classColour = leap.booleanOrNull("colorStyle") ?: false
+                    leap.addProperty(
+                        "cardBackground",
+                        when {
+                            !draw -> LeapCardBackground.NONE.name
+                            classColour -> LeapCardBackground.CLASS_COLOR.name
+                            else -> LeapCardBackground.DARK.name
+                        },
+                    )
+                }
+                leap.remove("drawBackground")
+                leap.remove("colorStyle")
+            }
+        }
         return root
+    }
+
+    private fun JsonObject.booleanOrNull(key: String): Boolean? {
+        val element = get(key) ?: return null
+        return if (element.isJsonPrimitive && element.asJsonPrimitive.isBoolean) element.asBoolean else null
     }
 }
