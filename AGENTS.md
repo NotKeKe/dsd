@@ -175,10 +175,33 @@ Test rules:
 
 ## 7. Git workflow (mandatory)
 
-* `main` is always green: compiles, `./gradlew test` passes.
-* **Only the lead merges into `main`** (`git merge --no-ff`). Everyone else works on a
-  `feat/<area>` branch in their own **git worktree** under `E:\my_workers\_wt\dsd-<area>`
-  (outside this repo), so parallel agents never share a working directory.
+* `main` is always green: compiles, `./gradlew test` passes, and it is **protected on GitHub**.
+  Nobody — agent or human — commits or pushes to `main` directly. The only way into `main` is a
+  merged pull request.
+* Roles: **owner** = NotKeKe, who owns the repository; a **second collaborator** also pushes here;
+  **lead** = the integration agent (§9). The `main` protection applies to all three.
+  Currently enforced: *require a pull request before merging* (0 approvals), *do not allow force
+  pushes*, *do not allow deletions*, with the rules applying to admins as well. Do not weaken these
+  settings without the owner asking.
+* Work on branches. Use as many as the work needs (`feat/<area>`, `fix/<area>`, `test/<area>`,
+  `docs/<topic>`). Parallel agents still get their own **git worktree** under
+  `E:\my_workers\_wt\dsd-<area>` (outside this repo), so they never share a working directory.
+  Local branch count is unconstrained; the remote may also hold several branches at once (ours and
+  the other collaborator's) — that is normal, not a problem.
+* Branch → test → PR flow:
+  1. Make the change on a feature branch; keep `./gradlew test` green.
+  2. Push the feature branch to `origin` and hand it to the owner. The owner and the agent
+     play-test it together (`runClient`) **before** anything goes to `main`.
+  3. Only after the owner says the branch is good, open the PR:
+     `gh pr create --base main --head <branch> --title "<type>(<area>): …" --body …` —
+     Conventional-Commit title, what changed and why, the test evidence (`./gradlew test` result),
+     and anything the reviewer must know.
+  4. The owner reviews and merges on GitHub. **The agent never merges a PR on its own**; it may run
+     `gh pr merge` only after the owner explicitly says "merge it" in the conversation.
+  5. After the merge, delete the merged remote branch and fast-forward local `main` from
+     `origin/main` (`git switch main && git pull --ff-only`).
+* A second collaborator shares this repository: never force-push, rebase, delete, or commit to a
+  branch you did not create. Rebase your own branch onto `origin/main` instead.
 * Commit style: Conventional Commits — `feat(stats): …`, `test(leap): …`, `fix(ui): …`,
   `chore(build): …`, `docs: …`. One logical change per commit; never commit failing tests to a
   feature branch tip that will be merged.
@@ -199,7 +222,7 @@ Test rules:
 
 ## 8. Review gates
 
-A branch merges only if all of the following hold:
+A branch is only proposed as a PR — and `main` only accepts it — if all of the following hold:
 
 1. `./gradlew build` is green on a clean checkout of the branch.
 2. Layering gate (`*Feature.kt` wiring files are exempt, see §2):
@@ -216,8 +239,8 @@ A branch merges only if all of the following hold:
 5. No copy-pasted Odin UI code, no Odin mod id / asset paths / private endpoints.
 6. New behaviour has tests at the agreed seam (tester-written parity tests count double).
 
-The reviewer posts findings as a task comment; the author fixes; the lead re-runs gates before
-merging.
+The reviewer posts findings as a task comment; the author fixes; the gates are re-run on the
+rebased branch before the PR is opened, and again before it is merged if `main` has moved since.
 
 ---
 
