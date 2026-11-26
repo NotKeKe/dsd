@@ -127,4 +127,29 @@ class LeapMenuOverlayTest {
         assertNull(LeapKeymap.quadrantFor(LeapKeybindMode.CLASS, '0'.code, slots))
         assertNull(LeapKeymap.quadrantFor(LeapKeybindMode.CLASS, '6'.code, slots))
     }
+
+    // `leap.drawBackground` (default off) decides whether a card gets a filled panel at all.
+
+    @Test
+    fun `no panel is drawn while the background is off`() {
+        assertEquals(LeapCardBackground.NONE, LeapCardBackground.of(drawBackground = false, colorStyle = false))
+    }
+
+    @Test
+    fun `the class colour does not force a panel while the background is off`() {
+        assertEquals(LeapCardBackground.NONE, LeapCardBackground.of(drawBackground = false, colorStyle = true))
+    }
+
+    @Test
+    fun `the panel is dark grey unless the class colour is requested`() {
+        assertEquals(LeapCardBackground.DARK, LeapCardBackground.of(drawBackground = true, colorStyle = false))
+        assertEquals(LeapCardBackground.CLASS_COLOR, LeapCardBackground.of(drawBackground = true, colorStyle = true))
+    }
+
+    @Test
+    fun `the title is only white on a class-coloured panel`() {
+        assertFalse(LeapCardBackground.NONE.whiteTitle)
+        assertFalse(LeapCardBackground.DARK.whiteTitle)
+        assertTrue(LeapCardBackground.CLASS_COLOR.whiteTitle)
+    }
 }
