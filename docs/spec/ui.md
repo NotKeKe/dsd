@@ -35,19 +35,29 @@ the masked value as placeholder; Save stores it, Clear empties it.
 3. **Stats Display**
    * auto-display on party-finder join
    * armour / floor / owned hover toggles
-   * **Search panel**: player-name field + Search button + status line; result goes to chat
+   * **Search panel**: player-name field + Search button + status line; the search prints
+     `DSD (StatsDisplay)> Searching for <name>...` to chat before the request and the result after
 4. **Block List**
    * auto-kick, send kick line, inform reason
    * "Manage list" button → `BlockListScreen`: rows (name, reason, added), add-by-name field,
      remove button per row, edit reason inline, empty state text
 5. **Leap**
    * template text field with inline validation (must contain `{name}`)
-   * channel (Party / Chat), send-on-click, sorting, keybind mode, scale slider (0.5–2.0),
-     colour style, announce on manual leap
+   * channel, send-on-click, sorting, keybind mode — **rendered as dropdowns**, each with a
+     description that explains every choice:
+     * keybind mode: *Corners* = hotkeys 1–4 map to the four screen quadrants; *Class* = hotkeys 1–5
+       map to Archer, Berserker, Healer, Mage, Tank.
+     * sorting: *Odin layout* (class-preferred quadrants, overflow into free ones), *Class*, *Name*,
+       *Custom* (uses "Custom order"), *None* (tab-list order).
+     * channel: *Party* (`/pc`) vs *Chat* (public).
+   * custom order text field: used only by *Custom* sorting — it pins named teammates to fixed card
+     slots (comma- or newline-separated). The control is disabled unless sorting is *Custom*.
+   * "Draw background" toggle (default off: no panel behind the cards; on: dark panel, or the class
+     colour when "Class colour style" is on), overlay scale, only-class title
 6. **AutoFill**
    * "Manage rules" button → `AutofillScreen`: rule rows (item id, target, trigger, enabled toggle),
      add rule form, pause/resume, delete, validation messages
-   * match mode (Exact / Contains), command delay slider (0–1000 ms, step 50)
+   * match mode (Exact / Contains, as a dropdown), command delay slider (0–1000 ms, step 50)
 
 ## Behaviour
 
