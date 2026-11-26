@@ -216,10 +216,17 @@ Test rules:
   high-entropy 30+ character strings.
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
-* Tags: `v0.0.1-skeleton`, `v0.1.0-core`, `v0.2.0-stats`, `v0.3.0-leap`, `v0.4.0-autofill`,
-  `v0.5.0-ui`, `v1.0.0`, `v1.1.0` are historical (pre-release era). From v1.1.0 on the project is
-  **0.1.0-beta.N**: the agent may bump the beta number freely, but any change to the `0.x.x` part
-  requires the owner's explicit approval.
+* Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
+  **0.1.0-beta.N**) and the jar is stamped with it. A tag must equal that string exactly and may
+  only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
+  0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
+  approval.
+* Release tags are **annotated** — `git tag -a v0.1.0-beta.4 -m "DSD 0.1.0-beta.4"` — and are
+  created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
+  run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`; the
+  early `v0.0.1-skeleton`, `v0.1.0-core`, `v0.2.0-stats`, `v0.3.0-leap`, `v0.4.0-autofill`,
+  `v0.5.0-ui`, `v1.0.0` and `v1.1.0` tags were scaffolding whose commits never carried those
+  versions, and they were deleted on 2026-11-26 — do not recreate those names.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
   Do not add other remotes without the owner asking.
 
