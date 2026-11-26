@@ -112,11 +112,6 @@ object LeapFeature {
      */
     fun isInDungeon(): Boolean = roster.current().isNotEmpty()
 
-    private fun send(channel: LeapChannel, message: String) {
-        runCatching { output.send(channel, message) }
-            .onFailure { logger.warn("[DSD] leap message could not be sent", it) }
-    }
-
     private fun onChat(routed: RoutedChat) {
         runCatching {
             party.onChat(routed.text)

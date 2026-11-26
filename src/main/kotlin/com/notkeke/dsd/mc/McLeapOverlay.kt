@@ -7,6 +7,7 @@ import com.notkeke.dsd.core.util.Clock
 import com.notkeke.dsd.leap.DungeonClass
 import com.notkeke.dsd.leap.DungeonPlayer
 import com.notkeke.dsd.leap.LeapAction
+import com.notkeke.dsd.leap.LeapCardBackground
 import com.notkeke.dsd.leap.LeapClickGate
 import com.notkeke.dsd.leap.LeapClickPlanner
 import com.notkeke.dsd.leap.LeapFeature
@@ -201,12 +202,23 @@ object McLeapOverlay {
         hover: Float,
     ) {
         val rect = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight, grow = hover * LeapLayout.GROW)
-        val background = if (settings.colorStyle) {
-            withAlpha(classRgb(player.clazz), BACKGROUND_ALPHA)
-        } else {
-            withAlpha(DEFAULT_BACKGROUND_RGB, BACKGROUND_ALPHA)
+        val background = LeapCardBackground.of(settings.drawBackground, settings.colorStyle)
+        if (background != LeapCardBackground.NONE) {
+            val panelRgb = if (background == LeapCardBackground.CLASS_COLOR) {
+                classRgb(player.clazz)
+            } else {
+                DEFAULT_BACKGROUND_RGB
+            }
+            roundedRect(
+                graphics,
+                rect.x,
+                rect.y,
+                rect.width,
+                rect.height,
+                LeapLayout.CORNER_RADIUS,
+                withAlpha(panelRgb, BACKGROUND_ALPHA),
+            )
         }
-        roundedRect(graphics, rect.x, rect.y, rect.width, rect.height, LeapLayout.CORNER_RADIUS, background)
 
         val face = (LeapLayout.CARD_HEIGHT * FACE_RATIO).toInt()
         val faceX = (rect.x + 9f).toInt()
@@ -216,13 +228,13 @@ object McLeapOverlay {
         val font = Dsd.mc.font
         val textX = (rect.x + 15f + face).toInt()
         val title = if (settings.onlyClass) player.clazz.name else player.name
-        val titleColor = if (settings.colorStyle) opaque(WHITE) else opaque(classRgb(player.clazz))
-        graphics.text(font, title, textX, (rect.y + rect.height / 2.5f).toInt(), titleColor)
+        val titleColor = if (background.whiteTitle) opaque(WHITE) else opaque(classRgb(player.clazz))
+        graphics.text(font, title, textX, (rect.y + rect.height / 2.5f).toInt(), titleColor, TEXT_WITH_SHADOW)
 
         if (!settings.onlyClass || player.isDead) {
             val subtitle = if (player.isDead) "DEAD" else player.clazz.name.lowercase()
             val subtitleColor = if (player.isDead) opaque(MINECRAFT_RED) else opaque(WHITE)
-            graphics.text(font, subtitle, textX, (rect.y + rect.height / 1.7f).toInt(), subtitleColor)
+            graphics.text(font, subtitle, textX, (rect.y + rect.height / 1.7f).toInt(), subtitleColor, TEXT_WITH_SHADOW)
         }
     }
 
@@ -354,4 +366,7 @@ object McLeapOverlay {
 
     private const val DEFAULT_BACKGROUND_RGB = 0x383838
     private const val LEFT_BUTTON = 0
+
+    /** Text is always drawn with its drop shadow so it stays readable without a panel. */
+    private const val TEXT_WITH_SHADOW = true
 }
