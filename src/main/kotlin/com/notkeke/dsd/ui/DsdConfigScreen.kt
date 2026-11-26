@@ -16,7 +16,7 @@ import dev.isxander.yacl3.api.Option
 import dev.isxander.yacl3.api.OptionDescription
 import dev.isxander.yacl3.api.YetAnotherConfigLib
 import dev.isxander.yacl3.api.controller.ControllerBuilder
-import dev.isxander.yacl3.api.controller.EnumDropdownControllerBuilder
+import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder
 import dev.isxander.yacl3.api.controller.StringControllerBuilder
@@ -172,39 +172,39 @@ object DsdConfigScreen {
                 .append(Component.literal(": " + spec.getter())),
         )
 
-    private fun enumOption(spec: EnumOptionSpec): Option<Enum<*>> =
-        Option.createBuilder<Enum<*>>()
+    /**
+     * A real dropdown (not a click-to-cycle control) for every enum setting.
+     *
+     * YACL's `EnumDropdownControllerBuilder` requires the concrete `E extends Enum<E>` type at compile
+     * time, which an erased `Option<Enum<*>>` cannot satisfy ??an earlier attempt cast the option to a
+     * marker enum and crashed at runtime with `ClassCastException`. The dropdown is therefore built over
+     * the enum **name**, and the name is mapped back to the real constant when the value is applied.
+     */
+    private fun enumOption(spec: EnumOptionSpec): Option<*> {
+        fun label(value: Enum<*>): String =
+            Component.translatable("dsd.enum." + value.name.lowercase()).string
+
+        val byLabel = spec.values.associateBy(::label)
+
+        return Option.createBuilder<String>()
             .name(Component.translatable(spec.labelKey))
             .available(spec.available())
             .also { builder -> describe(spec) { builder.description(it) } }
             .binding(
-                spec.getter(),
-                Supplier { spec.getter() },
-                Consumer { value ->
-                    spec.setter(value)
+                label(spec.getter()),
+                Supplier { label(spec.getter()) },
+                Consumer { chosen ->
+                    byLabel[chosen]?.let { spec.setter(it) }
                     DsdMod.configStore.markDirty()
                 },
             )
-            .controller { option -> enumDropdown(option) }
+            .controller { option ->
+                DropdownStringControllerBuilder.create(option)
+                    .values(byLabel.keys.toList())
+                    .allowAnyValue(false)
+            }
             .build()
-
-    /**
-     * A real dropdown (not a click-to-cycle control) for every enum setting.
-     *
-     * [dev.isxander.yacl3.gui.controllers.dropdown.EnumDropdownController] reads the constants from
-     * the *current value's* declaring class at runtime, so the erased static type used here is safe:
-     * the binding still stores the real enum instance.
-     */
-    @Suppress("UNCHECKED_CAST")
-    private fun enumDropdown(option: Option<Enum<*>>): ControllerBuilder<Enum<*>> {
-        val typedOption = option as Option<ErasedEnum>
-        val builder = EnumDropdownControllerBuilder.create(typedOption)
-            .formatValue { value -> Component.translatable("dsd.enum." + value.name.lowercase()) }
-        return builder as ControllerBuilder<Enum<*>>
     }
-
-    /** Only used to satisfy the builder's generic bound; no value of this type is ever created. */
-    private enum class ErasedEnum { UNUSED }
 
     private fun actionOption(spec: ActionOptionSpec, config: DsdConfig, configParent: Screen?): Option<*> =
         ButtonOption.createBuilder()
