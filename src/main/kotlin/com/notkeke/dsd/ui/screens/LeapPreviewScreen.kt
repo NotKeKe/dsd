@@ -39,6 +39,12 @@ class LeapPreviewScreen(
         )
     }
 
+    /**
+     * Only the vanilla blur/dim is drawn — no extra dark sheet.
+     *
+     * The point of the preview is to judge the cards against what is behind them, so covering the world
+     * with a black fill would hide exactly the difference between "no panel" and "dark panel".
+     */
     override fun extractBackground(
         guiGraphics: GuiGraphicsExtractor,
         mouseX: Int,
@@ -46,8 +52,6 @@ class LeapPreviewScreen(
         partialTick: Float,
     ) {
         super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
-        // The real overlay sits on top of a container screen; a flat dim backdrop stands in for it.
-        guiGraphics.fill(0, 0, width, height, BACKDROP)
     }
 
     override fun extractRenderState(
@@ -87,7 +91,6 @@ class LeapPreviewScreen(
     }
 
     private companion object {
-        const val BACKDROP = 0xC0101010.toInt()
         const val WHITE = 0xFFFFFFFF.toInt()
         const val GREY = 0xFFAAAAAA.toInt()
         const val MIN_SCALE = 0.5f
