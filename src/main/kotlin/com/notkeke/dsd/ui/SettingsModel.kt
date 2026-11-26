@@ -1,6 +1,7 @@
 package com.notkeke.dsd.ui
 
 import com.notkeke.dsd.core.config.DsdConfig
+import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
@@ -299,19 +300,13 @@ object SettingsModel {
             getter = { config.leap.scale },
             setter = { config.leap.scale = it.coerceIn(0.5f, 2.0f) },
         ),
-        BooleanOptionSpec(
-            id = "leap.drawBackground",
-            labelKey = "dsd.option.leap.draw_background",
-            descriptionKey = "dsd.option.leap.draw_background.tooltip",
-            getter = { config.leap.drawBackground },
-            setter = { config.leap.drawBackground = it },
-        ),
-        BooleanOptionSpec(
-            id = "leap.colorStyle",
-            labelKey = "dsd.option.leap.color_style",
-            descriptionKey = "dsd.option.leap.color_style.tooltip",
-            getter = { config.leap.colorStyle },
-            setter = { config.leap.colorStyle = it },
+        EnumOptionSpec(
+            id = "leap.cardBackground",
+            labelKey = "dsd.option.leap.card_background",
+            descriptionKey = "dsd.option.leap.card_background.tooltip",
+            values = LeapCardBackground.entries,
+            getter = { config.leap.cardBackground },
+            setter = { config.leap.cardBackground = it as LeapCardBackground },
         ),
         BooleanOptionSpec(
             id = "leap.onlyClass",

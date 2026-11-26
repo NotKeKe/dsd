@@ -7,6 +7,7 @@ import com.notkeke.dsd.core.config.BlockConfig
 import com.notkeke.dsd.core.config.BlockEntry
 import com.notkeke.dsd.core.config.ConfigCodec
 import com.notkeke.dsd.core.config.DsdConfig
+import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
@@ -55,7 +56,7 @@ class ConfigParityTest {
         assertTrue(config.leap.customOrder.isEmpty())
         assertEquals(LeapKeybindMode.CORNERS, config.leap.keybindMode)
         assertEquals(1.0f, config.leap.scale)
-        assertFalse(config.leap.colorStyle)
+        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground, "no panel is drawn by default")
         assertFalse(config.leap.onlyClass)
 
         assertTrue(config.autofill.rules.isEmpty(), "there are no default auto-fill rules")
@@ -107,7 +108,7 @@ class ConfigParityTest {
                 customOrder = mutableListOf("paritytester", "notkeke"),
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 1.25f,
-                colorStyle = true,
+                cardBackground = LeapCardBackground.CLASS_COLOR,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(
@@ -156,7 +157,7 @@ class ConfigParityTest {
               "leap": {
                 "template": "Jumped to {name}", "channel": "CHAT", "sendOnClick": false,
                 "sorting": "NAME", "customOrder": [ "paritytester" ], "keybindMode": "CLASS",
-                "scale": 1.5, "colorStyle": true, "onlyClass": true
+                "scale": 1.5, "cardBackground": "CLASS_COLOR", "onlyClass": true
               },
               "autofill": {
                 "rules": [ { "itemId": "ENDER_PEARL", "targetCount": 16,

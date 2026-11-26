@@ -1,6 +1,7 @@
 package com.notkeke.dsd.ui
 
 import com.notkeke.dsd.core.config.DsdConfig
+import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapKeybindMode
 import com.notkeke.dsd.core.config.LeapSorting
@@ -69,8 +70,7 @@ class SettingsModelTest {
             "leap.customOrder",
             "leap.keybindMode",
             "leap.scale",
-            "leap.drawBackground",
-            "leap.colorStyle",
+            "leap.cardBackground",
             "leap.onlyClass",
             "autofill.rules",
             "autofill.matchMode",
@@ -211,24 +211,34 @@ class SettingsModelTest {
 
     @Test
     fun `every multi-value option explains each of its choices`() {
-        val enumIds = listOf("leap.channel", "leap.sorting", "leap.keybindMode", "autofill.matchMode")
+        val enumIds = listOf(
+            "leap.channel",
+            "leap.sorting",
+            "leap.keybindMode",
+            "leap.cardBackground",
+            "autofill.matchMode",
+        )
         enumIds.forEach { id ->
             assertNotNull(option(id).descriptionKey, "missing description for $id")
         }
 
-        listOf("leap.customOrder", "leap.drawBackground", "leap.colorStyle", "leap.onlyClass").forEach { id ->
+        listOf("leap.customOrder", "leap.onlyClass").forEach { id ->
             assertNotNull(option(id).descriptionKey, "missing description for $id")
         }
     }
 
     @Test
-    fun `the draw background toggle binds to the config`() {
-        val spec = typed<BooleanOptionSpec>("leap.drawBackground")
-        assertFalse(spec.getter())
-        spec.setter(true)
-        assertTrue(config.leap.drawBackground)
-        spec.setter(false)
-        assertFalse(config.leap.drawBackground)
+    fun `the card background option is a three-way enum bound to the config`() {
+        val spec = typed<EnumOptionSpec>("leap.cardBackground")
+        assertEquals(LeapCardBackground.entries.toList(), spec.values)
+        assertEquals(LeapCardBackground.NONE, spec.getter())
+
+        spec.setter(LeapCardBackground.DARK)
+        assertEquals(LeapCardBackground.DARK, config.leap.cardBackground)
+        spec.setter(LeapCardBackground.CLASS_COLOR)
+        assertEquals(LeapCardBackground.CLASS_COLOR, config.leap.cardBackground)
+        spec.setter(LeapCardBackground.NONE)
+        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground)
     }
 
     @Test

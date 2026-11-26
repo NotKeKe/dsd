@@ -8,7 +8,7 @@ import com.notkeke.dsd.core.text.TextColor
  * Ported from Odin (BSD-3-Clause) — see NOTICE. `EMPTY` is the "no player in this slot" sentinel, not
  * a class a player can have.
  *
- * @property color chat colour of the class (the card background/title colour when `leap.colorStyle`).
+ * @property color chat colour of the class (the card title/panel colour - see `leap.cardBackground`).
  * @property defaultQuadrant quadrant the ODIN sorting puts the class in (0 top-left, 1 top-right,
  *   2 bottom-left, 3 bottom-right) — ARCHER→0, BERSERK→1, HEALER→2, MAGE→3, TANK→3.
  * @property priority ascending class order (`docs/spec/leap.md` §2): ARCHER, BERSERK, HEALER, MAGE,

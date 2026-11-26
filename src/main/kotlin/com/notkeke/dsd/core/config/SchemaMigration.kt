@@ -20,6 +20,10 @@ object SchemaMigration {
         // ignored by the decoder, so the old field simply disappears on the next save.
         // v2 -> v3: `leap.announceOnManualLeap` was removed (it duplicated the click message), and
         // `leap.drawBackground` was added (default off: no translucent black panel behind the cards).
+        // v3 -> v4: `leap.drawBackground` + `leap.colorStyle` were replaced by the single
+        // `leap.cardBackground` enum (NONE / DARK / CLASS_COLOR). The old booleans are dropped instead of
+        // being mapped: `drawBackground = false` used to mean "no panel *and* no class colour", which is
+        // now `NONE`, so the default already matches the only unambiguous reading.
         return root
     }
 }

@@ -1,13 +1,13 @@
 package com.notkeke.dsd.mc
 
 import com.notkeke.dsd.Dsd
+import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.util.Clock
 import com.notkeke.dsd.leap.DungeonClass
 import com.notkeke.dsd.leap.DungeonPlayer
 import com.notkeke.dsd.leap.LeapAction
-import com.notkeke.dsd.leap.LeapCardBackground
 import com.notkeke.dsd.leap.LeapClickGate
 import com.notkeke.dsd.leap.LeapClickPlanner
 import com.notkeke.dsd.leap.LeapFeature
@@ -17,6 +17,7 @@ import com.notkeke.dsd.leap.LeapMessages
 import com.notkeke.dsd.leap.LeapOutput
 import com.notkeke.dsd.leap.LeapOverlayState
 import com.notkeke.dsd.leap.SlotName
+import com.notkeke.dsd.leap.cardTitleIsWhite
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
@@ -202,7 +203,7 @@ object McLeapOverlay {
         hover: Float,
     ) {
         val rect = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight, grow = hover * LeapLayout.GROW)
-        val background = LeapCardBackground.of(settings.drawBackground, settings.colorStyle)
+        val background = settings.cardBackground
         if (background != LeapCardBackground.NONE) {
             val panelRgb = if (background == LeapCardBackground.CLASS_COLOR) {
                 classRgb(player.clazz)
@@ -228,7 +229,7 @@ object McLeapOverlay {
         val font = Dsd.mc.font
         val textX = (rect.x + 15f + face).toInt()
         val title = if (settings.onlyClass) player.clazz.name else player.name
-        val titleColor = if (background.whiteTitle) opaque(WHITE) else opaque(classRgb(player.clazz))
+        val titleColor = if (settings.cardTitleIsWhite) opaque(WHITE) else opaque(classRgb(player.clazz))
         graphics.text(font, title, textX, (rect.y + rect.height / 2.5f).toInt(), titleColor, TEXT_WITH_SHADOW)
 
         if (!settings.onlyClass || player.isDead) {

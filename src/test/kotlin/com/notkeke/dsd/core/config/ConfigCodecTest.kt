@@ -21,6 +21,7 @@ class ConfigCodecTest {
         assertEquals(LeapChannel.PARTY, config.leap.channel)
         assertEquals(LeapSorting.ODIN, config.leap.sorting)
         assertEquals(1.0f, config.leap.scale)
+        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground)
         assertEquals(false, config.leap.onlyClass)
         assertTrue(config.leap.customOrder.isEmpty())
         assertEquals(MatchMode.EXACT, config.autofill.matchMode)
@@ -45,8 +46,7 @@ class ConfigCodecTest {
                 customOrder = mutableListOf("archer", "healer", "mage", "tank"),
                 keybindMode = LeapKeybindMode.CLASS,
                 scale = 0.8f,
-                drawBackground = true,
-                colorStyle = true,
+                cardBackground = LeapCardBackground.CLASS_COLOR,
                 onlyClass = true,
             ),
             autofill = AutofillConfig(
@@ -60,6 +60,25 @@ class ConfigCodecTest {
         val decoded = ConfigCodec.decode(ConfigCodec.encode(original))
 
         assertEquals(original, decoded)
+    }
+
+    @Test
+    fun `a v3 document with the removed background booleans still decodes`() {
+        // Old files carry `drawBackground`/`colorStyle`; unknown keys degrade to the new default (NONE).
+        val json = """{"schemaVersion":3,"leap":{"drawBackground":true,"colorStyle":true}}"""
+        val config = ConfigCodec.decode(json)
+
+        assertEquals(LeapCardBackground.NONE, config.leap.cardBackground)
+        assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
+    }
+
+    @Test
+    fun `the card background enum round trips and rejects unknown names`() {
+        val config = DsdConfig(leap = LeapConfig(cardBackground = LeapCardBackground.CLASS_COLOR))
+        assertEquals(LeapCardBackground.CLASS_COLOR, ConfigCodec.decode(ConfigCodec.encode(config)).leap.cardBackground)
+
+        val bogus = ConfigCodec.decode("""{"leap":{"cardBackground":"RAINBOW"}}""")
+        assertEquals(LeapCardBackground.NONE, bogus.leap.cardBackground)
     }
 
     @Test

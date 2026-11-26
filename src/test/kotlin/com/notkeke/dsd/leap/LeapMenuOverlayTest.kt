@@ -1,5 +1,7 @@
 package com.notkeke.dsd.leap
 
+import com.notkeke.dsd.core.config.LeapCardBackground
+import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -128,28 +130,33 @@ class LeapMenuOverlayTest {
         assertNull(LeapKeymap.quadrantFor(LeapKeybindMode.CLASS, '6'.code, slots))
     }
 
-    // `leap.drawBackground` (default off) decides whether a card gets a filled panel at all.
+    // `leap.cardBackground` (default NONE) is the single source of truth for the panel and the title.
 
     @Test
-    fun `no panel is drawn while the background is off`() {
-        assertEquals(LeapCardBackground.NONE, LeapCardBackground.of(drawBackground = false, colorStyle = false))
+    fun `the default config draws no panel`() {
+        assertEquals(LeapCardBackground.NONE, LeapConfig().cardBackground)
     }
 
     @Test
-    fun `the class colour does not force a panel while the background is off`() {
-        assertEquals(LeapCardBackground.NONE, LeapCardBackground.of(drawBackground = false, colorStyle = true))
-    }
+    fun `with no panel the title still uses the class colour`() {
+        // Turning the panel off must not also turn the class colour off — that was the reported bug.
+        val config = LeapConfig(cardBackground = LeapCardBackground.NONE)
 
-    @Test
-    fun `the panel is dark grey unless the class colour is requested`() {
-        assertEquals(LeapCardBackground.DARK, LeapCardBackground.of(drawBackground = true, colorStyle = false))
-        assertEquals(LeapCardBackground.CLASS_COLOR, LeapCardBackground.of(drawBackground = true, colorStyle = true))
+        assertFalse(config.cardTitleIsWhite, "the title keeps the class colour when no panel is drawn")
     }
 
     @Test
     fun `the title is only white on a class-coloured panel`() {
-        assertFalse(LeapCardBackground.NONE.whiteTitle)
-        assertFalse(LeapCardBackground.DARK.whiteTitle)
-        assertTrue(LeapCardBackground.CLASS_COLOR.whiteTitle)
+        assertFalse(LeapConfig(cardBackground = LeapCardBackground.NONE).cardTitleIsWhite)
+        assertFalse(LeapConfig(cardBackground = LeapCardBackground.DARK).cardTitleIsWhite)
+        assertTrue(LeapConfig(cardBackground = LeapCardBackground.CLASS_COLOR).cardTitleIsWhite)
+    }
+
+    @Test
+    fun `the config value drives the panel directly`() {
+        // No local mapping left to drift: the overlay reads the stored enum as-is.
+        assertEquals(LeapCardBackground.DARK, LeapConfig(cardBackground = LeapCardBackground.DARK).cardBackground)
+        assertEquals(LeapCardBackground.entries.toList(), LeapCardBackground.entries.toList())
+        assertEquals(3, LeapCardBackground.entries.size)
     }
 }

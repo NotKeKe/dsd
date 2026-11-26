@@ -41,9 +41,12 @@ quadrant (or is dropped when none is free).
 * Four cards, one per quadrant (200×75 logical units, scaled by `leap.scale`):
   player head, name (or class name when `onlyClass`), class subtitle; `DEAD` in red.
   Hover grows the card slightly (~5 units over ~200 ms).
-* **Background is opt-in** (`leap.drawBackground`, default `false`): off means no panel at all behind
-  the cards — just the head and text (with shadow). When on, the card gets the translucent dark panel,
-  or the player's class colour when `leap.colorStyle` is also on.
+* **Card background is one of three** (`leap.cardBackground`, default `NONE`):
+  `NONE` = no panel behind the cards — head, class-coloured title and text (with shadow) only;
+  `DARK` = a translucent dark grey panel (`0x383838` at alpha `0xBF`);
+  `CLASS_COLOR` = the same panel in the player's class colour, and the title turns white so it stays
+  readable. Turning the panel off must never turn the class colour off: the title stays class-coloured
+  under `NONE` and `DARK`.
 * Draw with `ScreenEvents.AFTER_INIT` → `ScreenEvents.afterForeground(screen)`; do not reuse Odin's
   UI framework, draw directly with `GuiGraphicsExtractor` (rects + text + `blit` of the player face).
 * Mouse: `ScreenMouseEvents.allowMouseClick(screen)` — intercept clicks inside a card, act, return
