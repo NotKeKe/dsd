@@ -1,7 +1,5 @@
 package com.notkeke.dsd.leap
 
-import com.notkeke.dsd.core.config.LeapCardBackground
-import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.config.LeapKeybindMode
 import kotlin.math.abs
 import kotlin.math.min
@@ -93,15 +91,6 @@ object LeapLayout {
         )
     }
 }
-
-/**
- * Whether the card title has to switch to white to stay readable.
- *
- * `docs/spec/leap.md` §3: a class-coloured panel is as bright as the class colour, so the title turns
- * white on top of it; with no panel — or the dark one — the title keeps the class colour.
- */
-val LeapConfig.cardTitleIsWhite: Boolean
-    get() = cardBackground == LeapCardBackground.CLASS_COLOR
 
 /**
  * Per-card hover animation progress (`0` resting … `1` fully grown).

@@ -1,11 +1,9 @@
 package com.notkeke.dsd.mc
 
 import com.notkeke.dsd.Dsd
-import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
 import com.notkeke.dsd.core.config.LeapConfig
 import com.notkeke.dsd.core.util.Clock
-import com.notkeke.dsd.leap.DungeonClass
 import com.notkeke.dsd.leap.DungeonPlayer
 import com.notkeke.dsd.leap.LeapAction
 import com.notkeke.dsd.leap.LeapClickGate
@@ -18,6 +16,8 @@ import com.notkeke.dsd.leap.LeapOutput
 import com.notkeke.dsd.leap.LeapOverlayState
 import com.notkeke.dsd.leap.SlotName
 import com.notkeke.dsd.leap.cardTitleIsWhite
+import com.notkeke.dsd.leap.classRgb
+import com.notkeke.dsd.leap.panelRgb
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
@@ -203,13 +203,8 @@ object McLeapOverlay {
         hover: Float,
     ) {
         val rect = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight, grow = hover * LeapLayout.GROW)
-        val background = settings.cardBackground
-        if (background != LeapCardBackground.NONE) {
-            val panelRgb = if (background == LeapCardBackground.CLASS_COLOR) {
-                classRgb(player.clazz)
-            } else {
-                DEFAULT_BACKGROUND_RGB
-            }
+        val panelColor = panelRgb(settings.cardBackground, player.clazz)
+        if (panelColor != null) {
             roundedRect(
                 graphics,
                 rect.x,
@@ -217,7 +212,7 @@ object McLeapOverlay {
                 rect.width,
                 rect.height,
                 LeapLayout.CORNER_RADIUS,
-                withAlpha(panelRgb, BACKGROUND_ALPHA),
+                withAlpha(panelColor, BACKGROUND_ALPHA),
             )
         }
 
@@ -352,20 +347,10 @@ object McLeapOverlay {
 
     private fun scaleOf(settings: LeapConfig): Float = settings.scale.coerceIn(MIN_SCALE, MAX_SCALE)
 
-    private fun classRgb(clazz: DungeonClass): Int = when (clazz) {
-        DungeonClass.ARCHER -> 0xFFAA00
-        DungeonClass.BERSERK -> 0xAA0000
-        DungeonClass.HEALER -> 0xFF55FF
-        DungeonClass.MAGE -> 0x55FFFF
-        DungeonClass.TANK -> 0x00AA00
-        DungeonClass.EMPTY -> WHITE
-    }
-
     private fun withAlpha(rgb: Int, alpha: Int): Int = (((alpha and 0xFF) shl 24) or (rgb and 0xFFFFFF))
 
     private fun opaque(rgb: Int): Int = withAlpha(rgb, 0xFF)
 
-    private const val DEFAULT_BACKGROUND_RGB = 0x383838
     private const val LEFT_BUTTON = 0
 
     /** Text is always drawn with its drop shadow so it stays readable without a panel. */
