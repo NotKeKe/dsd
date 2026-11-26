@@ -35,7 +35,7 @@
     "java": ">=25"
   },
   "recommends": {
-    "yacl": "*",
+    "yet_another_config_lib_v3": "*",
     "modmenu": "*"
   }
 }
