@@ -347,6 +347,20 @@ class SettingsModelTest {
     }
 
     @Test
+    fun `the leap category offers a card preview action`() {
+        // The preview is the only way to check the card styling without a Spirit Leap menu.
+        val spec = option("action.leap.preview")
+
+        assertEquals(OptionKind.ACTION, spec.kind)
+        assertEquals("dsd.option.leap.preview", spec.labelKey)
+        assertNotNull(spec.descriptionKey)
+        assertTrue(
+            SettingsModel.categories(config).single { it.id == "leap" }.options.contains(spec),
+            "the preview belongs to the Leap category",
+        )
+    }
+
+    @Test
     fun `action options are namespaced and labelled`() {
         val actions = options().filterIsInstance<ActionOptionSpec>()
         assertTrue(actions.isNotEmpty())

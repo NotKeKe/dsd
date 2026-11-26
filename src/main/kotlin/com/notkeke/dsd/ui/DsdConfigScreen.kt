@@ -10,6 +10,7 @@ import com.notkeke.dsd.ui.screens.AutofillScreen
 import com.notkeke.dsd.ui.screens.BlockListScreen
 import com.notkeke.dsd.ui.screens.SearchScreen
 import com.notkeke.dsd.ui.screens.ChoiceScreen
+import com.notkeke.dsd.ui.screens.LeapPreviewScreen
 import dev.isxander.yacl3.api.ButtonOption
 import dev.isxander.yacl3.api.ConfigCategory
 import dev.isxander.yacl3.api.LabelOption
@@ -267,6 +268,9 @@ object DsdConfigScreen {
 
             "autofill.rules" ->
                 Dsd.mc.gui.setScreen(AutofillScreen(screen))
+
+            "action.leap.preview" ->
+                Dsd.mc.gui.setScreen(LeapPreviewScreen(screen))
         }
     }
 

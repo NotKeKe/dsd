@@ -54,6 +54,8 @@
   "dsd.option.leap.card_background.tooltip": "None = no panel behind the cards, only the head, title and class text (with shadow) are drawn; the title keeps the class colour.\nDark = a translucent dark grey panel behind each card; the title keeps the class colour.\nClass colour = a translucent panel in the player's class colour; the title turns white so it stays readable.",
   "dsd.option.leap.only_class": "Show class instead of name",
   "dsd.option.leap.only_class.tooltip": "On = the card title shows the class instead of the player name.\nOff = the card title shows the player name.",
+  "dsd.option.leap.preview": "Preview leap cards",
+  "dsd.option.leap.preview.tooltip": "Opens a preview of the four cards with dummy players, so you can compare the background, scale and title colour without entering a dungeon.",
 
   "dsd.option.autofill.match_mode": "Trigger match mode",
   "dsd.option.autofill.match_mode.tooltip": "Exact = the whole chat line must equal the trigger.\nContains = the trigger may appear anywhere in the chat line.",
@@ -78,6 +80,7 @@
   "dsd.button.save": "Save",
   "dsd.button.cancel": "Cancel",
   "dsd.button.close": "Close",
+  "dsd.button.preview": "Preview",
   "dsd.button.pause": "Pause",
   "dsd.button.resume": "Resume",
   "dsd.choice.current": "Current: %s",
@@ -113,6 +116,10 @@
   "dsd.search.title": "Search player",
   "dsd.search.prompt": "Enter a player name to print their dungeon stats.",
   "dsd.search.searching": "Searching for %s...",
+
+  "dsd.leap_preview.title": "Leap card preview",
+  "dsd.leap_preview.backdrop": "Card background: %s",
+  "dsd.leap_preview.hint": "Dummy players. Hover a card to see the growth; this screen never leaps.",
 
   "dsd.error.block.name_invalid": "Player names must be 3-16 characters (letters, digits, underscore).",
   "dsd.error.block.duplicate": "That player is already on the block list.",

@@ -57,6 +57,10 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * card background (`None` / `Dark` / `Class colour`, default `None`): `None` draws no panel but keeps
      the class-coloured title, `Dark` draws the translucent dark panel, `Class colour` paints the panel
      in the class colour and turns the title white; overlay scale, only-class title
+   * "Preview leap cards" button: opens `LeapPreviewScreen`, which draws the four cards through the
+     same `McLeapCardRenderer` as the dungeon overlay, with four dummy players covering the class
+     colours. It never leaps; `Esc`/Done returns to the settings screen. This is the only way to see
+     the card styling without entering a Spirit Leap menu
 6. **AutoFill**
    * "Manage rules" button ??`AutofillScreen`: rule rows (item id, target, trigger, enabled toggle),
      add rule form, pause/resume, delete, validation messages

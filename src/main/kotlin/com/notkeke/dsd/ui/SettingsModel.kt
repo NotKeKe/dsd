@@ -322,6 +322,11 @@ object SettingsModel {
             getter = { config.leap.onlyClass },
             setter = { config.leap.onlyClass = it },
         ),
+        ActionOptionSpec(
+            id = "action.leap.preview",
+            labelKey = "dsd.option.leap.preview",
+            descriptionKey = "dsd.option.leap.preview.tooltip",
+        ),
     )
 
     private fun autofill(config: DsdConfig): List<OptionSpec> = listOf(
