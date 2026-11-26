@@ -10,21 +10,16 @@ import com.notkeke.dsd.leap.LeapClickGate
 import com.notkeke.dsd.leap.LeapClickPlanner
 import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.leap.LeapKeymap
-import com.notkeke.dsd.leap.LeapLayout
 import com.notkeke.dsd.leap.LeapMessages
 import com.notkeke.dsd.leap.LeapOutput
 import com.notkeke.dsd.leap.LeapOverlayState
 import com.notkeke.dsd.leap.SlotName
-import com.notkeke.dsd.leap.cardTitleIsWhite
-import com.notkeke.dsd.leap.classRgb
-import com.notkeke.dsd.leap.panelRgb
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.components.PlayerFaceExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.input.KeyEvent
@@ -32,7 +27,6 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.world.inventory.ContainerInput
 import java.util.Collections
 import java.util.IdentityHashMap
-import kotlin.math.sqrt
 
 /**
  * Draws the four leap cards over the vanilla container screen and turns clicks/keys into leaps.
@@ -62,10 +56,6 @@ object McLeapOverlay {
     private const val MILLIS_PER_FRAME = 50f
     private const val MIN_SCALE = 0.5f
     private const val MAX_SCALE = 2f
-    private const val FACE_RATIO = 0.76f
-    private const val BACKGROUND_ALPHA = 0xBF
-    private const val WHITE = 0xFFFFFF
-    private const val MINECRAFT_RED = 0xFF5555
 
     private val overlayState = LeapOverlayState()
     private val gate = LeapClickGate(Clock.SYSTEM)
@@ -174,90 +164,16 @@ object McLeapOverlay {
                 scale,
             )
 
-            val pose = graphics.pose()
-            val centerX = width / 2f
-            val centerY = height / 2f
-            pose.pushMatrix()
-            try {
-                pose.translate(centerX, centerY)
-                pose.scale(scale, scale)
-                pose.translate(-centerX, -centerY)
-                for (quadrant in 0 until LeapLayout.QUADRANTS) {
-                    val player = slots[quadrant]
-                    if (player.isEmpty) continue
-                    drawCard(graphics, player, quadrant, width, height, settings, overlayState.hover(quadrant))
-                }
-            } finally {
-                pose.popMatrix()
-            }
-        }.onFailure { error -> Dsd.logger.warn("[DSD] leap overlay render failed", error) }
-    }
-
-    private fun drawCard(
-        graphics: GuiGraphicsExtractor,
-        player: DungeonPlayer,
-        quadrant: Int,
-        hostWidth: Int,
-        hostHeight: Int,
-        settings: LeapConfig,
-        hover: Float,
-    ) {
-        val rect = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight, grow = hover * LeapLayout.GROW)
-        val panelColor = panelRgb(settings.cardBackground, player.clazz)
-        if (panelColor != null) {
-            roundedRect(
+            McLeapCardRenderer.drawAll(
                 graphics,
-                rect.x,
-                rect.y,
-                rect.width,
-                rect.height,
-                LeapLayout.CORNER_RADIUS,
-                withAlpha(panelColor, BACKGROUND_ALPHA),
+                slots,
+                overlayState::hover,
+                settings,
+                width,
+                height,
+                scale,
             )
-        }
-
-        val face = (LeapLayout.CARD_HEIGHT * FACE_RATIO).toInt()
-        val faceX = (rect.x + 9f).toInt()
-        val faceY = (rect.y + 9f).toInt()
-        runCatching { McTabList.skinOf(player.name)?.let { skin -> PlayerFaceExtractor.extractRenderState(graphics, skin, faceX, faceY, face) } }
-
-        val font = Dsd.mc.font
-        val textX = (rect.x + 15f + face).toInt()
-        val title = if (settings.onlyClass) player.clazz.name else player.name
-        val titleColor = if (settings.cardTitleIsWhite) opaque(WHITE) else opaque(classRgb(player.clazz))
-        graphics.text(font, title, textX, (rect.y + rect.height / 2.5f).toInt(), titleColor, TEXT_WITH_SHADOW)
-
-        if (!settings.onlyClass || player.isDead) {
-            val subtitle = if (player.isDead) "DEAD" else player.clazz.name.lowercase()
-            val subtitleColor = if (player.isDead) opaque(MINECRAFT_RED) else opaque(WHITE)
-            graphics.text(font, subtitle, textX, (rect.y + rect.height / 1.7f).toInt(), subtitleColor, TEXT_WITH_SHADOW)
-        }
-    }
-
-    /** Filled rectangle with approximated rounded corners (Fabric path: no custom shader). */
-    private fun roundedRect(
-        graphics: GuiGraphicsExtractor,
-        x: Float,
-        y: Float,
-        width: Float,
-        height: Float,
-        radius: Float,
-        color: Int,
-    ) {
-        val r = radius.coerceAtMost(minOf(width, height) / 2f)
-        val left = x.toInt()
-        val top = y.toInt()
-        val right = (x + width).toInt()
-        val bottom = (y + height).toInt()
-        val rows = r.toInt()
-
-        for (row in 0 until rows) {
-            val dy = r - row - 0.5f
-            val inset = (r - sqrt((r * r - dy * dy).coerceAtLeast(0f))).toInt()
-            graphics.fill(left + inset, top + row, right - inset, top + row + 1, color)
-            graphics.fill(left + inset, bottom - row - 1, right - inset, bottom - row, color)
-        }
-        graphics.fill(left, top + rows, right, bottom - rows, color)
+        }.onFailure { error -> Dsd.logger.warn("[DSD] leap overlay render failed", error) }
     }
 
     // ---------------------------------------------------------------- input
@@ -347,12 +263,5 @@ object McLeapOverlay {
 
     private fun scaleOf(settings: LeapConfig): Float = settings.scale.coerceIn(MIN_SCALE, MAX_SCALE)
 
-    private fun withAlpha(rgb: Int, alpha: Int): Int = (((alpha and 0xFF) shl 24) or (rgb and 0xFFFFFF))
-
-    private fun opaque(rgb: Int): Int = withAlpha(rgb, 0xFF)
-
     private const val LEFT_BUTTON = 0
-
-    /** Text is always drawn with its drop shadow so it stays readable without a panel. */
-    private const val TEXT_WITH_SHADOW = true
 }
