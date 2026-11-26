@@ -90,22 +90,43 @@ class SettingsModelTest {
         assertEquals(OptionKind.SLIDER, option("api.cacheTtlSeconds").kind)
         assertEquals(OptionKind.BOOLEAN, option("stats.onPartyFinderJoin").kind)
         assertEquals(OptionKind.ACTION, option("block.entries").kind)
-        assertEquals(OptionKind.ACTION, option("leap.channel").kind)
+        assertEquals(OptionKind.CHOICE, option("leap.channel").kind)
         assertEquals(OptionKind.SLIDER, option("leap.scale").kind)
         assertEquals(OptionKind.ACTION, option("autofill.rules").kind)
-        assertEquals(OptionKind.ACTION, option("autofill.matchMode").kind)
+        assertEquals(OptionKind.CHOICE, option("autofill.matchMode").kind)
     }
 
     @Test
-    fun `enum settings are buttons, never dropdowns`() {
-        // YACL's dropdown popup renders broken on 26.2: every enum must go through ChoiceScreen.
+    fun `enum settings open a choice page, never a dropdown`() {
+        // YACL's dropdown popup renders broken on 26.2, so every enum must be a CHOICE option.
         val enums = options().filterIsInstance<EnumOptionSpec>()
         assertEquals(
             listOf("leap.channel", "leap.sorting", "leap.keybindMode", "leap.cardBackground", "autofill.matchMode"),
             enums.map { it.id },
         )
-        assertTrue(enums.all { it.kind == OptionKind.ACTION }, "an ENUM kind would rebuild the YACL dropdown")
+        assertTrue(enums.all { it.kind == OptionKind.CHOICE }, "an ENUM/dropdown kind would rebuild the broken popup")
         assertTrue(enums.all { it.values.isNotEmpty() }, "a choice page needs at least one value")
+    }
+
+    @Test
+    fun `a choice pick writes the value it was asked for`() {
+        val spec = typed<EnumOptionSpec>("leap.cardBackground")
+
+        assertTrue(SettingsModel.applyEnumChoice(spec, LeapCardBackground.DARK))
+        assertEquals(LeapCardBackground.DARK, config.leap.cardBackground)
+
+        assertTrue(SettingsModel.applyEnumChoice(spec, LeapCardBackground.CLASS_COLOR))
+        assertEquals(LeapCardBackground.CLASS_COLOR, config.leap.cardBackground)
+    }
+
+    @Test
+    fun `a pick from another option never reaches the config`() {
+        val spec = typed<EnumOptionSpec>("leap.cardBackground")
+        config.leap.cardBackground = LeapCardBackground.DARK
+
+        assertFalse(SettingsModel.applyEnumChoice(spec, LeapSorting.CUSTOM), "foreign enum must be rejected")
+        assertFalse(SettingsModel.applyEnumChoice(spec, LeapChannel.CHAT), "same-package foreign enum rejected")
+        assertEquals(LeapCardBackground.DARK, config.leap.cardBackground)
     }
 
     @Test
@@ -327,7 +348,7 @@ class SettingsModelTest {
 
     @Test
     fun `action options are namespaced and labelled`() {
-        val actions = options().filter { it.kind == OptionKind.ACTION }
+        val actions = options().filterIsInstance<ActionOptionSpec>()
         assertTrue(actions.isNotEmpty())
         assertTrue(actions.any { it.id == "block.entries" })
         assertTrue(actions.any { it.id == "autofill.rules" })

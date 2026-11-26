@@ -51,7 +51,7 @@
   "dsd.option.leap.scale": "Overlay scale",
   "dsd.option.leap.scale.tooltip": "Scales the four leap cards.",
   "dsd.option.leap.card_background": "Card background",
-  "dsd.option.leap.card_background.tooltip": "None = no panel behind the cards, only the head, title and class text (with shadow) are drawn.\nDark = a translucent dark grey panel behind each card.\nClass colour = a translucent panel in the player's class colour; the title turns white so it stays readable.",
+  "dsd.option.leap.card_background.tooltip": "None = no panel behind the cards, only the head, title and class text (with shadow) are drawn; the title keeps the class colour.\nDark = a translucent dark grey panel behind each card; the title keeps the class colour.\nClass colour = a translucent panel in the player's class colour; the title turns white so it stays readable.",
   "dsd.option.leap.only_class": "Show class instead of name",
   "dsd.option.leap.only_class.tooltip": "On = the card title shows the class instead of the player name.\nOff = the card title shows the player name.",
 

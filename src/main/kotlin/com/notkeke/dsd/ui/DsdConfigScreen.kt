@@ -53,6 +53,27 @@ object DsdConfigScreen {
         return builder.build().generateScreen(parent)
     }
 
+    /** Category tab the given config screen is showing, or `-1` when it cannot be read. */
+    fun currentCategoryIndex(screen: Screen): Int = runCatching {
+        val yacl = screen as? YACLScreen ?: return -1
+        yacl.tabNavigationBar.tabs.indexOf(yacl.tabManager.currentTab)
+    }.getOrDefault(-1)
+
+    /**
+     * Reopens [screen] on [categoryIndex].
+     *
+     * Rebuilding the YACL screen always lands on the first tab, which would send a user who just changed
+     * a Leap setting back to General. The screen must already be initialised (i.e. after `setScreen`).
+     */
+    fun selectCategory(screen: Screen, categoryIndex: Int) {
+        if (categoryIndex < 0) return
+        runCatching {
+            val yacl = screen as? YACLScreen ?: return
+            val tab = yacl.tabNavigationBar.tabs.getOrNull(categoryIndex) ?: return
+            yacl.tabManager.setCurrentTab(tab, false)
+        }.onFailure { error -> Dsd.logger.warn("[DSD] could not restore settings tab", error) }
+    }
+
     private fun buildCategory(spec: CategorySpec, config: DsdConfig, configParent: Screen?): ConfigCategory {
         val category = ConfigCategory.createBuilder().name(Component.translatable(spec.titleKey))
 
@@ -77,7 +98,7 @@ object DsdConfigScreen {
         is IntSliderOptionSpec -> intSliderOption(spec)
         is FloatSliderOptionSpec -> floatSliderOption(spec)
         is TextOptionSpec -> if (spec.masked) maskedTextLabel(spec) else textOption(spec)
-        is EnumOptionSpec -> enumChoiceOption(spec, config, configParent)
+        is EnumOptionSpec -> enumChoiceOption(spec, configParent)
         is ActionOptionSpec -> actionOption(spec, config, configParent)
     }
 
@@ -179,7 +200,7 @@ object DsdConfigScreen {
      * rows), so enums are no longer dropdown controllers. This also keeps the value list in one place:
      * `ChoiceScreen` renders [EnumOptionSpec.values] and writes the pick through the same setter.
      */
-    private fun enumChoiceOption(spec: EnumOptionSpec, config: DsdConfig, configParent: Screen?): Option<*> =
+    private fun enumChoiceOption(spec: EnumOptionSpec, configParent: Screen?): Option<*> =
         ButtonOption.createBuilder()
             .name(Component.translatable(spec.labelKey))
             .text(Component.translatable(SettingsModel.enumLabelKey(spec.getter())))
@@ -187,7 +208,8 @@ object DsdConfigScreen {
             .also { builder -> describe(spec) { builder.description(it) } }
             .action { screen, _ ->
                 applyPending(screen)
-                Dsd.mc.gui.setScreen(ChoiceScreen(screen, spec, configParent))
+                val category = currentCategoryIndex(screen)
+                Dsd.mc.gui.setScreen(ChoiceScreen(screen, spec, configParent, category))
             }
             .build()
 
