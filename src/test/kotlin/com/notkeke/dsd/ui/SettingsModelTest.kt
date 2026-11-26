@@ -90,10 +90,31 @@ class SettingsModelTest {
         assertEquals(OptionKind.SLIDER, option("api.cacheTtlSeconds").kind)
         assertEquals(OptionKind.BOOLEAN, option("stats.onPartyFinderJoin").kind)
         assertEquals(OptionKind.ACTION, option("block.entries").kind)
-        assertEquals(OptionKind.ENUM, option("leap.channel").kind)
+        assertEquals(OptionKind.ACTION, option("leap.channel").kind)
         assertEquals(OptionKind.SLIDER, option("leap.scale").kind)
         assertEquals(OptionKind.ACTION, option("autofill.rules").kind)
-        assertEquals(OptionKind.ENUM, option("autofill.matchMode").kind)
+        assertEquals(OptionKind.ACTION, option("autofill.matchMode").kind)
+    }
+
+    @Test
+    fun `enum settings are buttons, never dropdowns`() {
+        // YACL's dropdown popup renders broken on 26.2: every enum must go through ChoiceScreen.
+        val enums = options().filterIsInstance<EnumOptionSpec>()
+        assertEquals(
+            listOf("leap.channel", "leap.sorting", "leap.keybindMode", "leap.cardBackground", "autofill.matchMode"),
+            enums.map { it.id },
+        )
+        assertTrue(enums.all { it.kind == OptionKind.ACTION }, "an ENUM kind would rebuild the YACL dropdown")
+        assertTrue(enums.all { it.values.isNotEmpty() }, "a choice page needs at least one value")
+    }
+
+    @Test
+    fun `enum labels come from one namespaced helper`() {
+        assertEquals("dsd.enum.class_color", SettingsModel.enumLabelKey(LeapCardBackground.CLASS_COLOR))
+        assertEquals("dsd.enum.odin", SettingsModel.enumLabelKey(LeapSorting.ODIN))
+        assertEquals("dsd.enum.corners", SettingsModel.enumLabelKey(LeapKeybindMode.CORNERS))
+        assertEquals("dsd.enum.contains", SettingsModel.enumLabelKey(MatchMode.CONTAINS))
+        assertEquals("dsd.enum.party", SettingsModel.enumLabelKey(LeapChannel.PARTY))
     }
 
     @Test

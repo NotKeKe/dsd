@@ -10,8 +10,13 @@ import com.notkeke.dsd.core.config.MatchMode
 import com.notkeke.dsd.core.util.Mask
 import com.notkeke.dsd.core.util.PlayerName
 
-/** The controller families the screen knows how to map to YACL. */
-enum class OptionKind { BOOLEAN, SLIDER, TEXT, ENUM, ACTION }
+/**
+ * The controller families the screen knows how to map to YACL.
+ *
+ * There is deliberately no `ENUM` kind: YACL's dropdown popup renders broken on 26.2 (transparent,
+ * drawn over other rows), so every enum setting is a button that opens [com.notkeke.dsd.ui.screens.ChoiceScreen].
+ */
+enum class OptionKind { BOOLEAN, SLIDER, TEXT, ACTION }
 
 /**
  * One user-visible setting. Getters/setters bind directly to the live [DsdConfig] instance, so the
@@ -87,7 +92,8 @@ data class EnumOptionSpec(
     val getter: () -> Enum<*>,
     val setter: (Enum<*>) -> Unit,
 ) : OptionSpec {
-    override val kind: OptionKind get() = OptionKind.ENUM
+    /** Rendered as a button showing the current value; the value list lives on [ChoiceScreen]. */
+    override val kind: OptionKind get() = OptionKind.ACTION
 }
 
 /** A button. `id` is either a namespaced action (`action.*`) or the config field it manages. */
@@ -338,6 +344,9 @@ object SettingsModel {
         ),
         ActionOptionSpec("autofill.rules", "dsd.button.manage_rules"),
     )
+
+    /** The single place that turns an enum constant into its language key (`dsd.enum.class_color`). */
+    fun enumLabelKey(value: Enum<*>): String = "dsd.enum." + value.name.lowercase()
 
     /** Blank (or whitespace-only) input is never a key; the result never contains an error echo. */
     fun validateKeyInput(raw: String): KeyInputResult {

@@ -3,6 +3,7 @@ package com.notkeke.dsd.ui
 import com.notkeke.dsd.core.config.DsdConfig
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.nio.file.Path
@@ -41,9 +42,16 @@ class SettingsLangTest {
         val keys = SettingsModel.categories(DsdConfig())
             .flatMap { it.options }
             .filterIsInstance<EnumOptionSpec>()
-            .flatMap { spec -> spec.values.map { "dsd.enum." + it.name.lowercase() } }
+            .flatMap { spec -> spec.values.map { SettingsModel.enumLabelKey(it) } }
 
         assertEquals(emptyList<String>(), keys.filterNot { it in langKeys }.distinct())
+    }
+
+    @Test
+    fun `the choice page has its own strings`() {
+        listOf("dsd.choice.current", "dsd.button.cancel").forEach { key ->
+            assertTrue(key in langKeys, "missing language entry: $key")
+        }
     }
 
     @Test

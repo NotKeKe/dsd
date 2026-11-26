@@ -80,6 +80,7 @@
   "dsd.button.close": "Close",
   "dsd.button.pause": "Pause",
   "dsd.button.resume": "Resume",
+  "dsd.choice.current": "Current: %s",
 
   "dsd.status.not_connected": "Not connected yet",
   "dsd.status.test_ready": "Test key runs the API check and reports in chat.",
