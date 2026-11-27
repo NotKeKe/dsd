@@ -2,12 +2,12 @@ package com.notkeke.dsd.leap
 
 import com.notkeke.dsd.core.config.LeapKeybindMode
 import kotlin.math.abs
-import kotlin.math.min
 
 /**
  * A rectangle in screen (GUI) coordinates.
  *
- * `x`/`y` are the top-left corner; the leap overlay draws and hit-tests with the same values.
+ * `x`/`y` are the top-left corner. Geometry reference only: the renderer composes the resting card
+ * with [LeapHoverTransform], and clicks are resolved by the screen quadrant, not by this rectangle.
  */
 data class LeapRect(
     val x: Float,
@@ -18,8 +18,40 @@ data class LeapRect(
     val right: Float get() = x + width
     val bottom: Float get() = y + height
 
+    /** Test/reference only — the renderer now draws the resting rect through the hover pose. */
     fun contains(pointX: Double, pointY: Double): Boolean =
         pointX >= x && pointX <= right && pointY >= y && pointY <= bottom
+}
+
+/** A point in screen (GUI) coordinates. */
+data class LeapPoint(val x: Float, val y: Float)
+
+/**
+ * The scaling a hovered card applies to its whole coordinate system.
+ *
+ * Odin parity: the hover growth is not a redraw with a bigger rectangle — panel, head and text are
+ * drawn in the resting card's coordinates and then scaled as one, so everything grows together. The
+ * anchor is the card's inner corner (the one facing the screen centre), which stays put while the
+ * card pushes outwards towards the world edge.
+ *
+ * @property scaleX horizontal factor, `1` at rest.
+ * @property scaleY vertical factor, `1` at rest.
+ */
+data class LeapHoverTransform(
+    val anchorX: Float,
+    val anchorY: Float,
+    val scaleX: Float,
+    val scaleY: Float,
+) {
+    /**
+     * Maps a point of the resting card into the grown card.
+     *
+     * Test/reference only — the renderer composes the pose directly instead of mapping points.
+     */
+    fun apply(x: Float, y: Float): LeapPoint = LeapPoint(
+        anchorX + (x - anchorX) * scaleX,
+        anchorY + (y - anchorY) * scaleY,
+    )
 }
 
 /**
@@ -50,6 +82,20 @@ object LeapLayout {
 
     const val QUADRANTS: Int = 4
 
+    /** `true` for the two left-hand quadrants; their card body grows leftwards from the inner corner. */
+    private fun isLeft(quadrant: Int): Boolean = quadrant % 2 == 0
+
+    /** `true` for the two upper quadrants; their card body grows upwards from the inner corner. */
+    private fun isTop(quadrant: Int): Boolean = quadrant < 2
+
+    /** Screen x of a card's inner (centre-facing) corner; the single source of the [CENTER_GAP] offset. */
+    private fun innerX(quadrant: Int, hostWidth: Int): Float =
+        if (isLeft(quadrant)) hostWidth / 2f - CENTER_GAP else hostWidth / 2f + CENTER_GAP
+
+    /** Screen y of a card's inner (centre-facing) corner; the single source of the [CENTER_GAP] offset. */
+    private fun innerY(quadrant: Int, hostHeight: Int): Float =
+        if (isTop(quadrant)) hostHeight / 2f - CENTER_GAP else hostHeight / 2f + CENTER_GAP
+
     /**
      * Card rectangle in logical units, before `leap.scale` is applied.
      *
@@ -58,21 +104,26 @@ object LeapLayout {
      * @param grow hover growth in units added on both sides (0 for the resting card).
      */
     fun logicalRect(quadrant: Int, hostWidth: Int, hostHeight: Int, grow: Float = 0f): LeapRect {
-        val left = quadrant % 2 == 0
-        val top = quadrant < 2
+        val left = isLeft(quadrant)
+        val top = isTop(quadrant)
         val width = CARD_WIDTH + grow * 2f
         val height = CARD_HEIGHT + grow * 2f
-        val innerX = if (left) hostWidth / 2f - CENTER_GAP else hostWidth / 2f + CENTER_GAP
-        val innerY = if (top) hostHeight / 2f - CENTER_GAP else hostHeight / 2f + CENTER_GAP
+        val anchorX = innerX(quadrant, hostWidth)
+        val anchorY = innerY(quadrant, hostHeight)
         return LeapRect(
-            x = if (left) innerX - width else innerX,
-            y = if (top) innerY - height else innerY,
+            x = if (left) anchorX - width else anchorX,
+            y = if (top) anchorY - height else anchorY,
             width = width,
             height = height,
         )
     }
 
-    /** The same rectangle after `leap.scale` is applied around the screen centre. */
+    /**
+     * The same rectangle after `leap.scale` is applied around the screen centre.
+     *
+     * Test/reference only — the renderer now draws the resting rect through the hover pose, so no
+     * production code reads `cardRect` any more.
+     */
     fun cardRect(
         quadrant: Int,
         hostWidth: Int,
@@ -90,6 +141,38 @@ object LeapLayout {
             height = logical.height * scale,
         )
     }
+
+    /**
+     * The card corner nearest the screen centre (`docs/spec/leap.md` §3).
+     *
+     * The card is anchored at this corner, [CENTER_GAP] away from the centre lines on both axes, so
+     * it never moves when the card grows.
+     */
+    fun innerCorner(quadrant: Int, hostWidth: Int, hostHeight: Int): LeapPoint =
+        LeapPoint(innerX(quadrant, hostWidth), innerY(quadrant, hostHeight))
+
+    /**
+     * Hover scaling of [quadrant]'s card, anchored at its [innerCorner].
+     *
+     * Odin parity: the hover grows the card's whole coordinate system — panel, head and text are
+     * drawn in the resting card's coordinates and scaled together — around the inner corner, so that
+     * corner stays put and the card only grows outwards towards the world edge. [grow] is in logical
+     * units per side, so `grow = 0` is the identity transform.
+     */
+    fun hoverTransform(
+        quadrant: Int,
+        hostWidth: Int,
+        hostHeight: Int,
+        grow: Float,
+    ): LeapHoverTransform {
+        val anchor = innerCorner(quadrant, hostWidth, hostHeight)
+        return LeapHoverTransform(
+            anchorX = anchor.x,
+            anchorY = anchor.y,
+            scaleX = (CARD_WIDTH + 2f * grow) / CARD_WIDTH,
+            scaleY = (CARD_HEIGHT + 2f * grow) / CARD_HEIGHT,
+        )
+    }
 }
 
 /**
@@ -103,15 +186,18 @@ class LeapOverlayState(private val hoverMillis: Float = LeapLayout.HOVER_MILLIS)
 
     private val hover = FloatArray(LeapLayout.QUADRANTS)
 
-    /** Quadrant under the pointer, or `null` when the pointer is outside every card. */
-    fun hoveredQuadrant(
-        mouseX: Double,
-        mouseY: Double,
-        hostWidth: Int,
-        hostHeight: Int,
-        scale: Float,
-    ): Int? = (0 until LeapLayout.QUADRANTS).firstOrNull { quadrant ->
-        LeapLayout.cardRect(quadrant, hostWidth, hostHeight, scale).contains(mouseX, mouseY)
+    /**
+     * Quadrant under the pointer, `0`-`3` (`0` top-left, `1` top-right, `2` bottom-left,
+     * `3` bottom-right).
+     *
+     * Odin parity: the hover target is the whole screen quadrant, not the card rectangle, so a card
+     * starts growing as soon as the pointer reaches its corner of the screen. The split is half-open
+     * on the top/left, so the centre lines themselves belong to the right/bottom quadrant.
+     */
+    fun quadrantAt(mouseX: Double, mouseY: Double, hostWidth: Int, hostHeight: Int): Int {
+        val left = mouseX < hostWidth / 2.0
+        val top = mouseY < hostHeight / 2.0
+        return (if (top) 0 else 2) + (if (left) 0 else 1)
     }
 
     /** Moves every card's hover value towards its target by at most one full ramp per frame. */
@@ -121,9 +207,8 @@ class LeapOverlayState(private val hoverMillis: Float = LeapLayout.HOVER_MILLIS)
         mouseY: Double,
         hostWidth: Int,
         hostHeight: Int,
-        scale: Float,
     ) {
-        val hovered = hoveredQuadrant(mouseX, mouseY, hostWidth, hostHeight, scale)
+        val hovered = quadrantAt(mouseX, mouseY, hostWidth, hostHeight)
         val step = if (hoverMillis <= 0f) 1f else (deltaMillis / hoverMillis).coerceIn(0f, 1f)
         for (quadrant in 0 until LeapLayout.QUADRANTS) {
             val target = if (quadrant == hovered) 1f else 0f
@@ -170,9 +255,9 @@ object LeapKeymap {
         }
     }
 
-    /** Largest key the overlay consumes, used by the Minecraft layer for its debug logging. */
-    val MAX_KEY: Int = KEY_1 + DungeonClass.PLAYABLE.size - 1
-
-    /** `true` when [keyCode] is a digit the overlay may consume. */
-    fun isLeapKey(keyCode: Int): Boolean = keyCode in KEY_1..min(KEY_1 + 4, MAX_KEY)
+    /**
+     * `true` for the digit row 1-9, which the overlay swallows so the invisible container behind it
+     * never sees a hotbar swap while the custom menu is replacing the screen.
+     */
+    fun isHotbarSwapKey(keyCode: Int): Boolean = keyCode in KEY_1..KEY_1 + 8
 }

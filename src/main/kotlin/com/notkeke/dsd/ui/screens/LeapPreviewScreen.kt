@@ -73,7 +73,7 @@ class LeapPreviewScreen(
 
         val settings = DsdMod.configStore.config.leap
         val scale = settings.scale.coerceIn(MIN_SCALE, MAX_SCALE)
-        overlayState.advance(PREVIEW_FRAME_MILLIS, mouseX.toDouble(), mouseY.toDouble(), width, height, scale)
+        overlayState.advance(PREVIEW_FRAME_MILLIS, mouseX.toDouble(), mouseY.toDouble(), width, height)
         McLeapCardRenderer.drawAll(
             guiGraphics,
             samplePlayers,

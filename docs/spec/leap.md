@@ -34,30 +34,58 @@ For `ODIN`, overflow follows the spec above: players are placed in ascending cla
 (ARCHER, BERSERK, HEALER, MAGE, TANK), so MAGE wins quadrant 3 over TANK and TANK spills into a free
 quadrant (or is dropped when none is free).
 
-## 3. Overlay
+## 3. Menu takeover
 
 * Active only while the open screen is an `AbstractContainerScreen` whose title is `Spirit Leap` or
-  `Teleport to Player`, and the local player is in a dungeon.
+  `Teleport to Player`, the leap feature is initialised, `leap.enabled` is on, and at least one card
+  holds a player. With no teammates **or with the master switch off** the vanilla screen is shown
+  unchanged: DSD does not draw, does not consume input and does not send leap messages.
+  The switch exists so a player can use another mod's leap menu (e.g. Odin) while keeping every other
+  DSD feature; it defaults to on.
+* The custom menu **replaces** the vanilla screen: the screen render is cancelled, so the container,
+  its title, item tooltips and the vanilla dim/blur background are never drawn — this matches Odin,
+  whose `CustomGUIImpl` cancels `ScreenEvent.Render`. The background is the live world.
+  It is implemented by exactly one client mixin (`mc/mixin/LeapMenuScreenMixin`, the §1 exception in
+  `AGENTS.md`): it injects at the head of `Screen.extractRenderStateWithTooltipAndSubtitles`, asks
+  `McLeapOverlay.drawReplacement(...)`, and cancels when it returns `true`. The decision itself is the
+  pure `LeapMenuGate.takesOver(title, slots, enabled)` in `leap/LeapMenuGate.kt`.
 * Four cards, one per quadrant (200×75 logical units, scaled by `leap.scale`):
   player head, name (or class name when `onlyClass`), class subtitle; `DEAD` in red.
-  Hover grows the card slightly (~5 units over ~200 ms).
+* **The screen is the hit target, split 2×2** (Odin's `LeapQuadrant`): the two centre lines divide the
+  screen into four half-open quadrants (`< centre` counts as left/top): a point exactly on the vertical
+  centre line counts as right, exactly on the horizontal line as bottom, and the centre point itself
+  belongs to the bottom-right. The mouse anywhere in a quadrant targets that quadrant's player —
+  hovering far from the card still grows it.
+* Hover grows the **whole card** (panel, head, title and subtitle) anchored at the card's inner corner
+  (the corner nearest the screen centre), by ~5 units per side over ~200 ms: the pose is scaled about
+  that corner (`LeapLayout.hoverTransform`), so the inner corner stays put and the card grows only
+  outward — exactly Odin's `leapCard` behaviour.
 * **Card background is one of three** (`leap.cardBackground`, default `NONE`), decided by the pure
-  `panelRgb(background, clazz)` in `leap/CardBackground.kt` (null = draw nothing):
+  `panelRgb(background, clazz)` + `panelAlpha(background)` in `leap/CardBackground.kt`
+  (`panelRgb` null = draw nothing):
   `NONE` = no panel behind the cards — head, class-coloured title and text (with shadow) only;
-  `DARK` = a translucent dark grey panel (`0x383838` at alpha `0xBF`);
-  `CLASS_COLOR` = the same panel in the player's class colour, and the title turns white so it stays
-  readable. Turning the panel off must never turn the class colour off: the title stays class-coloured
-  under `NONE` and `DARK`.
-* The overlay does **not** draw a full-screen backdrop: in a dungeon the background is the Spirit Leap
-  container, and a HUD-level overlay cannot blur the world. `leap.previewBackdrop` styles the preview
-  screen only (see `ui.md`).
-* Draw with `ScreenEvents.AFTER_INIT` → `ScreenEvents.afterForeground(screen)`; do not reuse Odin's
-  UI framework, draw directly with `GuiGraphicsExtractor` (rects + text + `blit` of the player face).
-* Mouse: `ScreenMouseEvents.allowMouseClick(screen)` — intercept clicks inside a card, act, return
-  `false`; otherwise `true`.
+  `DARK` = a translucent dark grey panel (`0x383838` at alpha `0xBF`, Odin's 75%);
+  `CLASS_COLOR` = the same panel in the player's class colour, **fully opaque** (`0xFF`) to match
+  Odin's card style, and the title turns white so it stays readable. Turning the panel off must never
+  turn the class colour off: the title stays class-coloured under `NONE` and `DARK`.
+  Panel edges use coverage-approximated anti-aliasing, supersampled by the window GUI scale so one
+  fill unit is one device pixel (capped at 8×; above that the edges are slightly softer, never
+  jagged), so the rounded corners stay smooth without a custom shader (Odin uses one; we deliberately
+  do not port it).
+* There is no full-screen backdrop and no dim sheet: the cards sit directly on the world, exactly like
+  Odin. `leap.previewBackdrop` styles the preview screen only (see `ui.md`).
+* Drawing happens directly with `GuiGraphicsExtractor` (rects + text + `blit` of the player face) from
+  the one call into `McLeapOverlay.drawReplacement`; no Odin UI framework is reused.
+* Mouse: while the menu replaces the screen, every mouse button, drag and scroll is consumed
+  (`ScreenMouseEvents.allowMouseClick`/`Release`/`Drag`/`Scroll` return `false`), so no click reaches
+  the hidden container. A left click anywhere in a quadrant activates that quadrant's player; clicks
+  in a quadrant without a player do nothing but are still consumed.
 * Keys: `ScreenKeyboardEvents.allowKeyPress(screen)` — mode `CORNERS` maps keys 1-4 to quadrants,
-  mode `CLASS` maps keys 1-5 to classes (ARCHER, BERSERK, HEALER, MAGE, TANK).
-* Empty slot → do nothing. Dead player → `DSD> This player is dead, can't leap.`
+  mode `CLASS` maps keys 1-5 to classes (ARCHER, BERSERK, HEALER, MAGE, TANK); the remaining digit
+  keys 1-9 and the drop key are swallowed so the invisible container never gets a hotbar swap or drop;
+  every other key (`Esc`, `E`, …) passes through so the screen can still be closed.
+* Empty slot → do nothing (the click is still consumed). Dead player →
+  `DSD> This player is dead, can't leap.`
 
 ## 4. Click behaviour
 
@@ -96,4 +124,6 @@ object TeammateParser { fun parseTabLine(line: String): DungeonPlayer? }
 object LeapSorter { fun sort(players: List<DungeonPlayer>, mode: LeapSorting, customOrder: List<String>): List<DungeonPlayer> }
 object LeapTemplate { fun render(template: String, name: String): String; fun validate(template: String): Boolean }
 class PartyTracker { fun onChat(line: String) ; val members: List<String>; val partyLeader: String?; val isInParty: Boolean }
+object LeapMenuGate { fun isLeapTitle(title: String?): Boolean; fun takesOver(title: String?, slots: List<DungeonPlayer>, enabled: Boolean): Boolean }
+object LeapKeymap { fun quadrantFor(mode: LeapKeybindMode, keyCode: Int, slots: List<DungeonPlayer>): Int?; fun isHotbarSwapKey(keyCode: Int): Boolean }
 ```

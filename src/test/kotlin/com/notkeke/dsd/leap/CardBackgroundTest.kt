@@ -63,4 +63,14 @@ class CardBackgroundTest {
         assertNull(panelRgb(LeapCardBackground.NONE, DungeonClass.ARCHER))
         assertFalse(LeapConfig(cardBackground = LeapCardBackground.NONE).cardTitleIsWhite)
     }
+
+    // Odin parity: the dark panel is a 75% sheet, but the class-coloured one is fully opaque. Deriving
+    // both from one shared 0xBF is the reported bug (washed-out class panels).
+    @Test
+    fun `the panel alpha is owned by the background mode`() {
+        assertEquals(0, panelAlpha(LeapCardBackground.NONE))
+        assertEquals(DARK_PANEL_ALPHA, panelAlpha(LeapCardBackground.DARK))
+        assertEquals(0xBF, DARK_PANEL_ALPHA)
+        assertEquals(0xFF, panelAlpha(LeapCardBackground.CLASS_COLOR))
+    }
 }

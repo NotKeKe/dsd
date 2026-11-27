@@ -63,6 +63,7 @@ class SettingsModelTest {
             "block.autoKick",
             "block.sendKickLine",
             "block.informReason",
+            "leap.enabled",
             "leap.template",
             "leap.channel",
             "leap.sendOnClick",
@@ -346,6 +347,24 @@ class SettingsModelTest {
             SearchRequest.ERROR_INVALID_NAME,
             (SettingsModel.searchRequest("bad name") as SearchRequest.Invalid).errorKey,
         )
+    }
+
+    @Test
+    fun `the leap category starts with the master switch`() {
+        // The kill switch comes first so turning the whole menu off needs no scrolling.
+        val leap = SettingsModel.categories(config).single { it.id == "leap" }
+        assertEquals("leap.enabled", leap.options.first().id)
+
+        val spec = typed<BooleanOptionSpec>("leap.enabled")
+        assertEquals(OptionKind.BOOLEAN, spec.kind)
+        assertTrue(spec.getter())
+
+        spec.setter(false)
+        assertFalse(config.leap.enabled)
+        assertFalse(spec.getter())
+
+        spec.setter(true)
+        assertTrue(config.leap.enabled)
     }
 
     @Test

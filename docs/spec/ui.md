@@ -42,6 +42,10 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * "Manage list" button ??`BlockListScreen`: rows (name, reason, added), add-by-name field,
      remove button per row, edit reason inline, empty state text
 5. **Leap**
+   * master switch (`leap.enabled`, default on): **Enable leap menu**. On = DSD replaces the Spirit
+     Leap / Teleport to Player screen and sends leap messages; Off = that screen is left to the vanilla
+     game or another mod (for example Odin), no leap message is sent, and every other DSD feature keeps
+     working
    * template text field with inline validation (must contain `{name}`)
    * channel, send-on-click, sorting, keybind mode, card background: each is a **button showing the
      value in effect** that opens `ChoiceScreen` (one row per value, current one marked, `Esc`
@@ -55,14 +59,15 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * custom order text field: used only by *Custom* sorting ??it pins named teammates to fixed card
      slots (comma- or newline-separated). The control is disabled unless sorting is *Custom*.
    * card background (`None` / `Dark` / `Class colour`, default `None`): `None` draws no panel but keeps
-     the class-coloured title, `Dark` draws the translucent dark panel, `Class colour` paints the panel
-     in the class colour and turns the title white; overlay scale, only-class title
+     the class-coloured title, `Dark` draws the translucent dark panel (`0xBF`), `Class colour` paints
+     an opaque panel (`0xFF`) in the class colour and turns the title white; the card corners are
+     anti-aliased. Overlay scale, only-class title
    * backdrop (`Clean` / `Blur` / `Dim`, default `Clean`): what sits behind the whole card cluster in
      the preview screen. `Clean` skips the vanilla background entirely so the world stays sharp,
      `Blur` is the vanilla menu blur, `Dim` adds a translucent black sheet (`0xC0101010`) on top of the
      blur. It is a separate setting from the card background: one styles each card, this one styles the
-     surroundings. It only affects the preview — in a dungeon the background belongs to the Spirit Leap
-     container, and a HUD overlay cannot blur the world
+     surroundings. It only affects the preview — in a dungeon the custom menu replaces the whole screen
+     and the background is the live world (same as Odin)
    * "Preview leap cards" button: opens `LeapPreviewScreen`, which draws the four cards through the
      same `McLeapCardRenderer` as the dungeon overlay, with four dummy players covering the class
      colours. It never leaps; `Esc`/Done returns to the settings screen. This is the only way to see

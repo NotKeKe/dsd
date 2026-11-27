@@ -16,9 +16,11 @@ UI instead of chat commands.
   secrets (and average), class levels, floor PBs (hover), magical power, armour with lore (hover),
   and which of the usual "dungeon kit" items they own or are missing (hover).
 * **Search** — look up any player from the settings screen, same output.
-* **Leap menu** — four cards over the Spirit Leap / Teleport to Player container, sorted by class,
-  with the real slot click. Clicking a player also sends your own configurable message
-  (`{name}` is replaced), so your team knows where you went.
+* **Leap menu** — replaces the vanilla Spirit Leap / Teleport to Player screen with four class-sorted
+  cards and the real slot click. Clicking a player also sends your own configurable message
+  (`{name}` is replaced), so your team knows where you went. Turn it off on the **Leap** page
+  (`Enable leap menu`) to keep DSD's other features but leave the leap screen to the vanilla game or
+  another mod such as Odin.
 * **AutoFill** — watch chat for a trigger sentence and top your Skyblock item back up with `/gfs`.
 * **Block list** — optionally kick blocked players that join your dungeon group, with a reason.
 * **Settings UI** — one command: `/dsd` (or Right Shift). Six categories, live validation, and your
@@ -66,7 +68,7 @@ displayed again.
 | API | Key (masked input, test, clear), cache TTL |
 | Stats Display | Auto-display toggle, hover toggles, player search |
 | Block List | Auto-kick behaviour, list editor (add/remove/reason) |
-| Leap | Message template, channel, sorting, keybind mode, scale, colour style |
+| Leap | Enable/disable the leap menu, message template, channel, sorting, keybind mode, scale, card background, preview |
 | AutoFill | Rule editor, match mode, command delay |
 
 ![Settings — General](docs/screenshots/settings-general.png)

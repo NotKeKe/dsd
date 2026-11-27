@@ -75,6 +75,14 @@ data class BlockConfig(
 )
 
 data class LeapConfig(
+    /**
+     * Master switch for DSD's leap menu.
+     *
+     * `false` leaves the Spirit Leap / Teleport to Player screen to the vanilla game (or another mod
+     * such as Odin): DSD never takes the screen over, never consumes its input and never sends leap
+     * messages, while every other feature keeps working. Missing in old configs -> `true`.
+     */
+    var enabled: Boolean = true,
     var template: String = DEFAULT_TEMPLATE,
     var channel: LeapChannel = LeapChannel.PARTY,
     var sendOnClick: Boolean = true,

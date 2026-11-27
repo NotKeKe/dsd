@@ -36,6 +36,8 @@
   "dsd.option.block.kick_line": "Send kick line",
   "dsd.option.block.inform_reason": "Inform reason",
 
+  "dsd.option.leap.enabled": "Enable leap menu",
+  "dsd.option.leap.enabled.tooltip": "On = DSD replaces the Spirit Leap / Teleport to Player screen with its four cards and sends the configured message when you leap.\nOff = DSD leaves the leap screen to the vanilla game or another mod (for example Odin), sends no leap messages, and every other DSD feature keeps working.",
   "dsd.option.leap.template": "Leap message template",
   "dsd.option.leap.template.tooltip": "Sent when you leap to a player. Must contain {name}.",
   "dsd.option.leap.channel": "Channel",

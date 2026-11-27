@@ -17,6 +17,7 @@ class ConfigCodecTest {
         assertTrue(config.stats.onPartyFinderJoin)
         assertFalse(config.block.autoKick)
         assertTrue(config.block.entries.isEmpty())
+        assertTrue(config.leap.enabled)
         assertEquals("Leaped to {name}", config.leap.template)
         assertEquals(LeapChannel.PARTY, config.leap.channel)
         assertEquals(LeapSorting.ODIN, config.leap.sorting)
@@ -27,6 +28,21 @@ class ConfigCodecTest {
         assertTrue(config.leap.customOrder.isEmpty())
         assertEquals(MatchMode.EXACT, config.autofill.matchMode)
         assertEquals(100, config.autofill.commandDelayMs)
+    }
+
+    @Test
+    fun `the leap master switch persists and defaults to on`() {
+        assertFalse(ConfigCodec.decode("""{"leap":{"enabled":false}}""").leap.enabled)
+
+        // A config written before the switch existed must keep the leap menu on.
+        assertTrue(ConfigCodec.decode("""{"leap":{"template":"x {name}"}}""").leap.enabled)
+
+        // A non-boolean value is a corrupt document, not "on": the codec keeps the default instead.
+        assertTrue(ConfigCodec.decode("""{"leap":{"enabled":1}}""").leap.enabled)
+        assertTrue(ConfigCodec.decode("""{"leap":{"enabled":"yes"}}""").leap.enabled)
+
+        val off = DsdConfig(leap = LeapConfig(enabled = false))
+        assertFalse(ConfigCodec.decode(ConfigCodec.encode(off)).leap.enabled)
     }
 
     @Test

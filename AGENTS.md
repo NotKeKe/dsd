@@ -45,7 +45,7 @@ Additional binding decisions taken with the owner:
 | UI language | English |
 | Command surface | `/dsd` opens the settings UI; `/dsd search <player>` prints a stats block. Nothing else. |
 | API key storage | plaintext in `config/dsd/config.json` (like DSD), masked everywhere else |
-| Mixins | **none planned** — Fabric API events only. Adding a mixin requires lead approval. |
+| Mixins | Fabric API events by default. **One approved exception**: `mc/mixin/LeapMenuScreenMixin` cancels the vanilla Spirit Leap / Teleport to Player screen render so the custom leap menu replaces it (Odin parity). Any *new* mixin still requires lead approval. |
 
 ---
 
@@ -70,6 +70,9 @@ Minecraft events ─► mc/ adapters ─► core/ + feature packages (pure) ─�
    directly. Time comes from the injected `Clock`, never `System.currentTimeMillis()` in pure code.
 5. Everything user-visible that can fail must degrade gracefully: no exception may escape an event
    handler (log it, show a one-line chat error at most).
+6. `mc/mixin/` is Minecraft glue like the rest of `mc/`: it may import `net.minecraft.*`, but it only
+   translates a game hook into one call on an `mc/` adapter. Every decision belongs in the pure
+   classes, and nothing inside a mixin may let an exception escape.
 
 ---
 
@@ -86,12 +89,14 @@ src/main/kotlin/com/notkeke/dsd/
   mc/                          Minecraft adapters only (chat send/listen, commands, keybinds, text,
                                tick scheduler, inventory + item ids, NBT/container scan, tab list,
                                leap overlay rendering + container click)
+  mc/mixin/                    the one approved client mixin (screen render replacement); glue only
   stats/                       XpTable, ProfileParser, StatsFormatter, ItemScanner, ArmorLoreFilter,
                                HypixelApi, MojangApi, StatsService, PartyFinderListener
   block/                       BlockEntry, BlockList, KickLine, AutoKickPlanner, BlockFeature
   leap/                        DungeonPlayer/DungeonClass, TeammateParser, TeammateRoster, PartyTracker,
-                               LeapSorter, LeapTemplate, LeapClickPlanner, LeapMenuOverlay (pure
-                               geometry/hover/hit-testing model), LeapFeature
+                               LeapSorter, LeapTemplate, LeapClickPlanner, LeapMenuGate (takeover
+                               predicate), LeapMenuOverlay (pure geometry/hover/hit-testing model),
+                               LeapFeature
   autofill/                    AutofillRule, TriggerMatcher, AutofillPlanner, AutofillService,
                                SkyblockItemIds
   ui/                          SettingsModel (pure), DsdConfigScreen (YACL), UiGuard, panels/, list/,
@@ -115,8 +120,11 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
     `skyblock/profiles` with `API-Key` header, Mojang UUID lookup, 180 s TTL cache, 7-line DSD
     output with hover details.
   * **Block list**: auto-kick blocked players who join the dungeon group (party-chat notice, then kick).
-  * **Leap**: overlay on the Spirit Leap / Teleport to Player container; 4 quadrant cards; clicking
-    performs the real slot click **and** sends the configured template message.
+  * **Leap**: replaces the vanilla Spirit Leap / Teleport to Player screen (one client mixin cancels
+    the screen render, Odin-style); 4 quadrant cards; clicking performs the real slot click **and**
+    sends the configured template message. The master switch `leap.enabled` (first row on the Leap
+    page, default on) leaves the screen, its input and the leap messages alone when off, so another
+    mod's leap menu (e.g. Odin) can be used instead.
   * **AutoFill**: exact-message triggers refill the configured Skyblock item with `/gfs`.
 * Non-Hypixel servers: features stay silent, never error-spam.
 
@@ -145,7 +153,9 @@ $env:JAVA_HOME = 'FIND_YOUR_JAVA_HOME_HERE'
 ## 6. TDD workflow
 
 We work test-first, in **vertical slices**: one seam, one failing test, the smallest implementation
-that passes, repeat. Refactoring happens in review, not in the red→green loop.
+that passes, repeat. Refactoring happens in review, not in the red→green loop. Inside a task the
+loop is executed by the tester/coder subagents of §9.1 (the tester never gets more than one test
+ahead); the lead only integrates.
 
 Seams (test files mirror these names):
 
@@ -166,6 +176,7 @@ Seams (test files mirror these names):
 15. `SettingsModel` + editor/search models
 16. `UiGuard`
 17. `ApiErrorMapper`
+18. `LeapMenuGate` + `LeapKeymap` (screen takeover gate + hotbar-swap keys)
 
 Test rules:
 
@@ -226,7 +237,7 @@ Test rules:
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
-* Release tags are **annotated** — `git tag -a v0.1.0-beta.4 -m "DSD 0.1.0-beta.4"` — and are
+* Release tags are **annotated** — `git tag -a v0.1.0-beta.8 -m "DSD 0.1.0-beta.8"` — and are
   created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
   run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
@@ -247,7 +258,8 @@ A branch is only proposed as a PR — and `main` only accepts it — if all of t
      Where-Object { $_.Name -notlike '*Feature.kt' } |
      Select-String -Pattern 'import net\.minecraft\.'
    ```
-   must return nothing (the brace-path form does not parse in PowerShell 7).
+   must return nothing (the brace-path form does not parse in PowerShell 7). `mc/` and
+   `mc/mixin/` are the Minecraft adapter layer and may import `net.minecraft.*` by design.
 3. No real credentials in the diff; `Mask.apiKey` still used wherever a key is displayed.
 4. User-facing strings match the DSD spec (English, exact wording where specified).
 5. No copy-pasted Odin UI code, no Odin mod id / asset paths / private endpoints.
@@ -267,11 +279,42 @@ rebased branch before the PR is opened, and again before it is merged if `main` 
 | leap | coder-leap | `src/main/kotlin/com/notkeke/dsd/leap/**` |
 | autofill + block | coder-autofill | `src/main/kotlin/com/notkeke/dsd/{autofill,block}/**` |
 | UI | coder-ui | `src/main/kotlin/com/notkeke/dsd/ui/**`, `assets/dsd/lang/**` |
-| tests (independent) | tester | `src/test/kotlin/com/notkeke/dsd/parity/**`, `src/test/resources/fixtures/**` |
+| mc adapters + mixins | coder-mc | `src/main/kotlin/com/notkeke/dsd/mc/**`, `src/main/resources/dsd.mixins.json` |
+| tests | tester | `src/test/kotlin/com/notkeke/dsd/**`, `src/test/resources/fixtures/**` |
 | review | reviewer | none (read-only) |
 
 Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.gradle.kts`) are
 **lead-owned**: request a change instead of editing them.
+
+### 9.1 Subagent roles (tester / coder / reviewer)
+
+The lead runs implementation with three *classes* of subagents. Each subagent gets one task and one
+write scope, and never claims work outside it. There may be **several coders at once**, one per
+area (e.g. `coder-leap`, `coder-mc`, `coder-stats`, `coder-ui`); there is usually one tester and one
+reviewer.
+
+| Class | Write scope | Does | Never does |
+|---|---|---|---|
+| tester | `src/test/kotlin/**` (see §9) | writes **one** failing test at an agreed seam, proves it red, then — after the coder proves green — writes the next one | edit `src/main/**`; test an unagreed seam or a private helper; get more than one test ahead of the coder |
+| coder (one per area) | the area's row in §9 (`mc/mixin/**` and `dsd.mixins.json` belong to `coder-mc`) | the smallest change that makes the current red test pass, then refactors only on reviewer findings | write tests; edit shared files (`fabric.mod.json`, `gradle.properties`, `build.gradle.kts`, `*.md`, `NOTICE`); touch another coder's scope |
+| reviewer | none (read-only) | reviews the slice diff against §2/§8, runs the gates, posts `file:line` findings | edit anything, run git write commands, or silently fix the diff |
+| lead | shared files, `*.md`, integration | sequences slices, owns `fabric.mod.json`/`gradle.properties`/docs, integrates, runs the final build, pushes, opens the PR after owner approval | merge a PR without the owner; edit a subagent's in-flight files |
+
+Rules that apply to every subagent:
+
+* Read this file and the matching `docs/spec/*.md` before touching anything.
+* The loop is **red → green** in vertical slices (`tdd` skill): one seam, one test, one minimal
+  implementation per cycle. Refactoring belongs to review, not to the loop.
+* A subagent does not decide API shape: if the task needs a new public seam, a shared file, or a
+  file outside its scope, it stops and asks the lead.
+* Subagents never commit, push, merge, rebase, or delete branches. The lead owns git and runs the
+  final `./gradlew test` + `./gradlew build`.
+* Only one agent runs a Gradle build at a time (the build directory is shared state). Per slice:
+  tester runs red → coder runs green → reviewer runs gates.
+* Report back: paths changed, the exact test command and its result, blockers. No process narration.
+* If the environment provides the worktrees of §7, each parallel coder gets its own. When it does
+  not (no `E:\my_workers`), parallel coders share the checkout and must stay in disjoint write
+  scopes; the lead serialises shared files and builds.
 
 ---
 
@@ -291,7 +334,9 @@ Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.g
 1. Update `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `loader_version`,
    `loom_version`, `fabric_api_version`, `fabric_kotlin_version`, `kotlin_version`, `yacl_version`.
 2. Update the wrapper if Fabric docs pin a newer Gradle.
-3. Compile; fix API drift **only in `mc/`** (that is why the boundary exists).
+3. Compile; fix API drift **only in `mc/`** (that is why the boundary exists). Re-verify the mixin
+   target `Screen.extractRenderStateWithTooltipAndSubtitles` still exists under that name; update the
+   mixin or it will fail to apply (and `required: true` turns that into a startup crash).
 4. Re-run all tests (`./gradlew test`) and the manual checklist in §12 of the plan.
 5. Re-verify third-party UI versions (YACL/ModMenu) for the new game version.
 6. Update `fabric.mod.json` ranges, run `runClient`, tag a new version.
@@ -310,6 +355,14 @@ Shared files (`DsdConfig`, `RichText`, `HttpClient`, `fabric.mod.json`, `build.g
 - [x] Phase 7 — integration, review, v1.0.0
 - [x] v0.1.0 — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
   click-to-bind keybind, real "Show sample stats" button, config schema v2
+- [x] v0.1.0-beta.5 — the leap menu replaces the vanilla Spirit Leap / Teleport to Player screen
+  (one client mixin), with all container interaction blocked while it is open
+- [x] v0.1.0-beta.6 — the leap menu gets a master switch (`leap.enabled`) so it can be turned off in
+  favour of the vanilla menu or another mod's (e.g. Odin)
+- [x] v0.1.0-beta.7 — leap cards get Odin-style opaque class-colour panels and anti-aliased rounded
+  corners (coverage AA supersampled up to 8× GUI scale; no custom shader)
+- [x] v0.1.0-beta.8 — Odin-parity hover: the whole card (panel, head, text) scales about its inner
+  corner, and hover/click target the screen quadrant instead of the card rectangle
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
