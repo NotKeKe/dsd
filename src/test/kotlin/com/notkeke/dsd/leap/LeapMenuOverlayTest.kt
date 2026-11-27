@@ -34,6 +34,39 @@ class LeapMenuOverlayTest {
         assertEquals(LeapRect(166f, 191f, 210f, 85f), LeapLayout.cardRect(0, hostWidth, hostHeight, 1f, grow = 5f))
     }
 
+    // Odin parity: the hovered card grows as a whole (panel, head, text) around the corner facing the
+    // screen centre, so that corner stays put while the card pushes towards the world edge.
+    @Test
+    fun `hover scales the whole card around its inner corner`() {
+        // 800x600, CARD 200x75, GAP 24: the inner corner of each quadrant.
+        val innerCorners = listOf(376f to 276f, 424f to 276f, 376f to 324f, 424f to 324f)
+        val grow = 5f
+
+        innerCorners.forEachIndexed { quadrant, (anchorX, anchorY) ->
+            val resting = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight, grow = 0f)
+            val grown = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight, grow)
+            val transform = LeapLayout.hoverTransform(quadrant, hostWidth, hostHeight, grow)
+
+            assertEquals(anchorX, transform.anchorX, EPSILON, "anchor x of quadrant $quadrant")
+            assertEquals(anchorY, transform.anchorY, EPSILON, "anchor y of quadrant $quadrant")
+
+            // Scaling the resting rectangle about that anchor lands exactly on the grown rectangle.
+            assertEquals(grown.x, transform.apply(resting.x, resting.y).x, EPSILON, "TL x of quadrant $quadrant")
+            assertEquals(grown.y, transform.apply(resting.x, resting.y).y, EPSILON, "TL y of quadrant $quadrant")
+            assertEquals(grown.right, transform.apply(resting.right, resting.y).x, EPSILON, "TR x of quadrant $quadrant")
+            assertEquals(grown.y, transform.apply(resting.right, resting.y).y, EPSILON, "TR y of quadrant $quadrant")
+            assertEquals(grown.x, transform.apply(resting.x, resting.bottom).x, EPSILON, "BL x of quadrant $quadrant")
+            assertEquals(grown.bottom, transform.apply(resting.x, resting.bottom).y, EPSILON, "BL y of quadrant $quadrant")
+            assertEquals(grown.right, transform.apply(resting.right, resting.bottom).x, EPSILON, "BR x of quadrant $quadrant")
+            assertEquals(grown.bottom, transform.apply(resting.right, resting.bottom).y, EPSILON, "BR y of quadrant $quadrant")
+        }
+
+        // No hover means no scaling: the identity transform.
+        val resting = LeapLayout.hoverTransform(0, hostWidth, hostHeight, 0f)
+        assertEquals(1f, resting.scaleX, EPSILON)
+        assertEquals(1f, resting.scaleY, EPSILON)
+    }
+
     @Test
     fun `scale grows the layout around the screen centre`() {
         val scaled = LeapLayout.cardRect(0, hostWidth, hostHeight, 2f)
@@ -53,31 +86,48 @@ class LeapMenuOverlayTest {
     }
 
     @Test
-    fun `hovering a quadrant is reported`() {
+    fun `the whole screen quadrant is the hover target`() {
         val state = LeapOverlayState()
 
-        assertEquals(0, state.hoveredQuadrant(276.0, 238.5, hostWidth, hostHeight, 1f))
-        assertEquals(3, state.hoveredQuadrant(524.0, 361.5, hostWidth, hostHeight, 1f))
-        assertNull(state.hoveredQuadrant(400.0, 300.0, hostWidth, hostHeight, 1f))
+        assertEquals(0, state.quadrantAt(10.0, 10.0, hostWidth, hostHeight))
+        assertEquals(1, state.quadrantAt(790.0, 10.0, hostWidth, hostHeight))
+        assertEquals(2, state.quadrantAt(10.0, 590.0, hostWidth, hostHeight))
+        assertEquals(3, state.quadrantAt(790.0, 590.0, hostWidth, hostHeight))
+
+        // Odin's quadrants are half-open on the top/left, so the centre lines belong to right/bottom.
+        assertEquals(3, state.quadrantAt(400.0, 300.0, hostWidth, hostHeight))
+    }
+
+    @Test
+    fun `hovering anywhere in a quadrant grows its card`() {
+        val state = LeapOverlayState()
+
+        // (5,5) is far outside card 0's rectangle but still inside the top-left quadrant.
+        state.advance(100f, 5.0, 5.0, hostWidth, hostHeight)
+
+        assertEquals(0.5f, state.hover(0), 0.001f)
+        assertEquals(0f, state.hover(1), 0.001f)
+        assertEquals(0f, state.hover(2), 0.001f)
+        assertEquals(0f, state.hover(3), 0.001f)
     }
 
     @Test
     fun `hover grows over 200 milliseconds`() {
         val state = LeapOverlayState()
 
-        state.advance(100f, 276.0, 238.5, hostWidth, hostHeight, 1f)
+        state.advance(100f, 276.0, 238.5, hostWidth, hostHeight)
         assertEquals(0.5f, state.hover(0), 0.001f)
 
-        state.advance(100f, 276.0, 238.5, hostWidth, hostHeight, 1f)
+        state.advance(100f, 276.0, 238.5, hostWidth, hostHeight)
         assertEquals(1f, state.hover(0), 0.001f)
     }
 
     @Test
-    fun `hover shrinks back when the mouse leaves`() {
+    fun `hover shrinks back when the mouse moves to another quadrant`() {
         val state = LeapOverlayState()
-        state.advance(200f, 276.0, 238.5, hostWidth, hostHeight, 1f)
+        state.advance(200f, 276.0, 238.5, hostWidth, hostHeight)
 
-        state.advance(200f, 10.0, 10.0, hostWidth, hostHeight, 1f)
+        state.advance(200f, 790.0, 590.0, hostWidth, hostHeight)
 
         assertEquals(0f, state.hover(0), 0.001f)
     }
@@ -86,7 +136,7 @@ class LeapMenuOverlayTest {
     fun `only the hovered card grows`() {
         val state = LeapOverlayState()
 
-        state.advance(200f, 276.0, 238.5, hostWidth, hostHeight, 1f)
+        state.advance(200f, 276.0, 238.5, hostWidth, hostHeight)
 
         assertEquals(1f, state.hover(0), 0.001f)
         assertEquals(0f, state.hover(1), 0.001f)
@@ -157,5 +207,10 @@ class LeapMenuOverlayTest {
         // No local mapping left to drift: the overlay reads the stored enum as-is.
         assertEquals(LeapCardBackground.DARK, LeapConfig(cardBackground = LeapCardBackground.DARK).cardBackground)
         assertEquals(3, LeapCardBackground.entries.size)
+    }
+
+    private companion object {
+        /** Float tolerance for the geometry transform. */
+        const val EPSILON = 1e-3f
     }
 }

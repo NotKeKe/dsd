@@ -34,7 +34,12 @@ object McLeapCardRenderer {
     private const val TEXT_WITH_SHADOW = true
 
     /**
-     * Draws every non-empty card, scaled around the screen centre.
+     * Draws every non-empty card.
+     *
+     * The outer `leap.scale` is applied once around the screen centre. Each card then draws at its
+     * resting rectangle and is scaled as a whole around its inner corner by
+     * [LeapLayout.hoverTransform], so panel, head and text grow together (Odin parity) instead of only
+     * the panel getting bigger.
      *
      * @param players the four quadrant slots, in quadrant order.
      * @param hover hover progress per quadrant, `0` resting … `1` fully grown.
@@ -59,7 +64,18 @@ object McLeapCardRenderer {
             for (quadrant in 0 until LeapLayout.QUADRANTS) {
                 val player = players.getOrNull(quadrant) ?: continue
                 if (player.isEmpty) continue
-                drawCard(graphics, player, quadrant, hostWidth, hostHeight, settings, hover(quadrant))
+
+                val grow = hover(quadrant) * LeapLayout.GROW
+                val transform = LeapLayout.hoverTransform(quadrant, hostWidth, hostHeight, grow)
+                pose.pushMatrix()
+                try {
+                    pose.translate(transform.anchorX, transform.anchorY)
+                    pose.scale(transform.scaleX, transform.scaleY)
+                    pose.translate(-transform.anchorX, -transform.anchorY)
+                    drawCard(graphics, player, quadrant, hostWidth, hostHeight, settings)
+                } finally {
+                    pose.popMatrix()
+                }
             }
         } finally {
             pose.popMatrix()
@@ -73,9 +89,8 @@ object McLeapCardRenderer {
         hostWidth: Int,
         hostHeight: Int,
         settings: LeapConfig,
-        hover: Float,
     ) {
-        val rect = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight, grow = hover * LeapLayout.GROW)
+        val rect = LeapLayout.logicalRect(quadrant, hostWidth, hostHeight)
         val panelColor = panelRgb(settings.cardBackground, player.clazz)
         if (panelColor != null) {
             roundedRect(

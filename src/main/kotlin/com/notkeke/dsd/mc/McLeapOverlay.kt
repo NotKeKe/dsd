@@ -203,7 +203,6 @@ object McLeapOverlay {
                 mouseY.toDouble(),
                 width,
                 height,
-                scale,
             )
 
             McLeapCardRenderer.drawAll(
@@ -230,14 +229,13 @@ object McLeapOverlay {
             if (!isReplacing(container)) return true
 
             // Every button is consumed while the menu replaces the screen; only a left click on a
-            // non-empty card does something.
+            // non-empty quadrant card does something.
             if (event.button() == LEFT_BUTTON) {
-                hoveredQuadrant(container, event.x(), event.y())?.let { quadrant ->
-                    LeapFeature.slots()
-                        .getOrNull(quadrant)
-                        ?.takeUnless { it.isEmpty }
-                        ?.let { player -> activate(container, player) }
-                }
+                val quadrant = hoveredQuadrant(container, event.x(), event.y())
+                LeapFeature.slots()
+                    .getOrNull(quadrant)
+                    ?.takeUnless { it.isEmpty }
+                    ?.let { player -> activate(container, player) }
             }
             false
         }.getOrElse { error ->
@@ -286,14 +284,9 @@ object McLeapOverlay {
             true
         }
 
-    private fun hoveredQuadrant(screen: AbstractContainerScreen<*>, mouseX: Double, mouseY: Double): Int? =
-        overlayState.hoveredQuadrant(
-            mouseX,
-            mouseY,
-            screen.width,
-            screen.height,
-            scaleOf(LeapFeature.settings()),
-        )
+    /** Whole-screen quadrant under the pointer (Odin parity), `0`-`3`. */
+    private fun hoveredQuadrant(screen: AbstractContainerScreen<*>, mouseX: Double, mouseY: Double): Int =
+        overlayState.quadrantAt(mouseX, mouseY, screen.width, screen.height)
 
     /** Shared click/hotkey behaviour: dead notice, or the real slot click plus the configured message. */
     private fun activate(screen: AbstractContainerScreen<*>, player: DungeonPlayer) {
