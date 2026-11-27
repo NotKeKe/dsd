@@ -16,9 +16,13 @@ object LeapMenuGate {
     fun isLeapTitle(title: String?): Boolean = title != null && title in SUPPORTED_TITLES
 
     /**
-     * `true` when the custom menu replaces the vanilla screen: a leap screen whose cards hold at
-     * least one player. With no teammates the vanilla screen is shown unchanged.
+     * `true` when the custom menu replaces the vanilla screen: the `leap.enabled` switch is on, the
+     * screen is a leap screen, and its cards hold at least one player. With the switch off or no
+     * teammates the vanilla screen is shown unchanged.
+     *
+     * [enabled] is the live `leap.enabled` setting; it has no default so every call site has to pass
+     * the real config value instead of silently assuming the feature is on.
      */
-    fun takesOver(title: String?, slots: List<DungeonPlayer>): Boolean =
-        isLeapTitle(title) && slots.any { !it.isEmpty }
+    fun takesOver(title: String?, slots: List<DungeonPlayer>, enabled: Boolean): Boolean =
+        enabled && isLeapTitle(title) && slots.any { !it.isEmpty }
 }

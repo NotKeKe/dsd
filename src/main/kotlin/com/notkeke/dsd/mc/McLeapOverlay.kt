@@ -138,16 +138,21 @@ object McLeapOverlay {
      * The takeover gate in one place: `null` unless [screen] is a leap screen the custom menu
      * replaces, otherwise the container and the sorted card slots the decision was made on.
      *
-     * Gated by the pure [LeapMenuGate.takesOver]: an initialised leap feature, a supported title and
-     * at least one non-empty card. With no teammates the vanilla screen is shown unchanged.
+     * Gated by the pure [LeapMenuGate.takesOver]: the `leap.enabled` switch is on, the leap feature is
+     * initialised, the title is supported and at least one card holds a player. With the switch off
+     * or no teammates the vanilla screen is shown unchanged.
      */
     private fun takeoverScreen(screen: Screen): Pair<AbstractContainerScreen<*>, List<DungeonPlayer>>? {
         val container = screen as? AbstractContainerScreen<*> ?: return null
         if (!LeapFeature.isActive) return null
         val title = titleOf(container) ?: return null
         if (!LeapMenuGate.isLeapTitle(title)) return null
+        val settings = LeapFeature.settings()
+        // Cheap short-circuit: the switch is off, so do not sort the roster at all. takesOver() re-checks
+        // the same value, so the pure gate stays the single source of truth.
+        if (!settings.enabled) return null
         val slots = LeapFeature.slots()
-        if (!LeapMenuGate.takesOver(title, slots)) return null
+        if (!LeapMenuGate.takesOver(title, slots, settings.enabled)) return null
         return container to slots
     }
 

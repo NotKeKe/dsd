@@ -30,12 +30,22 @@ class LeapMenuGateTest {
         val liveSlots = List(4) { if (it == 0) keke else DungeonPlayer.EMPTY }
         val deadSlots = List(4) { if (it == 0) deadKeke else DungeonPlayer.EMPTY }
 
-        assertTrue(LeapMenuGate.takesOver("Spirit Leap", liveSlots))
+        assertTrue(LeapMenuGate.takesOver("Spirit Leap", liveSlots, enabled = true))
 
-        assertFalse(LeapMenuGate.takesOver("Spirit Leap", emptySlots))
-        assertFalse(LeapMenuGate.takesOver("Chest", liveSlots))
-        assertFalse(LeapMenuGate.takesOver(null, liveSlots))
+        assertFalse(LeapMenuGate.takesOver("Spirit Leap", emptySlots, enabled = true))
+        assertFalse(LeapMenuGate.takesOver("Chest", liveSlots, enabled = true))
+        assertFalse(LeapMenuGate.takesOver(null, liveSlots, enabled = true))
 
-        assertTrue(LeapMenuGate.takesOver("Teleport to Player", deadSlots))
+        assertTrue(LeapMenuGate.takesOver("Teleport to Player", deadSlots, enabled = true))
+    }
+
+    @Test
+    fun `the master switch turns the takeover off`() {
+        val liveSlots = List(4) {
+            if (it == 0) DungeonPlayer("Keke", DungeonClass.MAGE, 40, isDead = false) else DungeonPlayer.EMPTY
+        }
+
+        assertTrue(LeapMenuGate.takesOver("Spirit Leap", liveSlots, enabled = true))
+        assertFalse(LeapMenuGate.takesOver("Spirit Leap", liveSlots, enabled = false))
     }
 }
