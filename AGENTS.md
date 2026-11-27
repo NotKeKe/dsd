@@ -234,13 +234,15 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
-  **0.1.0-beta.N**) and the jar is stamped with it. A tag must equal that string exactly and may
+  **0.1.0**) and the jar is stamped with it. A tag must equal that string exactly and may
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
-* Release tags are **annotated** — `git tag -a v0.1.0-beta.9 -m "DSD 0.1.0-beta.9"` — and are
+* Release tags are **annotated** — `git tag -a v0.1.0 -m "DSD 0.1.0"` — and are
   created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
-  run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`.
+  run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`;
+  `v0.1.0` is the first stable release, and work after it continues as `0.1.x` / `0.2.0` releases
+  on the same annotated-tag scheme.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
   Do not add other remotes without the owner asking.
 
@@ -353,8 +355,8 @@ Rules that apply to every subagent:
 - [x] Phase 4 — party tracker + leap menu + leap message
 - [x] Phase 5 — autofill
 - [x] Phase 6 — YACL UI + editor screens + ModMenu
-- [x] Phase 7 — integration, review, v1.0.0
-- [x] v0.1.0 — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
+- [x] Phase 7 — integration, review, first release
+- [x] v0.1.0-dev — `/dsd` opens reliably from chat (deferred screen swap), `/dsd search` restored,
   click-to-bind keybind, real "Show sample stats" button, config schema v2
 - [x] v0.1.0-beta.5 — the leap menu replaces the vanilla Spirit Leap / Teleport to Player screen
   (one client mixin), with all container interaction blocked while it is open
@@ -367,6 +369,11 @@ Rules that apply to every subagent:
 - [x] v0.1.0-beta.9 — the enum picker (`ChoiceScreen`) word-wraps each option explanation to the
   panel width (`TextWrap`, measured with the game font), so long entries such as *Keybind mode* and
   *Card sorting* stay inside the dark panel and the value rows start below the text
+- [x] **v0.1.0 (stable, first supported release)** — the beta line above folded into one release:
+  `/dsd` + right-shift settings UI (YACL, five categories), stats display (BYOK, party-finder
+  auto-print + manual search), block list with auto kick, the Odin-style leap menu replacement with
+  click messages and its master switch, and auto-fill. Verified with `./gradlew build`
+  (58 suites / 538 tests) and an in-game playtest before tagging.
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
