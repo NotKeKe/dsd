@@ -237,7 +237,7 @@ Test rules:
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
-* Release tags are **annotated** — `git tag -a v0.1.0-beta.7 -m "DSD 0.1.0-beta.7"` — and are
+* Release tags are **annotated** — `git tag -a v0.1.0-beta.8 -m "DSD 0.1.0-beta.8"` — and are
   created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
   run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
@@ -361,6 +361,8 @@ Rules that apply to every subagent:
   favour of the vanilla menu or another mod's (e.g. Odin)
 - [x] v0.1.0-beta.7 — leap cards get Odin-style opaque class-colour panels and anti-aliased rounded
   corners (coverage AA supersampled up to 8× GUI scale; no custom shader)
+- [x] v0.1.0-beta.8 — Odin-parity hover: the whole card (panel, head, text) scales about its inner
+  corner, and hover/click target the screen quadrant instead of the card rectangle
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
