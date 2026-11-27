@@ -37,15 +37,18 @@ quadrant (or is dropped when none is free).
 ## 3. Menu takeover
 
 * Active only while the open screen is an `AbstractContainerScreen` whose title is `Spirit Leap` or
-  `Teleport to Player`, the leap feature is initialised, and at least one card holds a player.
-  With no teammates the vanilla screen is shown unchanged.
+  `Teleport to Player`, the leap feature is initialised, `leap.enabled` is on, and at least one card
+  holds a player. With no teammates **or with the master switch off** the vanilla screen is shown
+  unchanged: DSD does not draw, does not consume input and does not send leap messages.
+  The switch exists so a player can use another mod's leap menu (e.g. Odin) while keeping every other
+  DSD feature; it defaults to on.
 * The custom menu **replaces** the vanilla screen: the screen render is cancelled, so the container,
   its title, item tooltips and the vanilla dim/blur background are never drawn — this matches Odin,
   whose `CustomGUIImpl` cancels `ScreenEvent.Render`. The background is the live world.
   It is implemented by exactly one client mixin (`mc/mixin/LeapMenuScreenMixin`, the §1 exception in
   `AGENTS.md`): it injects at the head of `Screen.extractRenderStateWithTooltipAndSubtitles`, asks
   `McLeapOverlay.drawReplacement(...)`, and cancels when it returns `true`. The decision itself is the
-  pure `LeapMenuGate.takesOver(title, slots)` in `leap/LeapMenuGate.kt`.
+  pure `LeapMenuGate.takesOver(title, slots, enabled)` in `leap/LeapMenuGate.kt`.
 * Four cards, one per quadrant (200×75 logical units, scaled by `leap.scale`):
   player head, name (or class name when `onlyClass`), class subtitle; `DEAD` in red.
   Hover grows the card slightly (~5 units over ~200 ms).
@@ -108,6 +111,6 @@ object TeammateParser { fun parseTabLine(line: String): DungeonPlayer? }
 object LeapSorter { fun sort(players: List<DungeonPlayer>, mode: LeapSorting, customOrder: List<String>): List<DungeonPlayer> }
 object LeapTemplate { fun render(template: String, name: String): String; fun validate(template: String): Boolean }
 class PartyTracker { fun onChat(line: String) ; val members: List<String>; val partyLeader: String?; val isInParty: Boolean }
-object LeapMenuGate { fun isLeapTitle(title: String?): Boolean; fun takesOver(title: String?, slots: List<DungeonPlayer>): Boolean }
+object LeapMenuGate { fun isLeapTitle(title: String?): Boolean; fun takesOver(title: String?, slots: List<DungeonPlayer>, enabled: Boolean): Boolean }
 object LeapKeymap { fun quadrantFor(mode: LeapKeybindMode, keyCode: Int, slots: List<DungeonPlayer>): Int?; fun isHotbarSwapKey(keyCode: Int): Boolean }
 ```

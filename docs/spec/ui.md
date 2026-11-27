@@ -42,6 +42,10 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * "Manage list" button ??`BlockListScreen`: rows (name, reason, added), add-by-name field,
      remove button per row, edit reason inline, empty state text
 5. **Leap**
+   * master switch (`leap.enabled`, default on): **Enable leap menu**. On = DSD replaces the Spirit
+     Leap / Teleport to Player screen and sends leap messages; Off = that screen is left to the vanilla
+     game or another mod (for example Odin), no leap message is sent, and every other DSD feature keeps
+     working
    * template text field with inline validation (must contain `{name}`)
    * channel, send-on-click, sorting, keybind mode, card background: each is a **button showing the
      value in effect** that opens `ChoiceScreen` (one row per value, current one marked, `Esc`

@@ -122,7 +122,9 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
   * **Block list**: auto-kick blocked players who join the dungeon group (party-chat notice, then kick).
   * **Leap**: replaces the vanilla Spirit Leap / Teleport to Player screen (one client mixin cancels
     the screen render, Odin-style); 4 quadrant cards; clicking performs the real slot click **and**
-    sends the configured template message.
+    sends the configured template message. The master switch `leap.enabled` (first row on the Leap
+    page, default on) leaves the screen, its input and the leap messages alone when off, so another
+    mod's leap menu (e.g. Odin) can be used instead.
   * **AutoFill**: exact-message triggers refill the configured Skyblock item with `/gfs`.
 * Non-Hypixel servers: features stay silent, never error-spam.
 
@@ -235,7 +237,7 @@ Test rules:
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
-* Release tags are **annotated** — `git tag -a v0.1.0-beta.5 -m "DSD 0.1.0-beta.5"` — and are
+* Release tags are **annotated** — `git tag -a v0.1.0-beta.6 -m "DSD 0.1.0-beta.6"` — and are
   created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
   run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
@@ -355,6 +357,8 @@ Rules that apply to every subagent:
   click-to-bind keybind, real "Show sample stats" button, config schema v2
 - [x] v0.1.0-beta.5 — the leap menu replaces the vanilla Spirit Leap / Teleport to Player screen
   (one client mixin), with all container interaction blocked while it is open
+- [x] v0.1.0-beta.6 — the leap menu gets a master switch (`leap.enabled`) so it can be turned off in
+  favour of the vanilla menu or another mod's (e.g. Odin)
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
