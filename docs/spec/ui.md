@@ -30,6 +30,9 @@ the masked value as placeholder; Save stores it, Clear empties it.
 2. **API**
    * masked key + Change/Save/Clear
    * `Test key` button — status line (`Valid` / `Invalid API key` / `Rate limited` / network error)
+     printed to chat with DSD's own `DSD> ` prefix: the prefix is aqua, the body is green for a valid
+     key and red for every other outcome (DSD's chat convention; the prefix must never take the body
+     colour)
    * cache TTL slider (30–300 s, step 30, default 180)
 3. **Stats Display**
    * auto-display on party-finder join

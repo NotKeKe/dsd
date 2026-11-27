@@ -9,7 +9,7 @@ import com.notkeke.dsd.core.config.ConfigStore
 import com.notkeke.dsd.core.net.ApiErrorMapper
 import com.notkeke.dsd.core.net.HttpClient
 import com.notkeke.dsd.core.net.JdkHttpClient
-import com.notkeke.dsd.core.text.RichText
+import com.notkeke.dsd.core.text.DsdLine
 import com.notkeke.dsd.core.text.TextColor
 import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.mc.McChat
@@ -149,18 +149,18 @@ object DsdMod : ClientModInitializer {
     private suspend fun testApiKey(rawKey: String) {
         val key = rawKey.trim()
         if (key.isEmpty()) {
-            McChat.line(RichText.text("DSD> Enter a key first.", TextColor.RED))
+            McChat.line(DsdLine.text("Enter a key first.", TextColor.RED))
             return
         }
         val line = when (val response = HypixelApi(httpClient).profiles(KEY_PROBE_UUID, key)) {
             is HypixelResponse.Success ->
-                RichText.text("DSD> API key is valid.", TextColor.GREEN)
+                DsdLine.text("API key is valid.", TextColor.GREEN)
 
             is HypixelResponse.StatusError ->
-                RichText.text("DSD> ${ApiErrorMapper.errorLine(response.status, response.cause)}", TextColor.RED)
+                DsdLine.text(ApiErrorMapper.errorLine(response.status, response.cause), TextColor.RED)
 
             is HypixelResponse.TransportError ->
-                RichText.text("DSD> Key check failed: ${response.message}", TextColor.RED)
+                DsdLine.text("Key check failed: ${response.message}", TextColor.RED)
         }
         McChat.line(line)
     }
