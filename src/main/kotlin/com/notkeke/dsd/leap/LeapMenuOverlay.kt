@@ -2,7 +2,6 @@ package com.notkeke.dsd.leap
 
 import com.notkeke.dsd.core.config.LeapKeybindMode
 import kotlin.math.abs
-import kotlin.math.min
 
 /**
  * A rectangle in screen (GUI) coordinates.
@@ -170,9 +169,9 @@ object LeapKeymap {
         }
     }
 
-    /** Largest key the overlay consumes, used by the Minecraft layer for its debug logging. */
-    val MAX_KEY: Int = KEY_1 + DungeonClass.PLAYABLE.size - 1
-
-    /** `true` when [keyCode] is a digit the overlay may consume. */
-    fun isLeapKey(keyCode: Int): Boolean = keyCode in KEY_1..min(KEY_1 + 4, MAX_KEY)
+    /**
+     * `true` for the digit row 1-9, which the overlay swallows so the invisible container behind it
+     * never sees a hotbar swap while the custom menu is replacing the screen.
+     */
+    fun isHotbarSwapKey(keyCode: Int): Boolean = keyCode in KEY_1..KEY_1 + 8
 }

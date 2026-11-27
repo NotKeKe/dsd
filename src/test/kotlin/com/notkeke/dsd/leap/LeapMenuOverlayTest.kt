@@ -130,6 +130,20 @@ class LeapMenuOverlayTest {
         assertNull(LeapKeymap.quadrantFor(LeapKeybindMode.CLASS, '6'.code, slots))
     }
 
+    // `docs/spec/leap.md` §3: while the custom menu replaces the screen, the digit keys 1-9 are
+    // swallowed so the invisible container never gets a hotbar swap. Everything else passes through.
+    @Test
+    fun `the digit row 1 to 9 is swallowed as hotbar swap keys`() {
+        for (key in 49..57) {
+            assertTrue(LeapKeymap.isHotbarSwapKey(key), "key code $key must be swallowed")
+        }
+
+        assertFalse(LeapKeymap.isHotbarSwapKey(48))
+        assertFalse(LeapKeymap.isHotbarSwapKey(58))
+        assertFalse(LeapKeymap.isHotbarSwapKey(256))
+        assertFalse(LeapKeymap.isHotbarSwapKey(81))
+    }
+
     // `leap.cardBackground` (default NONE) is the single source of truth for the panel and the title.
     // The three-way painting rules are covered by `CardBackgroundTest`.
 
