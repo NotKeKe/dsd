@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * The bundled sample is what `/dsd → General → Debug: render sample stats` prints. It must parse and
+ * The bundled sample is what `/dsd → Stats Display → Show sample stats` prints. It must parse and
  * render without any network access.
  */
 class StatsSampleTest {
@@ -26,14 +26,15 @@ class StatsSampleTest {
     }
 
     @Test
-    fun `the sample renders the seven lines with all three tooltips`() {
+    fun `the sample renders the eight lines with all three tooltips`() {
         val lines = StatsFormatter.format(StatsSample.stats())
 
-        assertEquals(7, lines.size)
+        assertEquals(8, lines.size)
         assertEquals("---------- DSD ----------", lines.first().plain)
         assertTrue(lines[3].spans.first { it.text == "Normal" }.hover.isNotEmpty())
         assertTrue(lines[4].spans.first { it.text == "⛑" }.hover.isNotEmpty())
         assertTrue(lines[5].spans.first { it.text == "✔ " }.hover.isNotEmpty())
         assertTrue(lines[6].plain.startsWith("Missing: "))
+        assertEquals("--------------------", lines.last().plain)
     }
 }

@@ -56,7 +56,7 @@ class StatsSearchRunnerTest {
 
         assertEquals(2, printed.size)
         assertEquals("DSD (StatsDisplay)> Searching for Steve...", printed[0].single().plain)
-        assertEquals(7, printed[1].size)
+        assertEquals(8, printed[1].size)
         assertEquals("---------- Steve ----------", printed[1].first().plain)
     }
 
@@ -104,7 +104,7 @@ class StatsSearchRunnerTest {
         runner(happyFake()).display("Steve")
 
         assertEquals(1, printed.size)
-        assertEquals(7, printed.single().size)
+        assertEquals(8, printed.single().size)
         assertTrue(lines().none { it.contains("Searching for") })
     }
 }

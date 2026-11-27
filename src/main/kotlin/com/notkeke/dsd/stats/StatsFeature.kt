@@ -17,8 +17,9 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The stats display feature: reacts to party-finder joins, prints the seven-line block, and gives the
- * settings UI and `/dsd search <player>` a manual [search].
+ * The stats display feature: reacts to party-finder joins, prints the eight-line block (seven data
+ * lines plus the closing dash rule), and gives the settings UI and `/dsd search <player>` a manual
+ * [search].
  *
  * It is the only stats file that knows about Minecraft: the lookup and message sequence live in
  * [StatsSearchRunner], the NBT decode goes through `mc/McContainerScan`, and every line goes through

@@ -8,7 +8,7 @@ import com.notkeke.dsd.core.text.TextStyle
 import java.util.Locale
 
 /**
- * Renders the seven-line DSD stats block and its three tooltips.
+ * Renders the eight-line DSD stats block and its three tooltips.
  *
  * Colours, labels and thresholds come from `docs/spec/stats.md` §5–§6. The formatter only consumes
  * already-decoded [PlayerDungeonStats]: no Minecraft types, no base64/NBT work, no network.
@@ -17,6 +17,7 @@ object StatsFormatter {
 
     private const val SEPARATOR = " | "
     private const val DASHES = "----------"
+    private const val FOOTER = "--------------------"
 
     private val ARMOR_ICONS = listOf("\u26D1", "\uD83D\uDEE1", "\uD83D\uDC56", "\uD83D\uDC62")
 
@@ -43,6 +44,7 @@ object StatsFormatter {
             armorLine(stats.armor, showArmorHover),
             ownedLine(stats.items, showOwnedHover),
             missingLine(stats.items),
+            footerLine(),
         )
     }
 
@@ -56,6 +58,9 @@ object StatsFormatter {
         span(name, TextColor.GOLD),
         span(" $DASHES", TextColor.GRAY),
     )
+
+    /** Line 8: twenty grey dashes closing the block, with no name and no tooltip (spec §5). */
+    private fun footerLine(): RichText = line(span(FOOTER, TextColor.GRAY))
 
     private fun catacombsLine(stats: PlayerDungeonStats): RichText = line(
         span("Cata: ", TextColor.GRAY),

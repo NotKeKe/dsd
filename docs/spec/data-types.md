@@ -81,7 +81,7 @@ object StatsFormatter {
     fun format(stats: PlayerDungeonStats,
                showFloorHover: Boolean = true,
                showArmorHover: Boolean = true,
-               showOwnedHover: Boolean = true): List<RichText>   // exactly 7 lines
+               showOwnedHover: Boolean = true): List<RichText>   // exactly 8 lines
 }
 object ProfileParser {
     fun parse(json: String, uuid: String, displayName: String = uuid): ParseResult<PlayerDungeonStats>

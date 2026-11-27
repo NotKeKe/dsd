@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Golden parity tests for the 7-line DSD stats block (`docs/spec/stats.md` §5–§7).
+ * Golden parity tests for the 8-line DSD stats block (`docs/spec/stats.md` §5–§7).
  *
  * Expected strings are literal DSD output from the spec; colours are the documented `§` codes.
  */
@@ -72,10 +72,10 @@ class StatsFormatterParityTest {
     private fun hoverLines(line: RichText, token: String): List<String> =
         line.spanWith(token)?.hover?.map { it.plain } ?: emptyList()
 
-    // ---------------------------------------------------------------- 7 lines
+    // ---------------------------------------------------------------- 8 lines
 
     @Test
-    fun `the documented player renders exactly seven lines`() {
+    fun `the documented player renders exactly eight lines`() {
         val formatted = StatsFormatter.format(
             stats(
                 armor = List(4) { ArmorSlot() },
@@ -83,7 +83,7 @@ class StatsFormatterParityTest {
             ),
         )
 
-        assertEquals(7, formatted.size)
+        assertEquals(8, formatted.size)
         assertEquals(
             listOf(
                 "---------- ParityTester ----------",
@@ -93,9 +93,19 @@ class StatsFormatterParityTest {
                 "Armor: ⛑ | 🛡 | 👖 | 👢",
                 "Owned: ✔ 1",
                 "Missing: ✖ Claymore | ✖ Gyro",
+                "--------------------",
             ),
             formatted.map { it.plain },
         )
+    }
+
+    @Test
+    fun `the closing rule is twenty grey dashes without a tooltip`() {
+        val closing = StatsFormatter.format(stats()).last()
+
+        assertTrue(closing.spans.isNotEmpty(), "the closing rule still needs its span")
+        assertTrue(closing.spans.all { it.style.color == TextColor.GRAY }, "every dash is grey")
+        assertTrue(closing.spans.all { it.hover.isEmpty() }, "the closing rule carries no tooltip")
     }
 
     @Test

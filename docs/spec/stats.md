@@ -66,7 +66,7 @@ which behaves exactly like that.)
 
 `formatTime(millis)`: truncate, never round: `1m34s`, `10m01s`, `59s` → `0m59s` (always `XmYYs`).
 
-## 5. Output (7 chat lines, DSD layout)
+## 5. Output (8 chat lines, DSD layout)
 
 Line 1: `---------- <name> ----------` — 10 dashes grey, name gold, 10 dashes grey.
 
@@ -92,6 +92,9 @@ Line 6: `Owned: ✔ <count>` — check mark green, count white, hover on both.
 
 Line 7: `Missing: ✖ <name> | ✖ <name>` — cross red, name white, separator grey; all owned → `None`
 in dark_gray.
+
+Line 8: `--------------------` — 20 dashes grey, closing the block like DSD's last line. It is a line
+of its own: no name, no hover.
 
 ## 6. Hover payloads (multi-line tooltip)
 
