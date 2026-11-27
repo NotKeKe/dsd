@@ -177,6 +177,7 @@ Seams (test files mirror these names):
 16. `UiGuard`
 17. `ApiErrorMapper`
 18. `LeapMenuGate` + `LeapKeymap` (screen takeover gate + hotbar-swap keys)
+19. `TextWrap` (pixel-accurate word wrap for screen descriptions)
 
 Test rules:
 
@@ -237,7 +238,7 @@ Test rules:
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
-* Release tags are **annotated** — `git tag -a v0.1.0-beta.8 -m "DSD 0.1.0-beta.8"` — and are
+* Release tags are **annotated** — `git tag -a v0.1.0-beta.9 -m "DSD 0.1.0-beta.9"` — and are
   created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
   run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
@@ -363,6 +364,9 @@ Rules that apply to every subagent:
   corners (coverage AA supersampled up to 8× GUI scale; no custom shader)
 - [x] v0.1.0-beta.8 — Odin-parity hover: the whole card (panel, head, text) scales about its inner
   corner, and hover/click target the screen quadrant instead of the card rectangle
+- [x] v0.1.0-beta.9 — the enum picker (`ChoiceScreen`) word-wraps each option explanation to the
+  panel width (`TextWrap`, measured with the game font), so long entries such as *Keybind mode* and
+  *Card sorting* stay inside the dark panel and the value rows start below the text
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
