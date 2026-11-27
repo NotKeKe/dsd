@@ -1,12 +1,12 @@
-# Port spec ??Settings UI
+# Port spec — Settings UI
 
 Library: **YACL** `3.9.7+26.2-fabric` (soft dependency, `compileOnly` in the build). ModMenu `20.0.3`
 adds the "Configure" button. Everything is English.
 
 ## Entry points
 
-* `/dsd` (client command) ??open the config screen.
-* `/dsd search <player>` ??print that player's stats block (the same pipeline as the UI search page).
+* `/dsd` (client command) — open the config screen.
+* `/dsd search <player>` — print that player's stats block (the same pipeline as the UI search page).
 * Right Shift keybind (`ui.openKey`, click-to-bind in General).
 * ModMenu "Configure" button (only when ModMenu is installed).
 * No other commands exist. If YACL is missing at runtime, show one chat line
@@ -17,7 +17,7 @@ the current screen right after the command runs and would otherwise swallow it.
 
 ## Masking rule (owner requirement)
 
-The API key field displays `Mask.apiKey(key)` ??first 5 characters + `*` for the rest ??and never the
+The API key field displays `Mask.apiKey(key)` — first 5 characters + `*` for the rest — and never the
 full key. Editing flow: read-only masked label + "Change key" button that reveals an empty input with
 the masked value as placeholder; Save stores it, Clear empties it.
 
@@ -26,12 +26,12 @@ the masked value as placeholder; Save stores it, Clear empties it.
 1. **General**
    * open-UI keybind as a **click-to-bind** button: pressing it opens a capture screen, the next key
      press becomes the binding (Escape cancels) and the button always shows the binding in effect
-   * `Show sample stats` action button ??prints the fixture stats block to chat, no network access
+   * `Show sample stats` action button — prints the fixture stats block to chat, no network access
    * version label
 2. **API**
    * masked key + Change/Save/Clear
-   * `Test key` button ??status line (`Valid` / `Invalid API key` / `Rate limited` / network error)
-   * cache TTL slider (30??00 s, step 30, default 180)
+   * `Test key` button — status line (`Valid` / `Invalid API key` / `Rate limited` / network error)
+   * cache TTL slider (30–300 s, step 30, default 180)
 3. **Stats Display**
    * auto-display on party-finder join
    * armour / floor / owned hover toggles
@@ -39,7 +39,7 @@ the masked value as placeholder; Save stores it, Clear empties it.
      `DSD (StatsDisplay)> Searching for <name>...` to chat before the request and the result after
 4. **Block List**
    * auto-kick, send kick line, inform reason
-   * "Manage list" button ??`BlockListScreen`: rows (name, reason, added), add-by-name field,
+   * "Manage list" button — `BlockListScreen`: rows (name, reason, added), add-by-name field,
      remove button per row, edit reason inline, empty state text
 5. **Leap**
    * master switch (`leap.enabled`, default on): **Enable leap menu**. On = DSD replaces the Spirit
@@ -50,13 +50,15 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * channel, send-on-click, sorting, keybind mode, card background: each is a **button showing the
      value in effect** that opens `ChoiceScreen` (one row per value, current one marked, `Esc`
      cancels). YACL's dropdown popup renders broken on 26.2, so no YACL dropdowns are used. Every
-     entry has a description that explains every choice:
-     * keybind mode: *Corners* = hotkeys 1?? map to the four screen quadrants; *Class* = hotkeys 1??
+     entry has a description that explains every choice; the description is word-wrapped to the
+     panel width (`TextWrap`, measured with the game font, hard-breaking a word that cannot fit) so
+     a long paragraph stays inside the dark panel and the value rows start below it:
+     * keybind mode: *Corners* = hotkeys 1–4 map to the four screen quadrants; *Class* = hotkeys 1–5
        map to Archer, Berserker, Healer, Mage, Tank.
      * sorting: *Odin layout* (class-preferred quadrants, overflow into free ones), *Class*, *Name*,
        *Custom* (uses "Custom order"), *None* (tab-list order).
      * channel: *Party* (`/pc`) vs *Chat* (public).
-   * custom order text field: used only by *Custom* sorting ??it pins named teammates to fixed card
+   * custom order text field: used only by *Custom* sorting — it pins named teammates to fixed card
      slots (comma- or newline-separated). The control is disabled unless sorting is *Custom*.
    * card background (`None` / `Dark` / `Class colour`, default `None`): `None` draws no panel but keeps
      the class-coloured title, `Dark` draws the translucent dark panel (`0xBF`), `Class colour` paints
@@ -73,16 +75,16 @@ the masked value as placeholder; Save stores it, Clear empties it.
      colours. It never leaps; `Esc`/Done returns to the settings screen. This is the only way to see
      the card styling without entering a Spirit Leap menu
 6. **AutoFill**
-   * "Manage rules" button ??`AutofillScreen`: rule rows (item id, target, trigger, enabled toggle),
+   * "Manage rules" button — `AutofillScreen`: rule rows (item id, target, trigger, enabled toggle),
      add rule form, pause/resume, delete, validation messages
-   * match mode (Exact / Contains, via `ChoiceScreen`), command delay slider (0??000 ms, step 50)
+   * match mode (Exact / Contains, via `ChoiceScreen`), command delay slider (0–1000 ms, step 50)
 
 ## Behaviour
 
 * Every control binds directly to `DsdConfig` (getter/setter) and marks the store dirty; the tick
   loop flushes at most once per second and the screen flushes on close.
 * Invalid input never reaches the config: the control shows an inline error and keeps the old value.
-* YACL `Option`s must be rebuilt each time the screen is created (YACL requirement) ??never cache them.
+* YACL `Option`s must be rebuilt each time the screen is created (YACL requirement) — never cache them.
 * The pure `SettingsModel` describes categories, labels and option kinds so the layout can be unit
   tested without Minecraft; the screen is a thin mapping layer.
 
