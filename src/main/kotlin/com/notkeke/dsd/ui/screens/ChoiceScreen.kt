@@ -4,6 +4,7 @@ import com.notkeke.dsd.DsdMod
 import com.notkeke.dsd.ui.DsdConfigScreen
 import com.notkeke.dsd.ui.EnumOptionSpec
 import com.notkeke.dsd.ui.SettingsModel
+import com.notkeke.dsd.ui.TextWrap
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.Screen
@@ -25,14 +26,25 @@ class ChoiceScreen(
     private val restoreCategory: Int = -1,
 ) : ListScreen(parent, Component.translatable(spec.labelKey)) {
 
-    /** The option's own explanation, one line per `\n`, so the choice is explained where it is made. */
-    private val descriptionLines: List<String> =
+    /** The option's own explanation, split on `\n` into paragraphs (wrapped again at the real width). */
+    private val descriptionParagraphs: List<String> =
         spec.descriptionKey
             ?.let { key -> Component.translatable(key).string.split('\n') }
             ?.filter { it.isNotBlank() }
             ?: emptyList()
 
+    /**
+     * The paragraphs above wrapped to the panel width by [TextWrap] in [init].
+     *
+     * Wrapping needs the real font metrics, so it cannot run during construction; `init()` runs on
+     * every (re)size, which is also exactly when `contentWidth()` is current.
+     */
+    private var descriptionLines: List<String> = emptyList()
+
     override fun init() {
+        descriptionLines = descriptionParagraphs.flatMap { paragraph ->
+            TextWrap.wrap(paragraph, contentWidth(), font::width)
+        }
         val left = contentLeft()
         val buttonWidth = contentWidth()
         val top = rowsTop()
