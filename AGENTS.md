@@ -238,11 +238,14 @@ Test rules:
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
-* Release tags are **annotated** — `git tag -a v0.1.0 -m "DSD 0.1.0"` — and are
-  created on the merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so
-  run the remote check above before pushing one. The release line starts at `v0.1.0-beta.1`;
-  `v0.1.0` is the first stable release, and work after it continues as `0.1.x` / `0.2.0` releases
-  on the same annotated-tag scheme.
+* Release tags are **annotated** — `git tag -a v0.2.0 -m "DSD 0.2.0"` — and are created on the
+  merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so run the remote
+  check above before pushing one. The release line starts at `v0.1.0-beta.1`; `v0.1.0` is the first
+  stable release.
+* Pre-release betas stay available for every upcoming version: `0.2.0-beta.1`, `0.2.0-beta.2`, …
+  can be tagged and published as pre-releases before the matching `0.2.0`, exactly like the
+  `0.1.0-beta.N` line did. A tag always equals `mod_version` at that commit, and the beta number is
+  free to bump. Do not open a new version line on your own — wait for the owner to say when.
 * The remote is `origin` = `https://github.com/NotKeKe/dsd` (private); `main` tracks `origin/main`.
   Do not add other remotes without the owner asking.
 
@@ -370,10 +373,11 @@ Rules that apply to every subagent:
   panel width (`TextWrap`, measured with the game font), so long entries such as *Keybind mode* and
   *Card sorting* stay inside the dark panel and the value rows start below the text
 - [x] **v0.1.0 (stable, first supported release)** — the beta line above folded into one release:
-  `/dsd` + right-shift settings UI (YACL, five categories), stats display (BYOK, party-finder
-  auto-print + manual search), block list with auto kick, the Odin-style leap menu replacement with
-  click messages and its master switch, and auto-fill. Verified with `./gradlew build`
-  (58 suites / 538 tests) and an in-game playtest before tagging.
+  `/dsd` + right-shift settings UI (YACL, six categories: General, API, Stats Display, Block List,
+  Leap, AutoFill), stats display (BYOK, party-finder auto-print + manual search), block list with
+  auto kick, the Odin-style leap menu replacement with click messages and its master switch, and
+  auto-fill. Verified with `./gradlew build` (58 suites / 538 tests) and an in-game playtest before
+  tagging.
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
