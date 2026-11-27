@@ -50,6 +50,7 @@ class ConfigParityTest {
         assertTrue(config.block.sendKickLine)
         assertTrue(config.block.informReason)
 
+        assertTrue(config.leap.enabled, "the leap menu is on by default")
         assertEquals("Leaped to {name}", config.leap.template)
         assertEquals(LeapChannel.PARTY, config.leap.channel)
         assertTrue(config.leap.sendOnClick)

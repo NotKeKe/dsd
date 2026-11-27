@@ -52,6 +52,7 @@ object ConfigCodec {
             } ?: defaults.block,
             leap = migrated.obj("leap")?.let { section ->
                 LeapConfig(
+                    enabled = section.bool("enabled", defaults.leap.enabled),
                     template = section.str("template", defaults.leap.template),
                     channel = section.enumValue("channel", defaults.leap.channel),
                     sendOnClick = section.bool("sendOnClick", defaults.leap.sendOnClick),
