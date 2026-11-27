@@ -373,10 +373,11 @@ Rules that apply to every subagent:
   panel width (`TextWrap`, measured with the game font), so long entries such as *Keybind mode* and
   *Card sorting* stay inside the dark panel and the value rows start below the text
 - [x] **v0.1.0 (stable, first supported release)** — the beta line above folded into one release:
-  `/dsd` + right-shift settings UI (YACL, five categories), stats display (BYOK, party-finder
-  auto-print + manual search), block list with auto kick, the Odin-style leap menu replacement with
-  click messages and its master switch, and auto-fill. Verified with `./gradlew build`
-  (58 suites / 538 tests) and an in-game playtest before tagging.
+  `/dsd` + right-shift settings UI (YACL, six categories: General, API, Stats Display, Block List,
+  Leap, AutoFill), stats display (BYOK, party-finder auto-print + manual search), block list with
+  auto kick, the Odin-style leap menu replacement with click messages and its master switch, and
+  auto-fill. Verified with `./gradlew build` (58 suites / 538 tests) and an in-game playtest before
+  tagging.
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
