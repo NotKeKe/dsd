@@ -10,6 +10,7 @@ import com.notkeke.dsd.leap.LeapClickGate
 import com.notkeke.dsd.leap.LeapClickPlanner
 import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.leap.LeapKeymap
+import com.notkeke.dsd.leap.LeapMenuGate
 import com.notkeke.dsd.leap.LeapMessages
 import com.notkeke.dsd.leap.LeapOutput
 import com.notkeke.dsd.leap.LeapOverlayState
@@ -29,22 +30,22 @@ import java.util.Collections
 import java.util.IdentityHashMap
 
 /**
- * Draws the four leap cards over the vanilla container screen and turns clicks/keys into leaps.
+ * Replaces the vanilla Spirit Leap / Teleport to Player screen with the four leap cards and turns
+ * clicks/keys into leaps.
  *
  * Ported from Odin's `LeapMenu` (BSD-3-Clause) — see NOTICE. Odin renders through its own Compose
- * runner; this draws directly with [GuiGraphicsExtractor] on top of the screen Fabric already opened,
- * which is why the whole UI framework is not ported.
+ * runner; this draws directly with [GuiGraphicsExtractor] from the screen render hook and cancels the
+ * vanilla screen render, which is why the whole UI framework is not ported.
  *
- * Everything decided here is delegated: ordering, card geometry, hover easing, click mapping and the
- * message text all live in `com.notkeke.dsd.leap`. This class only translates game events and draw
- * calls, and it never lets an exception escape an event handler.
+ * Everything decided here is delegated: the takeover gate, ordering, card geometry, hover easing,
+ * click mapping and the message text all live in `com.notkeke.dsd.leap`. This class only translates
+ * game events and draw calls, and it never lets an exception escape an event handler.
  *
- * Wiring: `DsdMod` calls [register] once, after `LeapFeature.init`.
+ * Wiring: `DsdMod` calls [register] once, after `LeapFeature.init`. Rendering is driven by the one
+ * approved mixin (`mc/mixin/LeapMenuScreenMixin`), which asks [drawReplacement] and cancels the
+ * vanilla render when it returns `true`.
  */
 object McLeapOverlay {
-
-    private const val TITLE_SPIRIT_LEAP = "Spirit Leap"
-    private const val TITLE_TELEPORT = "Teleport to Player"
 
     /** `menu.slots[11..15]` hold the four teammates in Hypixel's Spirit Leap menu. */
     private const val LEAP_SLOT_FROM = 11
@@ -119,10 +120,10 @@ object McLeapOverlay {
             if (!instrumented.add(container)) return
 
             ScreenEvents.remove(container).register { _ -> instrumented.remove(container) }
-            ScreenEvents.afterForeground(container).register { s, graphics, mouseX, mouseY, delta ->
-                onForeground(s, graphics, mouseX, mouseY, delta)
-            }
             ScreenMouseEvents.allowMouseClick(container).register { s, event -> onMouseClick(s, event) }
+            ScreenMouseEvents.allowMouseRelease(container).register { s, _ -> swallowPointer(s) }
+            ScreenMouseEvents.allowMouseDrag(container).register { s, _, _, _ -> swallowPointer(s) }
+            ScreenMouseEvents.allowMouseScroll(container).register { s, _, _, _, _ -> swallowPointer(s) }
             ScreenKeyboardEvents.allowKeyPress(container).register { s, event -> onKeyPress(s, event) }
 
             refreshTeammates()
@@ -130,33 +131,69 @@ object McLeapOverlay {
         }.onFailure { error -> Dsd.logger.warn("[DSD] leap overlay could not attach", error) }
     }
 
-    private fun isLeapScreen(screen: AbstractContainerScreen<*>): Boolean {
-        val title = runCatching { screen.title.string }.getOrNull() ?: return false
-        return title == TITLE_SPIRIT_LEAP || title == TITLE_TELEPORT
+    private fun isLeapScreen(screen: AbstractContainerScreen<*>): Boolean =
+        LeapMenuGate.isLeapTitle(titleOf(screen))
+
+    /**
+     * The takeover gate in one place: `null` unless [screen] is a leap screen the custom menu
+     * replaces, otherwise the container and the sorted card slots the decision was made on.
+     *
+     * Gated by the pure [LeapMenuGate.takesOver]: an initialised leap feature, a supported title and
+     * at least one non-empty card. With no teammates the vanilla screen is shown unchanged.
+     */
+    private fun takeoverScreen(screen: Screen): Pair<AbstractContainerScreen<*>, List<DungeonPlayer>>? {
+        val container = screen as? AbstractContainerScreen<*> ?: return null
+        if (!LeapFeature.isActive) return null
+        val title = titleOf(container) ?: return null
+        if (!LeapMenuGate.isLeapTitle(title)) return null
+        val slots = LeapFeature.slots()
+        if (!LeapMenuGate.takesOver(title, slots)) return null
+        return container to slots
     }
+
+    /**
+     * `true` while the custom menu replaces [screen]; the gate itself is [takeoverScreen].
+     *
+     * Deliberate trade-off: rendering and input share this gate but not a failure state. If drawing
+     * throws, [drawReplacement] returns `false` and the vanilla screen keeps rendering, while input
+     * stays consumed because the takeover still holds here — a few unresponsive clicks are better
+     * than a click reaching the invisible container. The failure is recorded by
+     * [Dsd.logger.warn]; no mutable "render failed" flag is shared between the two paths.
+     */
+    private fun isReplacing(screen: Screen): Boolean = takeoverScreen(screen) != null
+
+    private fun titleOf(screen: AbstractContainerScreen<*>): String? =
+        runCatching { screen.title.string }.getOrNull()
 
     // ---------------------------------------------------------------- rendering
 
-    private fun onForeground(
+    /**
+     * Draws the four cards in place of the vanilla leap screen.
+     *
+     * Called from the one approved mixin (`mc/mixin/LeapMenuScreenMixin`) at the head of the screen
+     * render; returning `true` tells the mixin to cancel the vanilla render, so the container, its
+     * title and the dim/blur background are never drawn. Everything is gated by the pure
+     * [LeapMenuGate.takesOver]; returning `false` leaves the vanilla screen visible.
+     *
+     * No exception may escape this entry point (`AGENTS.md` §2.5/§2.6): on failure the error is logged
+     * and the vanilla screen keeps drawing.
+     */
+    fun drawReplacement(
         screen: Screen,
         graphics: GuiGraphicsExtractor,
         mouseX: Int,
         mouseY: Int,
-        delta: Float,
-    ) {
-        runCatching {
-            val container = screen as? AbstractContainerScreen<*> ?: return
-            if (!LeapFeature.isActive) return
-
-            val slots = LeapFeature.slots()
-            if (slots.all { it.isEmpty }) return
+        partialTick: Float,
+    ): Boolean {
+        return runCatching {
+            val (container, slots) = takeoverScreen(screen) ?: return false
 
             val settings = LeapFeature.settings()
             val scale = scaleOf(settings)
             val width = container.width
             val height = container.height
             overlayState.advance(
-                delta * MILLIS_PER_FRAME,
+                partialTick * MILLIS_PER_FRAME,
                 mouseX.toDouble(),
                 mouseY.toDouble(),
                 width,
@@ -173,7 +210,11 @@ object McLeapOverlay {
                 height,
                 scale,
             )
-        }.onFailure { error -> Dsd.logger.warn("[DSD] leap overlay render failed", error) }
+            true
+        }.getOrElse { error ->
+            Dsd.logger.warn("[DSD] leap menu render failed", error)
+            false
+        }
     }
 
     // ---------------------------------------------------------------- input
@@ -181,30 +222,60 @@ object McLeapOverlay {
     private fun onMouseClick(screen: Screen, event: MouseButtonEvent): Boolean =
         runCatching {
             val container = screen as? AbstractContainerScreen<*> ?: return true
-            if (event.button() != LEFT_BUTTON) return true
+            if (!isReplacing(container)) return true
 
-            val quadrant = hoveredQuadrant(container, event.x(), event.y()) ?: return true
-            val player = LeapFeature.slots().getOrNull(quadrant) ?: return true
-            if (player.isEmpty) return false
-
-            activate(container, player)
+            // Every button is consumed while the menu replaces the screen; only a left click on a
+            // non-empty card does something.
+            if (event.button() == LEFT_BUTTON) {
+                hoveredQuadrant(container, event.x(), event.y())?.let { quadrant ->
+                    LeapFeature.slots()
+                        .getOrNull(quadrant)
+                        ?.takeUnless { it.isEmpty }
+                        ?.let { player -> activate(container, player) }
+                }
+            }
             false
         }.getOrElse { error ->
             Dsd.logger.warn("[DSD] leap click failed", error)
             true
         }
 
+    /** Release/drag/scroll are swallowed while the menu replaces the screen. */
+    private fun swallowPointer(screen: Screen): Boolean =
+        runCatching {
+            val container = screen as? AbstractContainerScreen<*> ?: return true
+            !isReplacing(container)
+        }.getOrElse { error ->
+            Dsd.logger.warn("[DSD] leap pointer event failed", error)
+            true
+        }
+
     private fun onKeyPress(screen: Screen, event: KeyEvent): Boolean =
         runCatching {
             val container = screen as? AbstractContainerScreen<*> ?: return true
-            val settings = LeapFeature.settings()
-            val quadrant = LeapKeymap.quadrantFor(settings.keybindMode, event.key(), LeapFeature.slots())
-                ?: return true
-            val player = LeapFeature.slots().getOrNull(quadrant) ?: return true
-            if (player.isEmpty) return true
+            if (!isReplacing(container)) return true
 
-            activate(container, player)
-            false
+            val settings = LeapFeature.settings()
+            val slots = LeapFeature.slots()
+            val quadrant = LeapKeymap.quadrantFor(settings.keybindMode, event.key(), slots)
+            if (quadrant != null) {
+                val player = slots.getOrNull(quadrant)
+                if (player != null && !player.isEmpty) {
+                    // A dead player is still consumed: activate() prints the dead notice.
+                    activate(container, player)
+                    return false
+                }
+            }
+
+            // The invisible container must never see a hotbar swap (1-9), a drop, an offhand swap (F)
+            // or a creative pick-item, so those keys are swallowed too.
+            if (LeapKeymap.isHotbarSwapKey(event.key())) return false
+            if (Dsd.mc.options.keyDrop.matches(event)) return false
+            if (Dsd.mc.options.keySwapOffhand.matches(event)) return false
+            if (Dsd.mc.options.keyPickItem.matches(event)) return false
+
+            // Everything else (Esc, E, …) passes through so the screen can still be closed.
+            true
         }.getOrElse { error ->
             Dsd.logger.warn("[DSD] leap hotkey failed", error)
             true
