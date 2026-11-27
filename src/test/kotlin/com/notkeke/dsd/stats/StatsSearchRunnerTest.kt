@@ -3,6 +3,7 @@ package com.notkeke.dsd.stats
 import com.notkeke.dsd.core.config.ConfigStore
 import com.notkeke.dsd.core.net.HttpResult
 import com.notkeke.dsd.core.text.RichText
+import com.notkeke.dsd.core.text.TextColor
 import com.notkeke.dsd.support.FakeClock
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -31,6 +32,9 @@ class StatsSearchRunnerTest {
 
     private fun lines(): List<String> = printed.flatten().map { it.plain }
 
+    private fun colour(text: RichText, value: String): TextColor? =
+        text.spans.first { it.text == value }.style.color
+
     private fun runner(fake: FakeHttp, key: String = "TEST-KEY-0000"): StatsSearchRunner {
         val store = ConfigStore(Path.of("build", "unused-search-runner-config.json")).also { store ->
             store.update { it.api.key = key }
@@ -58,6 +62,28 @@ class StatsSearchRunnerTest {
         assertEquals("DSD (StatsDisplay)> Searching for Steve...", printed[0].single().plain)
         assertEquals(8, printed[1].size)
         assertEquals("---------- Steve ----------", printed[1].first().plain)
+    }
+
+    @Test
+    fun `the searching line body is white, including the player name`() = runBlocking {
+        runner(happyFake()).search("Steve")
+
+        val line = printed[0].single()
+        assertEquals("DSD (StatsDisplay)> Searching for Steve...", line.plain)
+
+        // The prefix keeps DSD's colours; only the message body changed to white.
+        assertEquals(TextColor.AQUA, colour(line, "DSD"))
+        assertEquals(TextColor.GRAY, colour(line, " (StatsDisplay)"))
+        assertEquals(TextColor.AQUA, colour(line, "> "))
+
+        // The body may be one span or several, but every run of it — the name included — is white.
+        val body = line.spans.drop(line.spans.indexOfFirst { it.text == "> " } + 1)
+        assertEquals("Searching for Steve...", body.joinToString(separator = "") { it.text })
+        assertTrue(body.isNotEmpty(), "the searching line still needs its message body")
+        assertTrue(
+            body.all { it.style.color == TextColor.WHITE },
+            "the whole body is white, including the name, but was ${body.map { it.style.color }}",
+        )
     }
 
     @Test

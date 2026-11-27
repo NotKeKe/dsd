@@ -164,6 +164,9 @@ Error processing <name>: <message>
 No API key set. Set it in /dsd -> API.
 ```
 Prefix every line with `DSD (StatsDisplay)> ` (aqua `DSD`, grey ` (StatsDisplay)`, aqua `> `).
+The message body of `Searching for <name>...` (printed before the request) is **white** — the whole
+body including the name, exactly like DSD. The error strings above stay **red** in this port: that is
+a deliberate visibility change, so do not "fix" it back to DSD's white.
 
 Default causes when Hypixel gives none: 401/403 `Invalid API key`, 429 `Rate limit exceeded`,
 5xx `Hypixel server error`.
