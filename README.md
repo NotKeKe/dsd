@@ -26,6 +26,9 @@ UI instead of chat commands.
 * **Settings UI** — one command: `/dsd` (or Right Shift). Six categories, live validation, and your
   API key is only ever displayed as `abcde********`.
 
+![The stats block DSD prints for a party member](docs/screenshots/stats-sample.png)
+![The four leap cards, one per screen quadrant](docs/screenshots/leap-cards.png)
+
 **Bring your own key.** DSD asks Hypixel's API directly with *your* Hypixel API key; no third-party
 proxy is involved. The key is stored in `config/dsd/config.json` on your machine and is never printed
 in chat or written to a log.
@@ -74,6 +77,7 @@ displayed again.
 ![Settings — General](docs/screenshots/settings-general.png)
 ![Settings — API](docs/screenshots/settings-api.png)
 ![Settings — Leap](docs/screenshots/settings-leap.png)
+![The keybind mode picker](docs/screenshots/settings-keybind-mode.png)
 
 The API key is shown as `abcde********` (first five characters, then `*`) — the full key is never
 displayed again after saving, and it is never logged.
