@@ -391,6 +391,23 @@ class SettingsModelTest {
         assertTrue(options().filter { it.id.startsWith(ACTION_PREFIX) }.all { it.kind == OptionKind.ACTION })
     }
 
+    @Test
+    fun `the sample stats button lives on the stats page, not general`() {
+        // It belongs next to the rest of the stats display settings, not on General.
+        val categories = SettingsModel.categories(config)
+        val statsPage = categories.single { it.id == "stats" }
+        val button = statsPage.options.filterIsInstance<ActionOptionSpec>()
+            .single { it.id == "${ACTION_PREFIX}stats.sampleStats" }
+
+        assertEquals(OptionKind.ACTION, button.kind)
+        assertEquals("dsd.option.ui.debug_sample_stats", button.labelKey)
+
+        val carriers = categories
+            .filter { category -> category.options.any { "sampleStats" in it.id } }
+            .map { it.id }
+        assertEquals(listOf("stats"), carriers, "only the Stats Display page may host the sample stats action")
+    }
+
     private companion object {
         const val ACTION_PREFIX = "action."
     }

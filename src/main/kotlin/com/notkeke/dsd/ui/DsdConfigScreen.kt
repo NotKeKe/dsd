@@ -230,7 +230,7 @@ object DsdConfigScreen {
         "action.stats.search" -> Component.translatable("dsd.button.search")
         // Click-to-bind control: the button itself displays the binding, so pressing it starts capture.
         "ui.openKey" -> Component.literal(prettyKey(config.ui.openKey))
-        "action.general.sampleStats" -> Component.translatable("dsd.button.show")
+        "action.stats.sampleStats" -> Component.translatable("dsd.button.show")
         else -> Component.translatable("dsd.button.open")
     }
 
@@ -246,7 +246,7 @@ object DsdConfigScreen {
             "ui.openKey" ->
                 Dsd.mc.gui.setScreen(KeybindCaptureScreen(configParent, config.ui.openKey))
 
-            "action.general.sampleStats" ->
+            "action.stats.sampleStats" ->
                 StatsFeature.debugRenderSample()
 
             "action.api.changeKey" ->

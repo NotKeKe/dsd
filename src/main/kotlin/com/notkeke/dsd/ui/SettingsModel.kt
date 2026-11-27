@@ -162,7 +162,6 @@ object SettingsModel {
         // button label always shows the binding currently in effect. The id is the config field it
         // manages, so the "every config field exactly once" test covers it like block.entries.
         ActionOptionSpec("ui.openKey", "dsd.option.ui.open_key"),
-        ActionOptionSpec("${ACTION_PREFIX}general.sampleStats", "dsd.option.ui.debug_sample_stats"),
     )
 
     private fun api(config: DsdConfig): List<OptionSpec> = listOf(
@@ -217,6 +216,8 @@ object SettingsModel {
             getter = { config.stats.showOwnedHover },
             setter = { config.stats.showOwnedHover = it },
         ),
+        // Lives next to the rest of the stats display settings, not on General.
+        ActionOptionSpec("${ACTION_PREFIX}stats.sampleStats", "dsd.option.ui.debug_sample_stats"),
         ActionOptionSpec("${ACTION_PREFIX}stats.search", "dsd.button.search"),
     )
 

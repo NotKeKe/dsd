@@ -67,9 +67,9 @@ displayed again.
 
 | Category | What you can change |
 |---|---|
-| General | Open-UI keybind, sample-stats preview, version |
+| General | Open-UI keybind, version |
 | API | Key (masked input, test, clear), cache TTL |
-| Stats Display | Auto-display toggle, hover toggles, player search |
+| Stats Display | Auto-display toggle, hover toggles, sample-stats preview, player search |
 | Block List | Auto-kick behaviour, list editor (add/remove/reason) |
 | Leap | Enable/disable the leap menu, message template, channel, sorting, keybind mode, scale, card background, preview |
 | AutoFill | Rule editor, match mode, command delay |

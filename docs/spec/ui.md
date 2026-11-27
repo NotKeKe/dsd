@@ -26,7 +26,6 @@ the masked value as placeholder; Save stores it, Clear empties it.
 1. **General**
    * open-UI keybind as a **click-to-bind** button: pressing it opens a capture screen, the next key
      press becomes the binding (Escape cancels) and the button always shows the binding in effect
-   * `Show sample stats` action button — prints the fixture stats block to chat, no network access
    * version label
 2. **API**
    * masked key + Change/Save/Clear
@@ -35,6 +34,7 @@ the masked value as placeholder; Save stores it, Clear empties it.
 3. **Stats Display**
    * auto-display on party-finder join
    * armour / floor / owned hover toggles
+   * `Show sample stats` action button — prints the fixture stats block to chat, no network access
    * **Search panel**: player-name field + Search button + status line; the search prints
      `DSD (StatsDisplay)> Searching for <name>...` to chat before the request and the result after
 4. **Block List**
