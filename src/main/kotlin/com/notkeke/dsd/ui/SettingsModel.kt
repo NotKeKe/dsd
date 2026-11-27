@@ -244,6 +244,14 @@ object SettingsModel {
     )
 
     private fun leap(config: DsdConfig): List<OptionSpec> = listOf(
+        // The master switch comes first so turning the whole menu off needs no scrolling.
+        BooleanOptionSpec(
+            id = "leap.enabled",
+            labelKey = "dsd.option.leap.enabled",
+            descriptionKey = "dsd.option.leap.enabled.tooltip",
+            getter = { config.leap.enabled },
+            setter = { config.leap.enabled = it },
+        ),
         TextOptionSpec(
             id = "leap.template",
             labelKey = "dsd.option.leap.template",
