@@ -53,12 +53,17 @@ quadrant (or is dropped when none is free).
   player head, name (or class name when `onlyClass`), class subtitle; `DEAD` in red.
   Hover grows the card slightly (~5 units over ~200 ms).
 * **Card background is one of three** (`leap.cardBackground`, default `NONE`), decided by the pure
-  `panelRgb(background, clazz)` in `leap/CardBackground.kt` (null = draw nothing):
+  `panelRgb(background, clazz)` + `panelAlpha(background)` in `leap/CardBackground.kt`
+  (`panelRgb` null = draw nothing):
   `NONE` = no panel behind the cards — head, class-coloured title and text (with shadow) only;
-  `DARK` = a translucent dark grey panel (`0x383838` at alpha `0xBF`);
-  `CLASS_COLOR` = the same panel in the player's class colour, and the title turns white so it stays
-  readable. Turning the panel off must never turn the class colour off: the title stays class-coloured
-  under `NONE` and `DARK`.
+  `DARK` = a translucent dark grey panel (`0x383838` at alpha `0xBF`, Odin's 75%);
+  `CLASS_COLOR` = the same panel in the player's class colour, **fully opaque** (`0xFF`) to match
+  Odin's card style, and the title turns white so it stays readable. Turning the panel off must never
+  turn the class colour off: the title stays class-coloured under `NONE` and `DARK`.
+  Panel edges use coverage-approximated anti-aliasing, supersampled by the window GUI scale so one
+  fill unit is one device pixel (capped at 8×; above that the edges are slightly softer, never
+  jagged), so the rounded corners stay smooth without a custom shader (Odin uses one; we deliberately
+  do not port it).
 * There is no full-screen backdrop and no dim sheet: the cards sit directly on the world, exactly like
   Odin. `leap.previewBackdrop` styles the preview screen only (see `ui.md`).
 * Drawing happens directly with `GuiGraphicsExtractor` (rects + text + `blit` of the player face) from

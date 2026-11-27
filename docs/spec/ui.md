@@ -59,8 +59,9 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * custom order text field: used only by *Custom* sorting ??it pins named teammates to fixed card
      slots (comma- or newline-separated). The control is disabled unless sorting is *Custom*.
    * card background (`None` / `Dark` / `Class colour`, default `None`): `None` draws no panel but keeps
-     the class-coloured title, `Dark` draws the translucent dark panel, `Class colour` paints the panel
-     in the class colour and turns the title white; overlay scale, only-class title
+     the class-coloured title, `Dark` draws the translucent dark panel (`0xBF`), `Class colour` paints
+     an opaque panel (`0xFF`) in the class colour and turns the title white; the card corners are
+     anti-aliased. Overlay scale, only-class title
    * backdrop (`Clean` / `Blur` / `Dim`, default `Clean`): what sits behind the whole card cluster in
      the preview screen. `Clean` skips the vanilla background entirely so the world stays sharp,
      `Blur` is the vanilla menu blur, `Dim` adds a translucent black sheet (`0xC0101010`) on top of the
