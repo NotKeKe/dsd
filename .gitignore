@@ -4,6 +4,9 @@ build/
 out/
 *.hprof
 
+# Local packaging output — ship jars as release assets instead of committing them
+/dist/
+
 # IDE
 .idea/
 *.iml

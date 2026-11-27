@@ -228,7 +228,8 @@ Test rules:
   feature branch tip that will be merged.
 * Before every commit: `./gradlew test` must pass, and `git status` must contain only files in your
   write scope (§9).
-* Never commit: `build/`, `run/`, `.gradle/`, IDE files, logs, `config/`, real API keys.
+* Never commit: `build/`, `dist/`, `run/`, `.gradle/`, IDE files, logs, `config/`, real API keys.
+  Built jars are published as release assets, never as tracked files.
 * Secrets: fixture keys only. Review greps the staged diff for `apiKey`/`API-Key` values and for
   high-entropy 30+ character strings.
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
