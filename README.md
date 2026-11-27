@@ -16,8 +16,8 @@ UI instead of chat commands.
   secrets (and average), class levels, floor PBs (hover), magical power, armour with lore (hover),
   and which of the usual "dungeon kit" items they own or are missing (hover).
 * **Search** — look up any player from the settings screen, same output.
-* **Leap menu** — four cards over the Spirit Leap / Teleport to Player container, sorted by class,
-  with the real slot click. Clicking a player also sends your own configurable message
+* **Leap menu** — replaces the vanilla Spirit Leap / Teleport to Player screen with four class-sorted
+  cards and the real slot click. Clicking a player also sends your own configurable message
   (`{name}` is replaced), so your team knows where you went.
 * **AutoFill** — watch chat for a trigger sentence and top your Skyblock item back up with `/gfs`.
 * **Block list** — optionally kick blocked players that join your dungeon group, with a reason.

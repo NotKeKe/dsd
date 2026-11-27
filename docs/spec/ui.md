@@ -61,8 +61,8 @@ the masked value as placeholder; Save stores it, Clear empties it.
      the preview screen. `Clean` skips the vanilla background entirely so the world stays sharp,
      `Blur` is the vanilla menu blur, `Dim` adds a translucent black sheet (`0xC0101010`) on top of the
      blur. It is a separate setting from the card background: one styles each card, this one styles the
-     surroundings. It only affects the preview — in a dungeon the background belongs to the Spirit Leap
-     container, and a HUD overlay cannot blur the world
+     surroundings. It only affects the preview — in a dungeon the custom menu replaces the whole screen
+     and the background is the live world (same as Odin)
    * "Preview leap cards" button: opens `LeapPreviewScreen`, which draws the four cards through the
      same `McLeapCardRenderer` as the dungeon overlay, with four dummy players covering the class
      colours. It never leaps; `Esc`/Done returns to the settings screen. This is the only way to see

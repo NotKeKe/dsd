@@ -17,6 +17,8 @@ Copyright (c) 2025 odtheking, licensed under the BSD 3-Clause License.
     (party/tab-list chat parsers, Hypixel Skyblock data model shapes,
     dungeon teammate parsing, leap menu sorting and slot-click behaviour),
     then reimplemented in this project.
+  * The leap menu's screen takeover (suppressing the vanilla container render) follows Odin's
+    `CustomGUIImpl`/`ScreenMixin` approach, reimplemented here with one Fabric mixin.
   * Upstream: https://github.com/odtheking/Odin
   * Odin's BSD 3-Clause licence text is reproduced in THIRD-PARTY-LICENSES/Odin-LICENSE.txt.
   * This project is not affiliated with, endorsed by, or sponsored by the
