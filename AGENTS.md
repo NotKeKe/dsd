@@ -117,8 +117,8 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
   `Mask.apiKey(key)` = first 5 characters + `*`.
 * Feature summary:
   * **Stats**: auto-print on party-finder joins + manual search from the UI. Hypixel API v2
-    `skyblock/profiles` with `API-Key` header, Mojang UUID lookup, 180 s TTL cache, 7-line DSD
-    output with hover details.
+    `skyblock/profiles` with `API-Key` header, Mojang UUID lookup, 180 s TTL cache, 8-line DSD
+    output (the seven data lines plus a closing `--------------------`) with hover details.
   * **Block list**: auto-kick blocked players who join the dungeon group (party-chat notice, then kick).
   * **Leap**: replaces the vanilla Spirit Leap / Teleport to Player screen (one client mixin cancels
     the screen render, Odin-style); 4 quadrant cards; clicking performs the real slot click **and**
@@ -235,7 +235,7 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
-  **0.1.0**) and the jar is stamped with it. A tag must equal that string exactly and may
+  **0.1.1**) and the jar is stamped with it. A tag must equal that string exactly and may
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
@@ -379,6 +379,9 @@ Rules that apply to every subagent:
   auto kick, the Odin-style leap menu replacement with click messages and its master switch, and
   auto-fill. Verified with `./gradlew build` (58 suites / 538 tests) and an in-game playtest before
   tagging.
+- [ ] **v0.1.1** — the stats block now ends with DSD's closing rule (`--------------------`, line 8,
+  twenty grey dashes), and the `Show sample stats` button moved from General to the Stats Display
+  page. Verified with `./gradlew build` (58 suites / 541 tests).
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
