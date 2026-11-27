@@ -242,7 +242,9 @@ Test rules:
 * Release tags are **annotated** — `git tag -a v0.2.0 -m "DSD 0.2.0"` — and are created on the
   merge commit in `main` after the PR lands. Tag pushes bypass branch protection, so run the remote
   check above before pushing one. The release line starts at `v0.1.0-beta.1`; `v0.1.0` is the first
-  stable release.
+  stable release. The `0.1.0` release was published from a tag without the prefix — that is the only
+  exception: **from `v0.1.1` on, every tag carries the `v` prefix** (`v0.1.1`, `v0.2.0`,
+  `v0.2.0-beta.1`, …), annotated, matching `mod_version` exactly.
 * Pre-release betas stay available for every upcoming version: `0.2.0-beta.1`, `0.2.0-beta.2`, …
   can be tagged and published as pre-releases before the matching `0.2.0`, exactly like the
   `0.1.0-beta.N` line did. A tag always equals `mod_version` at that commit, and the beta number is
