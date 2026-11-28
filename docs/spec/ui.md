@@ -58,8 +58,9 @@ the masked value as placeholder; Save stores it, Clear empties it.
      a long paragraph stays inside the dark panel and the value rows start below it:
      * keybind mode: *Corners* = hotkeys 1–4 map to the four screen quadrants; *Class* = hotkeys 1–5
        map to Archer, Berserker, Healer, Mage, Tank.
-     * sorting: *Odin layout* (class-preferred quadrants, overflow into free ones), *Class*, *Name*,
-       *Custom* (uses "Custom order"), *None* (tab-list order).
+     * sorting: *Odin sort* (class-preferred quadrants, overflow into free ones), *DSD sort* (Odin
+       sort, except that berserker and mage swap places when you are the archer: berserker top-left,
+       mage top-right), *Class*, *Name*, *Custom* (uses "Custom order"), *None* (tab-list order).
      * channel: *Party* (`/pc`) vs *Chat* (public).
    * custom order text field: used only by *Custom* sorting — it pins named teammates to fixed card
      slots (comma- or newline-separated). The control is disabled unless sorting is *Custom*.

@@ -381,9 +381,12 @@ Rules that apply to every subagent:
   auto kick, the Odin-style leap menu replacement with click messages and its master switch, and
   auto-fill. Verified with `./gradlew build` (58 suites / 538 tests) and an in-game playtest before
   tagging.
-- [ ] **v0.1.1** — the stats block now ends with DSD's closing rule (`--------------------`, line 8,
-  twenty grey dashes), and the `Show sample stats` button moved from General to the Stats Display
-  page. Verified with `./gradlew build` (58 suites / 541 tests).
+- [ ] **v0.1.1** — the stats block ends with DSD's closing rule (`--------------------`, line 8), the
+  `Show sample stats` button moved from General to the Stats Display page, the `Searching for ...`
+  line is white and the `DSD> ` key-test line gets an aqua prefix (new `core/text/DsdLine`), the
+  `ODIN` leap sort now uses Odin's real class priorities (BERSERK 0, TANK 1, ARCHER/HEALER/MAGE 2),
+  and there is a new `DSD sort`: Odin's order with berserker and mage swapped when you are the
+  archer. Verified with `./gradlew build` (59 suites / 550 tests).
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client

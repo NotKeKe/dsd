@@ -12,7 +12,8 @@ import org.junit.jupiter.params.provider.EnumSource
  * Every mode returns exactly four slots (the menu has four quadrants), padded with
  * [DungeonPlayer.EMPTY]; the ODIN mode is the class-quadrant algorithm inherited from Odin, which
  * visits classes in ascending priority (BERSERK, TANK, then ARCHER/HEALER/MAGE), so TANK keeps the
- * contested quadrant 3 and MAGE is the one that spills.
+ * contested quadrant 3 and MAGE is the one that spills. The DSD mode is ODIN with BERSERK and MAGE
+ * swapped when the local player is an archer, so a standard party reads BERSERK, MAGE, HEALER, TANK.
  */
 class LeapSorterTest {
 
@@ -144,6 +145,79 @@ class LeapSorterTest {
         val sorted = LeapSorter.sort(players, LeapSorting.ODIN, emptyList())
 
         assertEquals(4, sorted.size)
+    }
+
+    @Test
+    fun `DSD sorting swaps berserker and mage when the local player is an archer`() {
+        val players = listOf(
+            player("Bob", DungeonClass.BERSERK),
+            player("Dan", DungeonClass.MAGE),
+            player("Eve", DungeonClass.HEALER),
+            player("Cid", DungeonClass.TANK),
+        )
+
+        val sorted = LeapSorter.sort(players, LeapSorting.DSD, emptyList(), DungeonClass.ARCHER)
+
+        assertEquals(
+            listOf(
+                player("Bob", DungeonClass.BERSERK),
+                player("Dan", DungeonClass.MAGE),
+                player("Eve", DungeonClass.HEALER),
+                player("Cid", DungeonClass.TANK),
+            ),
+            sorted,
+        )
+        // The documented contrast: ODIN keeps MAGE's default quadrant 3 contested with TANK and
+        // spills MAGE into the first free quadrant (0), so the same party reads MAGE, BERSERK, HEALER, TANK.
+        assertEquals(
+            listOf(
+                player("Dan", DungeonClass.MAGE),
+                player("Bob", DungeonClass.BERSERK),
+                player("Eve", DungeonClass.HEALER),
+                player("Cid", DungeonClass.TANK),
+            ),
+            LeapSorter.sort(players, LeapSorting.ODIN, emptyList(), DungeonClass.ARCHER),
+        )
+    }
+
+    @Test
+    fun `DSD sorting matches ODIN for every other local class`() {
+        val players = listOf(
+            player("Bob", DungeonClass.BERSERK),
+            player("Dan", DungeonClass.MAGE),
+            player("Eve", DungeonClass.HEALER),
+            player("Cid", DungeonClass.TANK),
+        )
+        val odin = LeapSorter.sort(players, LeapSorting.ODIN, emptyList())
+
+        for (selfClass in listOf(DungeonClass.BERSERK, DungeonClass.HEALER, DungeonClass.MAGE, DungeonClass.TANK, null)) {
+            assertEquals(
+                odin,
+                LeapSorter.sort(players, LeapSorting.DSD, emptyList(), selfClass),
+                "DSD must equal ODIN when the local class is $selfClass",
+            )
+        }
+    }
+
+    @Test
+    fun `DSD sorting keeps mage right of berserker without a tank`() {
+        val players = listOf(
+            player("Bob", DungeonClass.BERSERK),
+            player("Dan", DungeonClass.MAGE),
+            player("Eve", DungeonClass.HEALER),
+        )
+
+        val sorted = LeapSorter.sort(players, LeapSorting.DSD, emptyList(), DungeonClass.ARCHER)
+
+        assertEquals(
+            listOf(
+                player("Bob", DungeonClass.BERSERK),
+                player("Dan", DungeonClass.MAGE),
+                player("Eve", DungeonClass.HEALER),
+                DungeonPlayer.EMPTY,
+            ),
+            sorted,
+        )
     }
 
     @Test

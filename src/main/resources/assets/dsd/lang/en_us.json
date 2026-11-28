@@ -45,7 +45,7 @@
   "dsd.option.leap.send_on_click": "Send message on click",
   "dsd.option.leap.send_on_click.tooltip": "On = clicking a card performs the leap and sends the template message.\nOff = clicking only performs the leap.",
   "dsd.option.leap.sorting": "Card sorting",
-  "dsd.option.leap.sorting.tooltip": "Odin layout = each class gets its preferred quadrant (archer top-left, berserker top-right, healer bottom-left, mage/tank bottom-right) in ascending class order; overflow fills the free quadrants.\nClass = alphabetical by class.\nName = alphabetical by player name.\nCustom = the order typed in Custom order; unlisted names go last.\nNone = the order the tab list reported.",
+  "dsd.option.leap.sorting.tooltip": "Odin sort = each class gets its preferred quadrant (archer top-left, berserker top-right, healer bottom-left, mage/tank bottom-right) in Odin's class priority order; overflow fills the free quadrants.\nDSD sort = the same as Odin sort, except that when you are the archer, berserker and mage swap places (berserker top-left, mage top-right).\nClass = alphabetical by class.\nName = alphabetical by player name.\nCustom = the order typed in Custom order; unlisted names go last.\nNone = the order the tab list reported.",
   "dsd.option.leap.custom_order": "Custom order",
   "dsd.option.leap.custom_order.tooltip": "Used only by Custom sorting. Pins specific teammates to fixed card slots so their cards never move; enter names comma separated or one per line. Unlisted teammates go last.",
   "dsd.option.leap.keybind_mode": "Keybind mode",
@@ -137,7 +137,8 @@
 
   "dsd.enum.party": "Party",
   "dsd.enum.chat": "Chat",
-  "dsd.enum.odin": "Odin layout",
+  "dsd.enum.odin": "Odin sort",
+  "dsd.enum.dsd": "DSD sort",
   "dsd.enum.class": "Class",
   "dsd.enum.name": "Name",
   "dsd.enum.custom": "Custom",

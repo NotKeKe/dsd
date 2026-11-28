@@ -26,6 +26,11 @@ level, isDead)` where `clazz` is `ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY`.
   HEALER→2, MAGE→3, TANK→3) while it is still free; everyone else goes to a second round. The second
   round then fills the remaining empty quadrants in index order (0, 1, 2, 3). Always returns exactly
   4 entries, padded with `EMPTY`.
+* `DSD`: `ODIN`, except that BERSERK and MAGE swap their default quadrants when the local player is
+  an ARCHER (BERSERK→0, MAGE→1), so a standard party reads BERSERK, MAGE, HEALER, TANK in slots
+  0–3. With any other local class, or when the local class is unknown, the result is identical to
+  `ODIN`. `LeapSorter.sort` takes the local class as `selfClass`; the menu passes the class from the
+  local player's own player-info line.
 * `CLASS`: by class ordinal, then name.
 * `NAME`: alphabetical.
 * `CUSTOM`: by the configured custom order (names, lowercase), unknown names last.

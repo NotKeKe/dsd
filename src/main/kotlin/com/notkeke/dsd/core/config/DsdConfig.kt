@@ -4,7 +4,7 @@ package com.notkeke.dsd.core.config
 enum class LeapChannel { PARTY, CHAT }
 
 /** How the four leap-menu cards are ordered. */
-enum class LeapSorting { ODIN, CLASS, NAME, CUSTOM, NONE }
+enum class LeapSorting { ODIN, DSD, CLASS, NAME, CUSTOM, NONE }
 
 /** What the 1-5 hotkeys inside the leap menu mean. */
 enum class LeapKeybindMode { CORNERS, CLASS }

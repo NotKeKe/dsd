@@ -77,10 +77,15 @@ object LeapFeature {
     /** Teammates from the last tab-list update, local player excluded. */
     fun currentTeammates(): List<DungeonPlayer> = roster.current()
 
-    /** The four overlay slots, sorted by `leap.sorting` and padded with [DungeonPlayer.EMPTY]. */
+    /**
+     * The four overlay slots, sorted by `leap.sorting` and padded with [DungeonPlayer.EMPTY].
+     *
+     * The local player's class (from the tab line that is not itself a slot) is handed to the sorter,
+     * so `LeapSorting.DSD` can pick its archer layout; see `docs/spec/leap.md` §2.
+     */
     fun slots(): List<DungeonPlayer> {
         val leap = settings()
-        return LeapSorter.sort(currentTeammates(), leap.sorting, leap.customOrder)
+        return LeapSorter.sort(currentTeammates(), leap.sorting, leap.customOrder, roster.selfClass())
     }
 
     /**
