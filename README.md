@@ -78,6 +78,7 @@ displayed again.
 ![Settings — API](docs/screenshots/settings-api.png)
 ![Settings — Leap](docs/screenshots/settings-leap.png)
 ![The keybind mode picker](docs/screenshots/settings-keybind-mode.png)
+![The card-sorting picker](docs/screenshots/settings-sorting.png)
 
 The API key is shown as `abcde********` (first five characters, then `*`) — the full key is never
 displayed again after saving, and it is never logged.
