@@ -20,19 +20,26 @@ level, isDead)` where `clazz` is `ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY`.
 
 ## 2. Sorting (`leap.sorting`)
 
-* `ODIN` (default): place each player in their class's default quadrant (ARCHER→0, BERSERK→1,
-  HEALER→2, MAGE→3, TANK→3) in ascending class priority; players whose quadrant is taken go to a
-  second round and fill the remaining empty quadrants in order. Always returns exactly 4 entries,
-  padded with `EMPTY`.
+* `ODIN` (default): Odin's `odinSorting`, verbatim. Players are visited in ascending class
+  **priority** — `BERSERK 0`, `TANK 1`, `ARCHER 2`, `HEALER 2`, `MAGE 2` (equal priorities keep the
+  tab-list order) — and each one takes their class's default quadrant (ARCHER→0, BERSERK→1,
+  HEALER→2, MAGE→3, TANK→3) while it is still free; everyone else goes to a second round. The second
+  round then fills the remaining empty quadrants in index order (0, 1, 2, 3). Always returns exactly
+  4 entries, padded with `EMPTY`.
+* `DSD`: `ODIN`, except that BERSERK and MAGE swap their default quadrants when the local player is
+  an ARCHER (BERSERK→0, MAGE→1), so a standard party reads BERSERK, MAGE, HEALER, TANK in slots
+  0–3. With any other local class, or when the local class is unknown, the result is identical to
+  `ODIN`. `LeapSorter.sort` takes the local class as `selfClass`; the menu passes the class from the
+  local player's own player-info line.
 * `CLASS`: by class ordinal, then name.
 * `NAME`: alphabetical.
 * `CUSTOM`: by the configured custom order (names, lowercase), unknown names last.
 * `NONE`: as parsed.
 
 **Every mode returns exactly 4 slots**, padded with `EMPTY` (`DungeonPlayer("Empty", EMPTY, 0, false)`).
-For `ODIN`, overflow follows the spec above: players are placed in ascending class order
-(ARCHER, BERSERK, HEALER, MAGE, TANK), so MAGE wins quadrant 3 over TANK and TANK spills into a free
-quadrant (or is dropped when none is free).
+For `ODIN`, the priority order is what decides a contested quadrant: TANK (1) outranks MAGE (2), so
+**TANK keeps quadrant 3 and MAGE is the one that spills** into the first free quadrant (0 → 3) — and
+the one dropped when all four quadrants are already taken. BERSERK is always placed first.
 
 ## 3. Menu takeover
 

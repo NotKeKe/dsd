@@ -67,9 +67,9 @@ displayed again.
 
 | Category | What you can change |
 |---|---|
-| General | Open-UI keybind, sample-stats preview, version |
+| General | Open-UI keybind, version |
 | API | Key (masked input, test, clear), cache TTL |
-| Stats Display | Auto-display toggle, hover toggles, player search |
+| Stats Display | Auto-display toggle, hover toggles, sample-stats preview, player search |
 | Block List | Auto-kick behaviour, list editor (add/remove/reason) |
 | Leap | Enable/disable the leap menu, message template, channel, sorting, keybind mode, scale, card background, preview |
 | AutoFill | Rule editor, match mode, command delay |
@@ -78,6 +78,7 @@ displayed again.
 ![Settings — API](docs/screenshots/settings-api.png)
 ![Settings — Leap](docs/screenshots/settings-leap.png)
 ![The keybind mode picker](docs/screenshots/settings-keybind-mode.png)
+![The card-sorting picker](docs/screenshots/settings-sorting.png)
 
 The API key is shown as `abcde********` (first five characters, then `*`) — the full key is never
 displayed again after saving, and it is never logged.

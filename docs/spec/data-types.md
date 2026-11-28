@@ -81,7 +81,7 @@ object StatsFormatter {
     fun format(stats: PlayerDungeonStats,
                showFloorHover: Boolean = true,
                showArmorHover: Boolean = true,
-               showOwnedHover: Boolean = true): List<RichText>   // exactly 7 lines
+               showOwnedHover: Boolean = true): List<RichText>   // exactly 8 lines
 }
 object ProfileParser {
     fun parse(json: String, uuid: String, displayName: String = uuid): ParseResult<PlayerDungeonStats>
@@ -91,7 +91,7 @@ object ProfileParser {
 enum class DungeonClass { ARCHER, BERSERK, HEALER, MAGE, TANK, EMPTY }
 data class DungeonPlayer(val name: String, val clazz: DungeonClass, val level: Int, val isDead: Boolean)
 object TeammateParser { fun parseTabLine(line: String): DungeonPlayer? }
-object LeapSorter { fun sort(players: List<DungeonPlayer>, mode: LeapSorting, customOrder: List<String>): List<DungeonPlayer> }
+object LeapSorter { fun sort(players: List<DungeonPlayer>, mode: LeapSorting, customOrder: List<String>, selfClass: DungeonClass?): List<DungeonPlayer> }
 object LeapTemplate { fun render(template: String, name: String): String; fun validate(template: String): Boolean }
 
 // autofill / block

@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * The seven output lines and the three tooltips follow `docs/spec/stats.md` §5–§6 exactly.
+ * The eight output lines and the three tooltips follow `docs/spec/stats.md` §5–§6 exactly.
  */
 class StatsFormatterTest {
 
@@ -63,9 +63,9 @@ class StatsFormatterTest {
     }
 
     @Test
-    fun `the display is exactly seven lines in DSD layout`() {
+    fun `the display is exactly eight lines in DSD layout`() {
         val lines = StatsFormatter.format(sampleStats())
-        assertEquals(7, lines.size)
+        assertEquals(8, lines.size)
         assertEquals(
             listOf(
                 "---------- Steve ----------",
@@ -75,9 +75,20 @@ class StatsFormatterTest {
                 "Armor: ⛑ | 🛡 | 👖 | 👢",
                 "Owned: ✔ 1",
                 "Missing: ✖ Claymore | ✖ Gyro",
+                "--------------------",
             ),
             lines.map { it.plain },
         )
+    }
+
+    @Test
+    fun `line eight closes the block with twenty grey dashes and no hover`() {
+        val closing = StatsFormatter.format(sampleStats()).last()
+
+        assertEquals("--------------------", closing.plain)
+        assertTrue(closing.spans.isNotEmpty(), "the closing rule still needs its span")
+        assertTrue(closing.spans.all { it.style.color == TextColor.GRAY }, "every dash is grey")
+        assertTrue(closing.spans.all { it.hover.isEmpty() }, "the closing rule carries no tooltip")
     }
 
     @Test

@@ -66,7 +66,7 @@ which behaves exactly like that.)
 
 `formatTime(millis)`: truncate, never round: `1m34s`, `10m01s`, `59s` → `0m59s` (always `XmYYs`).
 
-## 5. Output (7 chat lines, DSD layout)
+## 5. Output (8 chat lines, DSD layout)
 
 Line 1: `---------- <name> ----------` — 10 dashes grey, name gold, 10 dashes grey.
 
@@ -92,6 +92,9 @@ Line 6: `Owned: ✔ <count>` — check mark green, count white, hover on both.
 
 Line 7: `Missing: ✖ <name> | ✖ <name>` — cross red, name white, separator grey; all owned → `None`
 in dark_gray.
+
+Line 8: `--------------------` — 20 dashes grey, closing the block like DSD's last line. It is a line
+of its own: no name, no hover.
 
 ## 6. Hover payloads (multi-line tooltip)
 
@@ -161,6 +164,9 @@ Error processing <name>: <message>
 No API key set. Set it in /dsd -> API.
 ```
 Prefix every line with `DSD (StatsDisplay)> ` (aqua `DSD`, grey ` (StatsDisplay)`, aqua `> `).
+The message body of `Searching for <name>...` (printed before the request) is **white** — the whole
+body including the name, exactly like DSD. The error strings above stay **red** in this port: that is
+a deliberate visibility change, so do not "fix" it back to DSD's white.
 
 Default causes when Hypixel gives none: 401/403 `Invalid API key`, 429 `Rate limit exceeded`,
 5xx `Hypixel server error`.

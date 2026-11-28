@@ -104,7 +104,8 @@ data class ItemCounts(
     }
 }
 
-/** Everything the 7-line display needs for one player, already decoded. */
+/** Everything the eight-line display (seven data lines plus the closing dash rule) needs for one
+ *  player, already decoded. */
 data class PlayerDungeonStats(
     val name: String,
     val catacombs: LevelProgress,

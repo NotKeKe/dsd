@@ -26,15 +26,18 @@ the masked value as placeholder; Save stores it, Clear empties it.
 1. **General**
    * open-UI keybind as a **click-to-bind** button: pressing it opens a capture screen, the next key
      press becomes the binding (Escape cancels) and the button always shows the binding in effect
-   * `Show sample stats` action button — prints the fixture stats block to chat, no network access
    * version label
 2. **API**
    * masked key + Change/Save/Clear
    * `Test key` button — status line (`Valid` / `Invalid API key` / `Rate limited` / network error)
+     printed to chat with DSD's own `DSD> ` prefix: the prefix is aqua, the body is green for a valid
+     key and red for every other outcome (DSD's chat convention; the prefix must never take the body
+     colour)
    * cache TTL slider (30–300 s, step 30, default 180)
 3. **Stats Display**
    * auto-display on party-finder join
    * armour / floor / owned hover toggles
+   * `Show sample stats` action button — prints the fixture stats block to chat, no network access
    * **Search panel**: player-name field + Search button + status line; the search prints
      `DSD (StatsDisplay)> Searching for <name>...` to chat before the request and the result after
 4. **Block List**
@@ -55,8 +58,9 @@ the masked value as placeholder; Save stores it, Clear empties it.
      a long paragraph stays inside the dark panel and the value rows start below it:
      * keybind mode: *Corners* = hotkeys 1–4 map to the four screen quadrants; *Class* = hotkeys 1–5
        map to Archer, Berserker, Healer, Mage, Tank.
-     * sorting: *Odin layout* (class-preferred quadrants, overflow into free ones), *Class*, *Name*,
-       *Custom* (uses "Custom order"), *None* (tab-list order).
+     * sorting: *Odin sort* (class-preferred quadrants, overflow into free ones), *DSD sort* (Odin
+       sort, except that berserker and mage swap places when you are the archer: berserker top-left,
+       mage top-right), *Class*, *Name*, *Custom* (uses "Custom order"), *None* (tab-list order).
      * channel: *Party* (`/pc`) vs *Chat* (public).
    * custom order text field: used only by *Custom* sorting — it pins named teammates to fixed card
      slots (comma- or newline-separated). The control is disabled unless sorting is *Custom*.

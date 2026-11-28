@@ -1,6 +1,7 @@
 package com.notkeke.dsd.leap
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -10,6 +11,9 @@ import org.junit.jupiter.api.Test
  * A dead player's tab-list line replaces their class with `DEAD`, but `docs/spec/leap.md` §3 requires
  * that they keep their slot — so the roster remembers the class it saw before the death. This is the
  * same merge Odin performs against `previousTeammates`.
+ *
+ * The roster also keeps the local player's own class (`selfClass`): the local player is excluded from
+ * `current()`, yet `docs/spec/leap.md` §2 needs their class to pass as `selfClass` to `LeapSorter.sort`.
  */
 class TeammateRosterTest {
 
@@ -100,6 +104,38 @@ class TeammateRosterTest {
         roster.clear()
 
         assertTrue(roster.current().isEmpty())
+    }
+
+    @Test
+    fun `the local player's class is remembered although they are not a teammate`() {
+        val roster = roster("NotKeKe")
+
+        roster.update(listOf("[30] NotKeKe (Archer XL)", "[30] Bob (Tank V)"))
+
+        assertEquals(listOf(DungeonPlayer("Bob", DungeonClass.TANK, 5, false)), roster.current())
+        assertEquals(DungeonClass.ARCHER, roster.selfClass())
+    }
+
+    @Test
+    fun `a dead local player keeps the class they had`() {
+        val roster = roster("NotKeKe")
+        roster.update(listOf("[30] NotKeKe (Archer XL)"))
+
+        roster.update(listOf("[30] NotKeKe (DEAD)"))
+
+        assertEquals(DungeonClass.ARCHER, roster.selfClass())
+    }
+
+    @Test
+    fun `selfClass is null before the local player line appears`() {
+        val roster = roster("NotKeKe")
+        roster.update(listOf("[30] Bob (Tank V)"))
+        assertNull(roster.selfClass())
+
+        roster.update(listOf("[30] NotKeKe (Archer XL)"))
+        roster.clear()
+
+        assertNull(roster.selfClass())
     }
 
     @Test
