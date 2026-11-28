@@ -10,7 +10,9 @@ import org.junit.jupiter.params.provider.EnumSource
  * Leap-menu ordering, from `docs/spec/leap.md` §2.
  *
  * Every mode returns exactly four slots (the menu has four quadrants), padded with
- * [DungeonPlayer.EMPTY]; the ODIN mode is the class-quadrant algorithm inherited from Odin.
+ * [DungeonPlayer.EMPTY]; the ODIN mode is the class-quadrant algorithm inherited from Odin, which
+ * visits classes in ascending priority (BERSERK, TANK, then ARCHER/HEALER/MAGE), so TANK keeps the
+ * contested quadrant 3 and MAGE is the one that spills.
  */
 class LeapSorterTest {
 
@@ -41,7 +43,8 @@ class LeapSorterTest {
 
     @Test
     fun `ODIN gives a crowded quadrant's loser the first free quadrant`() {
-        // MAGE and TANK both default to quadrant 3; MAGE comes first in class order and keeps it.
+        // MAGE and TANK both default to quadrant 3; TANK has the higher priority and keeps it,
+        // so MAGE spills to the first free quadrant (0).
         val players = listOf(
             player("Dan", DungeonClass.MAGE),
             player("Eve", DungeonClass.HEALER),
@@ -52,17 +55,17 @@ class LeapSorterTest {
 
         assertEquals(
             listOf(
-                player("Cid", DungeonClass.TANK),
+                player("Dan", DungeonClass.MAGE),
                 DungeonPlayer.EMPTY,
                 player("Eve", DungeonClass.HEALER),
-                player("Dan", DungeonClass.MAGE),
+                player("Cid", DungeonClass.TANK),
             ),
             sorted,
         )
     }
 
     @Test
-    fun `ODIN gives quadrant 3 to MAGE and spills TANK to the second round`() {
+    fun `ODIN gives quadrant 3 to TANK and spills MAGE to the second round`() {
         val players = listOf(
             player("Abe", DungeonClass.ARCHER),
             player("Dan", DungeonClass.MAGE),
@@ -74,16 +77,16 @@ class LeapSorterTest {
         assertEquals(
             listOf(
                 player("Abe", DungeonClass.ARCHER),
-                player("Cid", DungeonClass.TANK),
-                DungeonPlayer.EMPTY,
                 player("Dan", DungeonClass.MAGE),
+                DungeonPlayer.EMPTY,
+                player("Cid", DungeonClass.TANK),
             ),
             sorted,
         )
     }
 
     @Test
-    fun `ODIN drops TANK not MAGE when five players compete`() {
+    fun `ODIN drops MAGE not TANK when five players compete`() {
         val players = listOf(
             player("Abe", DungeonClass.ARCHER),
             player("Dan", DungeonClass.MAGE),
@@ -99,7 +102,7 @@ class LeapSorterTest {
                 player("Abe", DungeonClass.ARCHER),
                 player("Bob", DungeonClass.BERSERK),
                 player("Eve", DungeonClass.HEALER),
-                player("Dan", DungeonClass.MAGE),
+                player("Cid", DungeonClass.TANK),
             ),
             sorted,
         )
