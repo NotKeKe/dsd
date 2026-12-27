@@ -44,15 +44,15 @@ class QolFeatureTest {
         QolFeature.onTick(5_111)
         assertEquals(emptyList<String>(), sent, "3 seconds have not been exceeded yet")
         QolFeature.onTick(5_112)
-        assertEquals(listOf("DSD> lag detected (TPS: 6.8, Ping: 42)"), sent)
+        assertEquals(listOf("DSD> Lag detected (TPS: 6.8, Ping: 42)"), sent)
 
         QolFeature.onTick(7_111)
         assertEquals(1, sent.size, "resend interval has not elapsed")
         QolFeature.onTick(7_112)
         assertEquals(
             listOf(
-                "DSD> lag detected (TPS: 6.8, Ping: 42)",
-                "DSD> lag detected (TPS: 4.0, Ping: 42)",
+                "DSD> Lag detected (TPS: 6.8, Ping: 42)",
+                "DSD> Lag detected (TPS: 4.0, Ping: 42)",
             ),
             sent,
         )
@@ -62,7 +62,7 @@ class QolFeatureTest {
     fun `disabling the detector stops alerts and enabling again starts a fresh baseline`() {
         QolFeature.onServerTimePacket(0)
         QolFeature.onServerTimePacket(2_500)
-        assertEquals(listOf("DSD> lag detected (TPS: 8.0, Ping: 42)"), sent)
+        assertEquals(listOf("DSD> Lag detected (TPS: 8.0, Ping: 42)"), sent)
 
         store.update { it.qol.lagDetector.enabled = false }
         QolFeature.onServerTimePacket(4_000)
@@ -76,8 +76,8 @@ class QolFeatureTest {
         QolFeature.onServerTimePacket(13_500)
         assertEquals(
             listOf(
-                "DSD> lag detected (TPS: 8.0, Ping: 42)",
-                "DSD> lag detected (TPS: 8.0, Ping: 42)",
+                "DSD> Lag detected (TPS: 8.0, Ping: 42)",
+                "DSD> Lag detected (TPS: 8.0, Ping: 42)",
             ),
             sent,
         )
@@ -91,7 +91,7 @@ class QolFeatureTest {
         QolFeature.onServerTimePacket(5_000)
         assertTrue(sent.isEmpty(), "a long gap across a world change must not alert")
         QolFeature.onServerTimePacket(7_500)
-        assertEquals(listOf("DSD> lag detected (TPS: 8.0, Ping: 42)"), sent)
+        assertEquals(listOf("DSD> Lag detected (TPS: 8.0, Ping: 42)"), sent)
     }
 
     @Test
@@ -99,15 +99,15 @@ class QolFeatureTest {
         QolFeature.installPingSource { null }
         QolFeature.onServerTimePacket(0)
         QolFeature.onServerTimePacket(2_500)
-        assertEquals(listOf("DSD> lag detected (TPS: 8.0, Ping: ?)"), sent)
+        assertEquals(listOf("DSD> Lag detected (TPS: 8.0, Ping: ?)"), sent)
 
         QolFeature.installPingSource { error("ping unavailable") }
         QolFeature.onServerTimePacket(3_500) // healthy interval, rearm
         assertDoesNotThrow { QolFeature.onServerTimePacket(6_000) }
         assertEquals(
             listOf(
-                "DSD> lag detected (TPS: 8.0, Ping: ?)",
-                "DSD> lag detected (TPS: 8.0, Ping: ?)",
+                "DSD> Lag detected (TPS: 8.0, Ping: ?)",
+                "DSD> Lag detected (TPS: 8.0, Ping: ?)",
             ),
             sent,
         )
@@ -121,7 +121,7 @@ class QolFeatureTest {
         QolFeature.onTick(2_611)
         assertEquals(emptyList<String>(), sent)
         QolFeature.onTick(2_612)
-        assertEquals(listOf("DSD> lag detected (TPS: 12.4, Ping: 42)"), sent)
+        assertEquals(listOf("DSD> Lag detected (TPS: 12.4, Ping: 42)"), sent)
     }
 
     @Test
@@ -135,6 +135,6 @@ class QolFeatureTest {
 
     @Test
     fun `the party message is exactly the required dsd line`() {
-        assertEquals("DSD> lag detected", QolFeature.LAG_MESSAGE)
+        assertEquals("DSD> Lag detected", QolFeature.LAG_MESSAGE)
     }
 }

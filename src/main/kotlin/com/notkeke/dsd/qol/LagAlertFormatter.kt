@@ -5,7 +5,7 @@ import kotlin.math.floor
 /**
  * Builds the exact party-chat line for one lag alert:
  *
- *     DSD> lag detected (TPS: 17.9, Ping: 42)
+ *     DSD> Lag detected (TPS: 17.9, Ping: 42)
  *
  * TPS is floored to one decimal place so a value just below the threshold (for example 17.985
  * against 18.0) still displays as low (`17.9`) instead of rounding up to a healthy-looking `18.0`.

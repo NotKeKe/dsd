@@ -34,7 +34,7 @@ fun interface LagPingSource {
  */
 object QolFeature {
 
-    const val LAG_MESSAGE: String = "DSD> lag detected"
+    const val LAG_MESSAGE: String = "DSD> Lag detected"
 
     private data class Settings(
         val thresholdTps: Double,

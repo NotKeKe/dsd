@@ -75,10 +75,10 @@ client thread.
 * The outgoing party message is:
 
   ```
-  DSD> lag detected (TPS: <tps>, Ping: <ping>)
+  DSD> Lag detected (TPS: <tps>, Ping: <ping>)
   ```
 
-  For example: `DSD> lag detected (TPS: 17.9, Ping: 42)`.
+  For example: `DSD> Lag detected (TPS: 17.9, Ping: 42)`.
   * `<tps>` is the detector's current TPS estimate at the moment of the alert, floored to one
     decimal and clamped to `0.0..20.0`; flooring keeps `17.985` (low against 18.0) from displaying
     as a healthy-looking `18.0`.
@@ -111,14 +111,14 @@ class TpsLagDetector(thresholdTps: Double = 18.0, sustainedMs: Long = 1000, rese
 object HypixelAddress { fun isHypixel(serverAddress: String?): Boolean }
 
 object LagAlertFormatter {
-    fun format(tps: Double, pingMs: Int?): String   // "DSD> lag detected (TPS: ..., Ping: ...)"
+    fun format(tps: Double, pingMs: Int?): String   // "DSD> Lag detected (TPS: ..., Ping: ...)"
 }
 
 fun interface LagAlertOutput { fun sendPartyMessage(message: String) }
 fun interface LagPingSource { fun currentPingMs(): Int? }
 
 object QolFeature {
-    const val LAG_MESSAGE: String = "DSD> lag detected"
+    const val LAG_MESSAGE: String = "DSD> Lag detected"
     fun init(config: ConfigStore)
     fun installOutput(output: LagAlertOutput)
     fun installPingSource(source: LagPingSource)
