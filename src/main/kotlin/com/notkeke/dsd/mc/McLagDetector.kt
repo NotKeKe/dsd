@@ -4,18 +4,22 @@ import com.notkeke.dsd.Dsd
 import com.notkeke.dsd.core.util.Clock
 import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.qol.HypixelAddress
+import com.notkeke.dsd.qol.PingTracker
 import com.notkeke.dsd.qol.QolFeature
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket
 import org.slf4j.LoggerFactory
 
 /**
  * Minecraft glue for QOL's TPS lag detector.
  *
- * * The approved time-packet mixin ([com.notkeke.dsd.mc.mixin.LagDetectorTimePacketMixin]) calls
- *   [onServerTimePacket] from the `ClientboundSetTimePacket` handler.
+ * * The approved packet mixin ([com.notkeke.dsd.mc.mixin.LagDetectorTimePacketMixin]) calls
+ *   [onServerTimePacket] from the `ClientboundSetTimePacket` handler and [onPongResponse] from
+ *   `ClientboundPongResponsePacket`.
  * * [ClientTickEvents] polls the open sync interval so a completely frozen server is still caught.
+ *   It also sends periodic play-state ping requests; pongs measure real RTT for the alert suffix.
  * * Only Hypixel, with a live world/player and a tracked party, may feed the detector or send a
  *   party-chat message. Every other condition (including leaving a party or switching worlds)
  *   resets it so stale gaps never alert later.
@@ -30,13 +34,14 @@ object McLagDetector {
     private var registered = false
     private var lastLevel: ClientLevel? = null
     private var wasEligible = false
+    private val pingTracker = PingTracker()
 
     fun register() {
         if (registered) return
         registered = true
 
         QolFeature.installOutput { message -> McChat.sendCommand("pc $message") }
-        QolFeature.installPingSource { currentPingMs() }
+        QolFeature.installPingSource { pingTracker.currentPingMs }
         ClientTickEvents.END_CLIENT_TICK.register { onClientTick() }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> resetWorld() }
     }
@@ -56,6 +61,20 @@ object McLagDetector {
         }.onFailure { error -> logger.warn("[DSD] lag detector packet hook failed", error) }
     }
 
+    /**
+     * Called by the packet mixin for every `ClientboundPongResponsePacket`. May arrive off the
+     * client thread, so the request-id match is forwarded to the client thread.
+     */
+    fun onPongResponse(requestTime: Long) {
+        val receivedAt = Clock.SYSTEM.nowMillis()
+        runCatching {
+            Dsd.mc.execute {
+                runCatching { pingTracker.onPong(requestTime, receivedAt) }
+                    .onFailure { logger.warn("[DSD] lag detector pong handling failed", it) }
+            }
+        }.onFailure { error -> logger.warn("[DSD] lag detector pong hook failed", error) }
+    }
+
     private fun onClientTick() {
         runCatching {
             val level = Dsd.mc.level
@@ -66,20 +85,29 @@ object McLagDetector {
             syncLevel(level)
             if (!isEligible()) return
             wasEligible = true
-            QolFeature.onTick(Clock.SYSTEM.nowMillis())
+            val now = Clock.SYSTEM.nowMillis()
+            drivePing(now)
+            QolFeature.onTick(now)
         }.onFailure { error -> logger.warn("[DSD] lag detector tick hook failed", error) }
+    }
+
+    private fun drivePing(nowMs: Long) {
+        val requestId = pingTracker.nextRequest(nowMs) ?: return
+        Dsd.mc.connection?.send(ServerboundPingRequestPacket(requestId))
     }
 
     private fun syncLevel(level: ClientLevel) {
         if (lastLevel === level) return
         lastLevel = level
         wasEligible = false
+        pingTracker.reset()
         QolFeature.onWorldUnload()
     }
 
     private fun resetWorld() {
         lastLevel = null
         wasEligible = false
+        pingTracker.reset()
         QolFeature.onWorldUnload()
     }
 
@@ -88,17 +116,9 @@ object McLagDetector {
             LeapFeature.party.isInParty
         if (!ok && wasEligible) {
             wasEligible = false
+            pingTracker.reset()
             QolFeature.onWorldUnload()
         }
         return ok
-    }
-
-    /**
-     * Vanilla's tab-list ping for the local player, in milliseconds; `null` before the server has
-     * sent a player-info update. The QOL formatter renders an unknown ping as `?`.
-     */
-    private fun currentPingMs(): Int? {
-        val player = Dsd.mc.player ?: return null
-        return Dsd.mc.connection?.getPlayerInfo(player.uuid)?.latency
     }
 }

@@ -94,7 +94,8 @@ the masked value as placeholder; Save stores it, Clear empties it.
      * resend interval slider (1–60 seconds, step 1, default 5)
      * the three tuning sliders are disabled while the toggle is off; each option has a detailed
        English tooltip covering its meaning, measurement/behaviour, range (sliders), default and
-       what higher/lower values do, including the `(TPS: ..., Ping: ...)` party-message suffix.
+       what higher/lower values do, including the `(TPS: ..., Ping: ...)` party-message suffix and
+       that Ping is measured from a direct ping request rather than the tab list.
        Behaviour is specified in `docs/spec/qol.md`
 
 ## Behaviour

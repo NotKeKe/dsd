@@ -45,7 +45,7 @@ Additional binding decisions taken with the owner:
 | UI language | English |
 | Command surface | `/dsd` opens the settings UI; `/dsd search <player>` prints a stats block. Nothing else. |
 | API key storage | plaintext in `config/dsd/config.json` (like DSD), masked everywhere else |
-| Mixins | Fabric API events by default. **Two approved exceptions**: `mc/mixin/LeapMenuScreenMixin` cancels the vanilla Spirit Leap / Teleport to Player screen render so the custom leap menu replaces it (Odin parity); `mc/mixin/LagDetectorTimePacketMixin` observes `ClientPacketListener.handleSetTime` so the QOL lag detector can measure server TPS without log files. Any *new* mixin still requires lead approval. |
+| Mixins | Fabric API events by default. **Two approved exceptions**: `mc/mixin/LeapMenuScreenMixin` cancels the vanilla Spirit Leap / Teleport to Player screen render so the custom leap menu replaces it (Odin parity); `mc/mixin/LagDetectorTimePacketMixin` observes `ClientPacketListener.handleSetTime` and `handlePongResponse` so the QOL lag detector can measure server TPS and real play-state ping without log files. Any *new* mixin still requires lead approval. |
 
 ---
 
@@ -94,7 +94,8 @@ src/main/kotlin/com/notkeke/dsd/
   stats/                       XpTable, ProfileParser, StatsFormatter, ItemScanner, ArmorLoreFilter,
                                HypixelApi, MojangApi, StatsService, PartyFinderListener
   block/                       BlockEntry, BlockList, KickLine, AutoKickPlanner, BlockFeature
-  qol/                         TpsLagDetector, HypixelAddress, QolFeature (pure lag alert logic)
+  qol/                         TpsLagDetector, PingTracker, HypixelAddress, LagAlertFormatter,
+                               QolFeature (pure lag alert logic)
   leap/                        DungeonPlayer/DungeonClass, TeammateParser, TeammateRoster, PartyTracker,
                                LeapSorter, LeapTemplate, LeapClickPlanner, LeapMenuGate (takeover
                                predicate), LeapMenuOverlay (pure geometry/hover/hit-testing model),
@@ -187,9 +188,9 @@ Seams (test files mirror these names):
 17. `ApiErrorMapper`
 18. `LeapMenuGate` + `LeapKeymap` (screen takeover gate + hotbar-swap keys)
 19. `TextWrap` (pixel-accurate word wrap for screen descriptions)
-20. `TpsLagDetector` + `HypixelAddress` + `QolFeature` (lag threshold/duration/resend state machine,
-    Host gate, `LagAlertFormatter` for the exact `DSD> Lag detected (TPS: ..., Ping: ...)` alert and
-    collapsible `GroupSpec` settings layout)
+20. `TpsLagDetector` + `PingTracker` + `HypixelAddress` + `QolFeature` (lag threshold/duration/resend
+    state machine, ping/pong sampling, Host gate, `LagAlertFormatter` for the exact
+    `DSD> Lag detected (TPS: ..., Ping: ...)` alert and collapsible `GroupSpec` settings layout)
 
 Test rules:
 
@@ -357,10 +358,10 @@ Rules that apply to every subagent:
 1. Update `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `loader_version`,
    `loom_version`, `fabric_api_version`, `fabric_kotlin_version`, `kotlin_version`, `yacl_version`.
 2. Update the wrapper if Fabric docs pin a newer Gradle.
-3. Compile; fix API drift **only in `mc/`** (that is why the boundary exists). Re-verify both mixin
-   targets — `Screen.extractRenderStateWithTooltipAndSubtitles` and
-   `ClientPacketListener.handleSetTime` — still exist under those names; update the mixins or they
-   will fail to apply (and `required: true` turns that into a startup crash).
+3. Compile; fix API drift **only in `mc/`** (that is why the boundary exists). Re-verify all mixin
+   targets — `Screen.extractRenderStateWithTooltipAndSubtitles`, `ClientPacketListener.handleSetTime`
+   and `ClientPacketListener.handlePongResponse` — still exist under those names; update the mixins
+   or they will fail to apply (and `required: true` turns that into a startup crash).
 4. Re-run all tests (`./gradlew test`) and the manual checklist in §12 of the plan.
 5. Re-verify third-party UI versions (YACL/ModMenu) for the new game version.
 6. Update `fabric.mod.json` ranges, run `runClient`, tag a new version.
@@ -409,8 +410,9 @@ Rules that apply to every subagent:
 - [ ] **v0.3.0-beta.1 (feat/qol-lag-detector)** — seventh settings tab **QOL** with a collapsible
   feature group for the TPS lag detector: below 18 TPS for over 1 second sends
   `/pc DSD> Lag detected (TPS: <tps>, Ping: <ping ms>)` (resend default 5 s, sliders for threshold,
-  fractional low duration 0.1–10.0 and resend; default on) through the second approved client mixin observing time-sync
-  packets; silent outside Hypixel/party. Unit tests green; awaiting owner in-game playtest before PR.
+  fractional low duration 0.1–10.0 and resend; default on) through the second approved client mixin
+  observing time-sync and ping/pong packets; silent outside Hypixel/party. Unit tests green;
+  awaiting owner in-game playtest before PR.
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client

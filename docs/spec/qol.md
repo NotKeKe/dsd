@@ -48,10 +48,11 @@ tps = 20 ticks * 1000 ms / milliseconds since the previous time packet
 
 The first packet after joining a world / enabling the detector is only a baseline; it never sends.
 `McLagDetector` hooks the packet handler (the second approved client mixin, glue only:
-`mc/mixin/LagDetectorTimePacketMixin` → `McLagDetector.onServerTimePacket`) and polls the client tick
-for the frozen-server case. The mixin injects at `TAIL`, after `PacketUtils.ensureRunningOnSameThread`
-has moved off-thread packet handling onto the client thread, so detector state is only touched on the
-client thread.
+`mc/mixin/LagDetectorTimePacketMixin` → `McLagDetector.onServerTimePacket` / `onPongResponse`) and
+polls the client tick for the frozen-server case and ping requests. The time-packet injection is at
+`TAIL`, after `PacketUtils.ensureRunningOnSameThread` has moved off-thread packet handling onto the
+client thread; the pong hook forwards to the client thread via `Minecraft.execute`, so detector and
+ping state are only touched on the client thread.
 
 ### Low-TPS state machine (`TpsLagDetector`, pure)
 
@@ -82,9 +83,13 @@ client thread.
   * `<tps>` is the detector's current TPS estimate at the moment of the alert, floored to one
     decimal and clamped to `0.0..20.0`; flooring keeps `17.985` (low against 18.0) from displaying
     as a healthy-looking `18.0`.
-  * `<ping>` is the local player's vanilla tab-list ping in milliseconds
-    (`ClientPacketListener.getPlayerInfo(player.uuid)?.latency`). A missing, negative or failing
-    ping lookup is shown as `?` in the `Ping` field.
+  * `<ping>` is the latest valid play-state round-trip time in milliseconds. `PingTracker` sends a
+    `ServerboundPingRequestPacket` once per second (with a monotonic timestamp as its request id)
+    while the detector is eligible; `ClientboundPongResponsePacket` echoes that id and the RTT is
+    the difference to receipt. Only pongs for a live, non-expired request with RTT in
+    `0..10000 ms` update the value; tab-list latency is deliberately not used because Hypixel can
+    report `1` for the local player. A missing, negative or failing ping lookup is shown as `?` in
+    the `Ping` field.
   * The message is sent to party chat via `/pc` (`McChat.sendCommand("pc <message>")`).
 * `QolFeature` (pure wiring) reads the live config, feeds the pure detector from the timestamped
   client hooks, formats the alert through the pure `LagAlertFormatter` using the installed
@@ -105,10 +110,17 @@ class TpsLagDetector(thresholdTps: Double = 18.0, sustainedMs: Long = 1000, rese
     fun onServerTimePacket(nowMs: Long): Boolean   // true -> send one alert now
     fun onTick(nowMs: Long): Boolean               // frozen-server poll
     fun reset()
-    val lastTps: Double?                           // diagnostic only
+    val lastTps: Double?                           // latest estimate, used for the alert suffix
 }
 
 object HypixelAddress { fun isHypixel(serverAddress: String?): Boolean }
+
+class PingTracker(intervalMs: Long = 1000, timeoutMs: Long = 5000, maxRttMs: Int = 10000) {
+    fun nextRequest(nowMs: Long): Long?           // timestamp id to send, throttled by interval
+    fun onPong(requestId: Long, receivedAtMs: Long): Boolean
+    val currentPingMs: Int?
+    fun reset()
+}
 
 object LagAlertFormatter {
     fun format(tps: Double, pingMs: Int?): String   // "DSD> Lag detected (TPS: ..., Ping: ...)"

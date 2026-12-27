@@ -9,7 +9,8 @@ import kotlin.math.floor
  *
  * TPS is floored to one decimal place so a value just below the threshold (for example 17.985
  * against 18.0) still displays as low (`17.9`) instead of rounding up to a healthy-looking `18.0`.
- * Ping is the player's tab-list ping in milliseconds; a missing/unavailable value is shown as `?`.
+ * Ping is the most recent play-state round-trip time in milliseconds measured by [PingTracker];
+ * a missing/unavailable value is shown as `?`.
  */
 object LagAlertFormatter {
 
