@@ -26,6 +26,7 @@ UI instead of chat commands.
   your party with `DSD> Lag detected (TPS: …, Ping: …)` and resend it every few seconds while the
   lag lasts. Adjust the threshold, low duration and resend interval (or switch it off) inside the
   collapsible feature group on the **QOL** page; it only runs on Hypixel while you are in a party.
+  Use `/dsd tps` and `/dsd ping` any time in a live world to print the current TPS/ping.
 * **Block list** — three kick modes: off (no lookup), manual (a chat notice with a hoverable reason
   and a clickable **HERE** link that kicks the player), or auto kick; with a reason. **Send kick
   line** and **Inform reason** apply to both manual and auto kick; in manual mode the line is sent
@@ -63,9 +64,11 @@ install it.
 4. Play. Party finder joins print stats automatically; open the Spirit Leap menu in a dungeon to see
    the leap cards.
 
-`/dsd` opens the settings UI, and `/dsd search <player>` prints a stats block for any player without
-opening the UI. The open-UI key (default Right Shift) is a click-to-bind control on the General page:
-click it, press the key you want, done.
+`/dsd` opens the settings UI, `/dsd search <player>` prints a stats block for any player without
+opening the UI, `/dsd tps` prints `DSD> TPS: 12.6`, and `/dsd ping` prints `DSD> Ping: 123ms`. Both
+status commands use the always-on TPS/ping measurements and can be run in any live world, even
+outside a party. The open-UI key (default Right Shift) is a click-to-bind control on the General
+page: click it, press the key you want, done.
 
 Your API key's prefix is shown for recognition only (`abcde********`); the full key is never
 displayed again.

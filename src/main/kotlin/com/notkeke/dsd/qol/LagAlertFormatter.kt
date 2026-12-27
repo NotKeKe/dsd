@@ -19,7 +19,8 @@ object LagAlertFormatter {
         return "${QolFeature.LAG_MESSAGE} (TPS: ${formatTps(tps)}, Ping: $ping)"
     }
 
-    private fun formatTps(tps: Double): String {
+    /** Floors/clamps a TPS estimate to the one-decimal form shared by alerts and `/dsd tps`. */
+    fun formatTps(tps: Double): String {
         val safe = if (tps.isFinite()) tps.coerceIn(0.0, TpsLagDetector.NOMINAL_TPS) else 0.0
         val tenths = floor(safe * 10.0).toLong()
         return "${tenths / 10}.${tenths % 10}"

@@ -7,6 +7,10 @@ adds the "Configure" button. Everything is English.
 
 * `/dsd` (client command) ??open the config screen.
 * `/dsd search <player>` ??print that player's stats block (the same pipeline as the UI search page).
+* `/dsd tps` ??print `DSD> TPS: 12.6` (or `DSD> TPS: ?` before a measurement) from the always-on TPS
+  meter; works in any live world, independent of party/Hypixel/detector toggle.
+* `/dsd ping` ??print `DSD> Ping: 123ms` (or `DSD> Ping: ?` before a valid pong) from the always-on
+  play-state ping sampler.
 * Right Shift keybind (`ui.openKey`, click-to-bind in General).
 * ModMenu "Configure" button (only when ModMenu is installed).
 * No other commands exist. If YACL is missing at runtime, show one chat line

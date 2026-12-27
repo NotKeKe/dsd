@@ -85,7 +85,7 @@ ping state are only touched on the client thread.
     as a healthy-looking `18.0`.
   * `<ping>` is the latest valid play-state round-trip time in milliseconds. `PingTracker` sends a
     `ServerboundPingRequestPacket` once per second (with a monotonic timestamp as its request id)
-    while the detector is eligible; `ClientboundPongResponsePacket` echoes that id and the RTT is
+    while a live world/player exists; `ClientboundPongResponsePacket` echoes that id and the RTT is
     the difference to receipt. Only pongs for a live, non-expired request with RTT in
     `0..10000 ms` update the value; tab-list latency is deliberately not used because Hypixel can
     report `1` for the local player. A missing, negative or failing ping lookup is shown as `?` in
@@ -103,6 +103,28 @@ ping state are only touched on the client thread.
   Any false gate resets the detector so stale time-packet gaps can never cause an alert later.
   Non-Hypixel servers and singleplayer stay completely silent.
 
+## Manual status commands
+
+`DsdMod` registers two extra client subcommands:
+
+```
+/dsd tps   ->  DSD> TPS: 12.6
+/dsd ping  ->  DSD> Ping: 123ms
+```
+
+* Both work in any live world, independent of Hypixel, party membership or the lag-detector toggle.
+  `McLagDetector` keeps the measurement trackers always-on while a world and player exist, and only
+  the automatic alert path uses the Hypixel + party gate.
+* `/dsd tps` reads `TpsMeter.currentTps`: the latest completed time-sync interval (ticks clamped to
+  `0.0..20.0`), lowered when the next sync is overdue so a frozen server decays. The line uses the
+  same one-decimal floor as alerts (`12.69 -> 12.6`) and prints `DSD> TPS: ?` before one interval
+  has completed. The first packet is only a baseline.
+* `/dsd ping` reads `PingTracker.currentPingMs`, the latest valid play-state RTT (see above). It
+  prints `DSD> Ping: 123ms` (no space before `ms`) or `DSD> Ping: ?` before a valid pong.
+* The body comes from the pure `QolStatusFormatter`; `DsdMod` sends it through
+  `DsdLine.text(body, TextColor.WHITE)` (aqua `DSD> ` prefix, white body). `/dsd search <player>`
+  and `/dsd` (open UI) are unchanged, and no other subcommands exist.
+
 ### Public API (pure)
 
 ```kotlin
@@ -115,6 +137,13 @@ class TpsLagDetector(thresholdTps: Double = 18.0, sustainedMs: Long = 1000, rese
 
 object HypixelAddress { fun isHypixel(serverAddress: String?): Boolean }
 
+class TpsMeter {
+    val currentTps: Double?
+    fun onServerTimePacket(nowMs: Long)
+    fun onTick(nowMs: Long)
+    fun reset()
+}
+
 class PingTracker(intervalMs: Long = 1000, timeoutMs: Long = 5000, maxRttMs: Int = 10000) {
     fun nextRequest(nowMs: Long): Long?           // timestamp id to send, throttled by interval
     fun onPong(requestId: Long, receivedAtMs: Long): Boolean
@@ -124,6 +153,12 @@ class PingTracker(intervalMs: Long = 1000, timeoutMs: Long = 5000, maxRttMs: Int
 
 object LagAlertFormatter {
     fun format(tps: Double, pingMs: Int?): String   // "DSD> Lag detected (TPS: ..., Ping: ...)"
+    fun formatTps(tps: Double): String
+}
+
+object QolStatusFormatter {
+    fun pingBody(pingMs: Int?): String              // "Ping: 123ms" or "Ping: ?"
+    fun tpsBody(tps: Double?): String               // "TPS: 12.6" or "TPS: ?"
 }
 
 fun interface LagAlertOutput { fun sendPartyMessage(message: String) }

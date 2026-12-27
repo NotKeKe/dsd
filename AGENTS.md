@@ -43,7 +43,7 @@ Additional binding decisions taken with the owner:
 | Mod identity | id `dsd`, package `com.notkeke.dsd`, config dir `config/dsd/` |
 | UI | YACL (`3.9.7+26.2-fabric`) as the **soft** dependency; ModMenu entry point optional |
 | UI language | English |
-| Command surface | `/dsd` opens the settings UI; `/dsd search <player>` prints a stats block. Nothing else. |
+| Command surface | `/dsd` opens the settings UI; `/dsd search <player>` prints a stats block; `/dsd tps` prints `DSD> TPS: 12.6`; `/dsd ping` prints `DSD> Ping: 123ms`. Nothing else. |
 | API key storage | plaintext in `config/dsd/config.json` (like DSD), masked everywhere else |
 | Mixins | Fabric API events by default. **Two approved exceptions**: `mc/mixin/LeapMenuScreenMixin` cancels the vanilla Spirit Leap / Teleport to Player screen render so the custom leap menu replaces it (Odin parity); `mc/mixin/LagDetectorTimePacketMixin` observes `ClientPacketListener.handleSetTime` and `handlePongResponse` so the QOL lag detector can measure server TPS and real play-state ping without log files. Any *new* mixin still requires lead approval. |
 
@@ -94,8 +94,8 @@ src/main/kotlin/com/notkeke/dsd/
   stats/                       XpTable, ProfileParser, StatsFormatter, ItemScanner, ArmorLoreFilter,
                                HypixelApi, MojangApi, StatsService, PartyFinderListener
   block/                       BlockEntry, BlockList, KickLine, AutoKickPlanner, BlockFeature
-  qol/                         TpsLagDetector, PingTracker, HypixelAddress, LagAlertFormatter,
-                               QolFeature (pure lag alert logic)
+  qol/                         TpsLagDetector, TpsMeter, PingTracker, HypixelAddress,
+                               LagAlertFormatter, QolStatusFormatter, QolFeature (pure QOL logic)
   leap/                        DungeonPlayer/DungeonClass, TeammateParser, TeammateRoster, PartyTracker,
                                LeapSorter, LeapTemplate, LeapClickPlanner, LeapMenuGate (takeover
                                predicate), LeapMenuOverlay (pure geometry/hover/hit-testing model),
@@ -112,8 +112,12 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
 
 ## 4. Runtime behaviour contract
 
-* `/dsd`, `/dsd search <player>`, Right Shift (click-to-bind `ui.openKey`) and (if installed) ModMenu
-  open/use the settings UI. No other commands exist.
+* `/dsd`, `/dsd search <player>`, `/dsd tps` and `/dsd ping` are the only commands. `/dsd`,
+  Right Shift (click-to-bind `ui.openKey`) and (if installed) ModMenu open/use the settings UI;
+  `/dsd search <player>` prints stats. `/dsd tps` prints `DSD> TPS: 12.6` (one decimal, or
+  `DSD> TPS: ?` before one sync interval); `/dsd ping` prints `DSD> Ping: 123ms` (or
+  `DSD> Ping: ?` before a valid pong). Both status commands work in any live world, independent of
+  party, Hypixel gate or the lag detector toggle.
 * Settings live in `config/dsd/config.json` (schema shown in the plan/README). Writes are atomic
   (temp file + move) and debounced; `schemaVersion` drives migrations.
 * The API key is never logged, never echoed in full, never committed. UI shows
@@ -191,6 +195,7 @@ Seams (test files mirror these names):
 20. `TpsLagDetector` + `PingTracker` + `HypixelAddress` + `QolFeature` (lag threshold/duration/resend
     state machine, ping/pong sampling, Host gate, `LagAlertFormatter` for the exact
     `DSD> Lag detected (TPS: ..., Ping: ...)` alert and collapsible `GroupSpec` settings layout)
+21. `TpsMeter` + `QolStatusFormatter` (always-on manual status commands `/dsd tps` and `/dsd ping`)
 
 Test rules:
 
@@ -248,7 +253,7 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
-  **0.3.0-beta.1**) and the jar is stamped with it. A tag must equal that string exactly and may
+  **0.3.0-beta.2**) and the jar is stamped with it. A tag must equal that string exactly and may
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
@@ -407,11 +412,12 @@ Rules that apply to every subagent:
   the kick-line options. Manual kick prints a clickable chat notice; clicking HERE sends the party-chat
   kick line (honouring Send kick line / Inform reason) and kicks 5 ticks later. Config schema v5 migrates
   the old `block.autoKick` boolean. Verified with `./gradlew clean build` (563 tests).
-- [ ] **v0.3.0-beta.1 (feat/qol-lag-detector)** — seventh settings tab **QOL** with a collapsible
+- [ ] **v0.3.0-beta.2 (feat/qol-lag-detector)** — seventh settings tab **QOL** with a collapsible
   feature group for the TPS lag detector: below 18 TPS for over 1 second sends
   `/pc DSD> Lag detected (TPS: <tps>, Ping: <ping ms>)` (resend default 5 s, sliders for threshold,
   fractional low duration 0.1–10.0 and resend; default on) through the second approved client mixin
-  observing time-sync and ping/pong packets; silent outside Hypixel/party. Unit tests green;
+  observing time-sync and ping/pong packets; silent outside Hypixel/party. Adds `/dsd tps` and
+  `/dsd ping` manual status commands backed by always-on TPS/ping measurement. Unit tests green;
   awaiting owner in-game playtest before PR.
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;

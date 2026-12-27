@@ -6,6 +6,7 @@ import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.qol.HypixelAddress
 import com.notkeke.dsd.qol.PingTracker
 import com.notkeke.dsd.qol.QolFeature
+import com.notkeke.dsd.qol.TpsMeter
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.multiplayer.ClientLevel
@@ -19,7 +20,9 @@ import org.slf4j.LoggerFactory
  *   [onServerTimePacket] from the `ClientboundSetTimePacket` handler and [onPongResponse] from
  *   `ClientboundPongResponsePacket`.
  * * [ClientTickEvents] polls the open sync interval so a completely frozen server is still caught.
- *   It also sends periodic play-state ping requests; pongs measure real RTT for the alert suffix.
+ *   It also sends periodic play-state ping requests; pongs measure real RTT for alerts and commands.
+ * * TPS and ping measurement are always-on while a world/player exists, so `/dsd tps` and
+ *   `/dsd ping` work even outside a party or with the alert toggle/config off.
  * * Only Hypixel, with a live world/player and a tracked party, may feed the detector or send a
  *   party-chat message. Every other condition (including leaving a party or switching worlds)
  *   resets it so stale gaps never alert later.
@@ -35,6 +38,7 @@ object McLagDetector {
     private var lastLevel: ClientLevel? = null
     private var wasEligible = false
     private val pingTracker = PingTracker()
+    private val tpsMeter = TpsMeter()
 
     fun register() {
         if (registered) return
@@ -55,9 +59,11 @@ object McLagDetector {
                 return
             }
             syncLevel(level)
+            val now = Clock.SYSTEM.nowMillis()
+            tpsMeter.onServerTimePacket(now)
             if (!isEligible()) return
             wasEligible = true
-            QolFeature.onServerTimePacket(Clock.SYSTEM.nowMillis())
+            QolFeature.onServerTimePacket(now)
         }.onFailure { error -> logger.warn("[DSD] lag detector packet hook failed", error) }
     }
 
@@ -83,13 +89,20 @@ object McLagDetector {
                 return
             }
             syncLevel(level)
-            if (!isEligible()) return
-            wasEligible = true
             val now = Clock.SYSTEM.nowMillis()
             drivePing(now)
+            tpsMeter.onTick(now)
+            if (!isEligible()) return
+            wasEligible = true
             QolFeature.onTick(now)
         }.onFailure { error -> logger.warn("[DSD] lag detector tick hook failed", error) }
     }
+
+    /** Latest play-state RTT in milliseconds for `/dsd ping`, or `null` when not measured yet. */
+    fun currentPingMs(): Int? = pingTracker.currentPingMs
+
+    /** Latest server TPS estimate for `/dsd tps`, or `null` before one sync interval completed. */
+    fun currentTps(): Double? = tpsMeter.currentTps
 
     private fun drivePing(nowMs: Long) {
         val requestId = pingTracker.nextRequest(nowMs) ?: return
@@ -101,6 +114,7 @@ object McLagDetector {
         lastLevel = level
         wasEligible = false
         pingTracker.reset()
+        tpsMeter.reset()
         QolFeature.onWorldUnload()
     }
 
@@ -108,6 +122,7 @@ object McLagDetector {
         lastLevel = null
         wasEligible = false
         pingTracker.reset()
+        tpsMeter.reset()
         QolFeature.onWorldUnload()
     }
 
@@ -116,7 +131,6 @@ object McLagDetector {
             LeapFeature.party.isInParty
         if (!ok && wasEligible) {
             wasEligible = false
-            pingTracker.reset()
             QolFeature.onWorldUnload()
         }
         return ok
