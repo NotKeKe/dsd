@@ -41,7 +41,7 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * **Search panel**: player-name field + Search button + status line; the search prints
      `DSD (StatsDisplay)> Searching for <name>...` to chat before the request and the result after
 4. **Block List**
-   * auto-kick, send kick line, inform reason
+   * auto-kick, send kick line, inform reason; each option has a description that explains what it does
    * "Manage list" button — `BlockListScreen`: rows (name, reason, added), add-by-name field,
      remove button per row, edit reason inline, empty state text
 5. **Leap**

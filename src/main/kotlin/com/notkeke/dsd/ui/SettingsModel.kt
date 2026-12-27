@@ -232,12 +232,14 @@ object SettingsModel {
         BooleanOptionSpec(
             id = "block.sendKickLine",
             labelKey = "dsd.option.block.kick_line",
+            descriptionKey = "dsd.option.block.kick_line.tooltip",
             getter = { config.block.sendKickLine },
             setter = { config.block.sendKickLine = it },
         ),
         BooleanOptionSpec(
             id = "block.informReason",
             labelKey = "dsd.option.block.inform_reason",
+            descriptionKey = "dsd.option.block.inform_reason.tooltip",
             getter = { config.block.informReason },
             setter = { config.block.informReason = it },
         ),
