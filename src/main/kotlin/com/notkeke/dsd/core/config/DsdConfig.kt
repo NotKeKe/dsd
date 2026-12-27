@@ -123,7 +123,7 @@ data class AutofillConfig(
 data class LagDetectorConfig(
     var enabled: Boolean = true,
     var thresholdTps: Float = 18.0f,
-    var durationSeconds: Int = 1,
+    var durationSeconds: Float = 1.0f,
     var resendSeconds: Int = 5,
 )
 

@@ -3,6 +3,7 @@ package com.notkeke.dsd.qol
 import com.notkeke.dsd.core.config.ConfigStore
 import com.notkeke.dsd.core.config.LagDetectorConfig
 import org.slf4j.LoggerFactory
+import kotlin.math.roundToLong
 
 /** Where a lag alert goes. The Minecraft layer implements it as a party-chat command. */
 fun interface LagAlertOutput {
@@ -10,6 +11,15 @@ fun interface LagAlertOutput {
 
     companion object {
         val NOOP: LagAlertOutput = LagAlertOutput { _ -> }
+    }
+}
+
+/** Supplies the local player's current ping in milliseconds, or `null` when unknown. */
+fun interface LagPingSource {
+    fun currentPingMs(): Int?
+
+    companion object {
+        val UNKNOWN: LagPingSource = LagPingSource { null }
     }
 }
 
@@ -36,6 +46,7 @@ object QolFeature {
 
     private var configStore: ConfigStore? = null
     private var output: LagAlertOutput = LagAlertOutput.NOOP
+    private var pingSource: LagPingSource = LagPingSource.UNKNOWN
     private var detector: TpsLagDetector? = null
     private var activeSettings: Settings? = null
 
@@ -43,6 +54,7 @@ object QolFeature {
     fun init(config: ConfigStore) {
         configStore = config
         output = LagAlertOutput.NOOP
+        pingSource = LagPingSource.UNKNOWN
         detector = null
         activeSettings = null
     }
@@ -52,6 +64,11 @@ object QolFeature {
         output = sink
     }
 
+    /** Installs the current-ping lookup (tests install a fixed fake). */
+    fun installPingSource(source: LagPingSource) {
+        pingSource = source
+    }
+
     /** Feeds a received server time-sync packet timestamp in milliseconds. */
     fun onServerTimePacket(nowMs: Long) {
         val current = currentDetector() ?: return
@@ -59,7 +76,7 @@ object QolFeature {
             logger.warn("[DSD] lag detector packet handling failed", error)
             false
         }
-        if (due) sendAlert()
+        if (due) sendAlert(current.lastTps ?: 0.0)
     }
 
     /** Polls the open sync interval timestamp in milliseconds. */
@@ -69,7 +86,7 @@ object QolFeature {
             logger.warn("[DSD] lag detector tick handling failed", error)
             false
         }
-        if (due) sendAlert()
+        if (due) sendAlert(current.lastTps ?: 0.0)
     }
 
     /** Forgets the baseline, low timer and cooldown without changing settings or the output sink. */
@@ -78,8 +95,13 @@ object QolFeature {
             .onFailure { logger.warn("[DSD] lag detector reset failed", it) }
     }
 
-    private fun sendAlert() {
-        runCatching { output.sendPartyMessage(LAG_MESSAGE) }
+    private fun sendAlert(tps: Double) {
+        val ping = runCatching { pingSource.currentPingMs() }.getOrElse { error ->
+            logger.warn("[DSD] lag alert could not read ping", error)
+            null
+        }
+        val message = LagAlertFormatter.format(tps, ping)
+        runCatching { output.sendPartyMessage(message) }
             .onFailure { logger.warn("[DSD] lag alert could not be sent", it) }
     }
 
@@ -114,10 +136,18 @@ object QolFeature {
             )
             ?.toDouble()
             ?: TpsLagDetector.DEFAULT_THRESHOLD_TPS
+        val durationSeconds = lag.durationSeconds
+            .takeIf { it.isFinite() }
+            ?.coerceIn(MIN_DURATION_SECONDS, MAX_DURATION_SECONDS)
+            ?: DEFAULT_DURATION_SECONDS
         return Settings(
             thresholdTps = threshold,
-            sustainedMs = lag.durationSeconds.coerceIn(1, 10).toLong() * 1_000L,
+            sustainedMs = (durationSeconds.toDouble() * 1_000.0).roundToLong(),
             resendIntervalMs = lag.resendSeconds.coerceIn(1, 60).toLong() * 1_000L,
         )
     }
+
+    private const val MIN_DURATION_SECONDS: Float = 0.1f
+    private const val MAX_DURATION_SECONDS: Float = 10.0f
+    private const val DEFAULT_DURATION_SECONDS: Float = 1.0f
 }

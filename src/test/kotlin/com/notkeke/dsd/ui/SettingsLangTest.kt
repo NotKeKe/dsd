@@ -27,8 +27,14 @@ class SettingsLangTest {
     fun `every settings label and description has an english string`() {
         val categories = SettingsModel.categories(DsdConfig())
         val keys = buildList {
-            categories.forEach { add(it.titleKey) }
-            categories.flatMap { it.options }.forEach { spec ->
+            categories.forEach { category ->
+                add(category.titleKey)
+                category.groups.forEach { group ->
+                    add(group.titleKey)
+                    group.descriptionKey?.let { add(it) }
+                }
+            }
+            categories.flatMap { it.options + it.groups.flatMap { group -> group.options } }.forEach { spec ->
                 add(spec.labelKey)
                 spec.descriptionKey?.let { add(it) }
             }
@@ -40,7 +46,7 @@ class SettingsLangTest {
     @Test
     fun `every enum value has an english label`() {
         val keys = SettingsModel.categories(DsdConfig())
-            .flatMap { it.options }
+            .flatMap { it.options + it.groups.flatMap { group -> group.options } }
             .filterIsInstance<EnumOptionSpec>()
             .flatMap { spec -> spec.values.map { SettingsModel.enumLabelKey(it) } }
 

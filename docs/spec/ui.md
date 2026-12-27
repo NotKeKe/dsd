@@ -84,13 +84,18 @@ the masked value as placeholder; Save stores it, Clear empties it.
      add rule form, pause/resume, delete, validation messages
    * match mode (Exact / Contains, via `ChoiceScreen`), command delay slider (0??000 ms, step 50)
 7. **QOL**
-   * TPS lag detector toggle (first row, default on)
-   * TPS threshold slider (1.0–20.0 TPS, step 0.5, default 18.0)
-   * low duration slider (1–10 seconds, step 1, default 1): low TPS must last strictly longer
-   * resend interval slider (1–60 seconds, step 1, default 5)
-   * the three tuning sliders are disabled while the toggle is off; each option has a detailed
-     English tooltip covering its meaning, measurement/behaviour, range (sliders), default and
-     what higher/lower values do. Behaviour is specified in `docs/spec/qol.md`
+   * each QOL feature is a collapsible YACL `OptionGroup` section with a title and tooltip; groups
+     start folded (compact for future QOL features) and the arrow expands/collapses the settings
+   * `TPS lag detector` group:
+     * TPS lag detector toggle (first row, default on)
+     * TPS threshold slider (1.0–20.0 TPS, step 0.5, default 18.0)
+     * low duration slider (0.1–10.0 seconds, step 0.1, default 1.0, decimals allowed): low TPS must
+       last strictly longer
+     * resend interval slider (1–60 seconds, step 1, default 5)
+     * the three tuning sliders are disabled while the toggle is off; each option has a detailed
+       English tooltip covering its meaning, measurement/behaviour, range (sliders), default and
+       what higher/lower values do, including the `(TPS: ..., Ping: ...)` party-message suffix.
+       Behaviour is specified in `docs/spec/qol.md`
 
 ## Behaviour
 

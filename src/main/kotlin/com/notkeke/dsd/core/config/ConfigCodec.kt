@@ -78,7 +78,7 @@ object ConfigCodec {
                         LagDetectorConfig(
                             enabled = detector.bool("enabled", defaults.qol.lagDetector.enabled),
                             thresholdTps = detector.float("thresholdTps", defaults.qol.lagDetector.thresholdTps),
-                            durationSeconds = detector.int("durationSeconds", defaults.qol.lagDetector.durationSeconds),
+                            durationSeconds = detector.float("durationSeconds", defaults.qol.lagDetector.durationSeconds),
                             resendSeconds = detector.int("resendSeconds", defaults.qol.lagDetector.resendSeconds),
                         )
                     } ?: defaults.qol.lagDetector,

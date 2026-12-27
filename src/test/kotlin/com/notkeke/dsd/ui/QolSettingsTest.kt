@@ -13,11 +13,33 @@ class QolSettingsTest {
     private val config = DsdConfig()
 
     private fun options(): List<OptionSpec> =
-        SettingsModel.categories(config).single { it.id == "qol" }.options
+        SettingsModel.categories(config).single { it.id == "qol" }
+            .groups.flatMap { it.options }
 
     private fun option(id: String): OptionSpec = options().single { it.id == id }
 
     private inline fun <reified T : OptionSpec> typed(id: String): T = option(id) as T
+
+    @Test
+    fun `QOL features live in a collapsible group so future features can fold`() {
+        val category = SettingsModel.categories(config).single { it.id == "qol" }
+
+        assertTrue(category.options.isEmpty(), "QOL options belong inside feature groups")
+        val group = category.groups.single()
+        assertEquals("qol.lagDetector", group.id)
+        assertEquals("dsd.group.qol.lag_detector", group.titleKey)
+        assertEquals("dsd.group.qol.lag_detector.description", group.descriptionKey)
+        assertTrue(group.collapsed, "feature groups start folded to keep the QOL tab compact")
+        assertEquals(
+            listOf(
+                "qol.lagDetector.enabled",
+                "qol.lagDetector.thresholdTps",
+                "qol.lagDetector.durationSeconds",
+                "qol.lagDetector.resendSeconds",
+            ),
+            group.options.map { it.id },
+        )
+    }
 
     @Test
     fun `the QOL tab starts with an enabled lag detector toggle`() {
@@ -48,15 +70,17 @@ class QolSettingsTest {
         threshold.setter(15.5f)
         assertEquals(15.5f, config.qol.lagDetector.thresholdTps)
 
-        val duration = typed<IntSliderOptionSpec>("qol.lagDetector.durationSeconds")
-        assertEquals(1, duration.getter())
-        assertEquals(1, duration.min)
-        assertEquals(10, duration.max)
-        assertEquals(1, duration.step)
-        duration.setter(0)
-        assertEquals(1, config.qol.lagDetector.durationSeconds)
-        duration.setter(99)
-        assertEquals(10, config.qol.lagDetector.durationSeconds)
+        val duration = typed<FloatSliderOptionSpec>("qol.lagDetector.durationSeconds")
+        assertEquals(1.0f, duration.getter())
+        assertEquals(0.1f, duration.min)
+        assertEquals(10.0f, duration.max)
+        assertEquals(0.1f, duration.step)
+        duration.setter(0f)
+        assertEquals(0.1f, config.qol.lagDetector.durationSeconds)
+        duration.setter(99f)
+        assertEquals(10.0f, config.qol.lagDetector.durationSeconds)
+        duration.setter(0.5f)
+        assertEquals(0.5f, config.qol.lagDetector.durationSeconds)
 
         val resend = typed<IntSliderOptionSpec>("qol.lagDetector.resendSeconds")
         assertEquals(5, resend.getter())

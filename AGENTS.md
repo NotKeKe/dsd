@@ -130,10 +130,11 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
   * **AutoFill**: exact-message triggers refill the configured Skyblock item with `/gfs`.
   * **QOL**: the **TPS lag detector** (default on) measures server TPS from the interval between
     vanilla `ClientboundSetTimePacket` syncs. When TPS stays below `thresholdTps` (default 18) for
-    longer than `durationSeconds` (default 1), it sends the exact party-chat message
-    `/pc DSD> lag detected` and resends at most once per `resendSeconds` (default 5) while low.
-    Recovery rearms it. It runs only on official Hypixel hosts while in a tracked party; everywhere
-    else it is silent. Tuning lives on the seventh settings tab, **QOL**.
+    longer than `durationSeconds` (default 1.0, slider 0.1–10.0 step 0.1), it sends
+    `/pc DSD> lag detected (TPS: <tps>, Ping: <ping ms>)` and resends at most once per
+    `resendSeconds` (default 5) while low. Recovery rearms it. It runs only on official Hypixel
+    hosts while in a tracked party; everywhere else it is silent. Tuning lives on the seventh
+    settings tab, **QOL**, inside a collapsible feature group (groups start folded).
 * Non-Hypixel servers: features stay silent, never error-spam.
 
 ---
@@ -187,7 +188,8 @@ Seams (test files mirror these names):
 18. `LeapMenuGate` + `LeapKeymap` (screen takeover gate + hotbar-swap keys)
 19. `TextWrap` (pixel-accurate word wrap for screen descriptions)
 20. `TpsLagDetector` + `HypixelAddress` + `QolFeature` (lag threshold/duration/resend state machine,
-    Host gate, exact `DSD> lag detected` party alert)
+    Host gate, `LagAlertFormatter` for the exact `DSD> lag detected (TPS: ..., Ping: ...)` alert and
+    collapsible `GroupSpec` settings layout)
 
 Test rules:
 
@@ -245,7 +247,7 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
-  **0.3.0**) and the jar is stamped with it. A tag must equal that string exactly and may
+  **0.3.0-beta.1**) and the jar is stamped with it. A tag must equal that string exactly and may
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
@@ -404,9 +406,10 @@ Rules that apply to every subagent:
   the kick-line options. Manual kick prints a clickable chat notice; clicking HERE sends the party-chat
   kick line (honouring Send kick line / Inform reason) and kicks 5 ticks later. Config schema v5 migrates
   the old `block.autoKick` boolean. Verified with `./gradlew clean build` (563 tests).
-- [ ] **v0.3.0 (feat/qol-lag-detector)** — seventh settings tab **QOL** with the TPS lag detector: below 18 TPS
-  for over 1 second sends `/pc DSD> lag detected` (resend default 5 s, sliders for threshold,
-  duration and resend; default on) through the second approved client mixin observing time-sync
+- [ ] **v0.3.0-beta.1 (feat/qol-lag-detector)** — seventh settings tab **QOL** with a collapsible
+  feature group for the TPS lag detector: below 18 TPS for over 1 second sends
+  `/pc DSD> lag detected (TPS: <tps>, Ping: <ping ms>)` (resend default 5 s, sliders for threshold,
+  fractional low duration 0.1–10.0 and resend; default on) through the second approved client mixin observing time-sync
   packets; silent outside Hypixel/party. Unit tests green; awaiting owner in-game playtest before PR.
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;

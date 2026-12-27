@@ -36,6 +36,7 @@ object McLagDetector {
         registered = true
 
         QolFeature.installOutput { message -> McChat.sendCommand("pc $message") }
+        QolFeature.installPingSource { currentPingMs() }
         ClientTickEvents.END_CLIENT_TICK.register { onClientTick() }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> resetWorld() }
     }
@@ -90,5 +91,14 @@ object McLagDetector {
             QolFeature.onWorldUnload()
         }
         return ok
+    }
+
+    /**
+     * Vanilla's tab-list ping for the local player, in milliseconds; `null` before the server has
+     * sent a player-info update. The QOL formatter renders an unknown ping as `?`.
+     */
+    private fun currentPingMs(): Int? {
+        val player = Dsd.mc.player ?: return null
+        return Dsd.mc.connection?.getPlayerInfo(player.uuid)?.latency
     }
 }

@@ -110,10 +110,23 @@ data class ActionOptionSpec(
     override val kind: OptionKind get() = OptionKind.ACTION
 }
 
+/**
+ * One collapsible feature section inside a category (YACL `OptionGroup`), used by QOL so future
+ * features can be folded into compact headers instead of lengthening the whole category.
+ */
+data class GroupSpec(
+    val id: String,
+    val titleKey: String,
+    val descriptionKey: String? = null,
+    val collapsed: Boolean = false,
+    val options: List<OptionSpec>,
+)
+
 data class CategorySpec(
     val id: String,
     val titleKey: String,
-    val options: List<OptionSpec>,
+    val options: List<OptionSpec> = emptyList(),
+    val groups: List<GroupSpec> = emptyList(),
 )
 
 sealed interface KeyInputResult {
@@ -158,7 +171,7 @@ object SettingsModel {
         CategorySpec("block", "dsd.category.block", block(config)),
         CategorySpec("leap", "dsd.category.leap", leap(config)),
         CategorySpec("autofill", "dsd.category.autofill", autofill(config)),
-        CategorySpec("qol", "dsd.category.qol", qol(config)),
+        qol(config),
     )
 
     private fun general(config: DsdConfig): List<OptionSpec> = listOf(
@@ -376,7 +389,21 @@ object SettingsModel {
         ActionOptionSpec("autofill.rules", "dsd.button.manage_rules"),
     )
 
-    private fun qol(config: DsdConfig): List<OptionSpec> {
+    private fun qol(config: DsdConfig): CategorySpec = CategorySpec(
+        id = "qol",
+        titleKey = "dsd.category.qol",
+        groups = listOf(
+            GroupSpec(
+                id = "qol.lagDetector",
+                titleKey = "dsd.group.qol.lag_detector",
+                descriptionKey = "dsd.group.qol.lag_detector.description",
+                collapsed = true,
+                options = lagDetectorOptions(config),
+            ),
+        ),
+    )
+
+    private fun lagDetectorOptions(config: DsdConfig): List<OptionSpec> {
         val lag = config.qol.lagDetector
         return listOf(
             BooleanOptionSpec(
@@ -397,15 +424,15 @@ object SettingsModel {
                 setter = { lag.thresholdTps = it.coerceIn(1.0f, 20.0f) },
                 available = { lag.enabled },
             ),
-            IntSliderOptionSpec(
+            FloatSliderOptionSpec(
                 id = "qol.lagDetector.durationSeconds",
                 labelKey = "dsd.option.qol.lag_detector.duration_seconds",
                 descriptionKey = "dsd.option.qol.lag_detector.duration_seconds.tooltip",
-                min = 1,
-                max = 10,
-                step = 1,
+                min = 0.1f,
+                max = 10.0f,
+                step = 0.1f,
                 getter = { lag.durationSeconds },
-                setter = { lag.durationSeconds = it.coerceIn(1, 10) },
+                setter = { lag.durationSeconds = it.coerceIn(0.1f, 10.0f) },
                 available = { lag.enabled },
             ),
             IntSliderOptionSpec(

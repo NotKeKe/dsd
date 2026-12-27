@@ -30,7 +30,7 @@ class ConfigCodecTest {
         assertEquals(100, config.autofill.commandDelayMs)
         assertTrue(config.qol.lagDetector.enabled)
         assertEquals(18.0f, config.qol.lagDetector.thresholdTps)
-        assertEquals(1, config.qol.lagDetector.durationSeconds)
+        assertEquals(1.0f, config.qol.lagDetector.durationSeconds)
         assertEquals(5, config.qol.lagDetector.resendSeconds)
     }
 
@@ -80,7 +80,7 @@ class ConfigCodecTest {
                 LagDetectorConfig(
                     enabled = false,
                     thresholdTps = 15.5f,
-                    durationSeconds = 3,
+                    durationSeconds = 2.5f,
                     resendSeconds = 12,
                 ),
             ),
@@ -253,7 +253,7 @@ class ConfigCodecTest {
 
         assertTrue(decoded.qol.lagDetector.enabled)
         assertEquals(18.0f, decoded.qol.lagDetector.thresholdTps)
-        assertEquals(1, decoded.qol.lagDetector.durationSeconds)
+        assertEquals(1.0f, decoded.qol.lagDetector.durationSeconds)
         assertEquals(5, decoded.qol.lagDetector.resendSeconds)
     }
 

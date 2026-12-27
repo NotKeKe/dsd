@@ -15,7 +15,9 @@ import dev.isxander.yacl3.api.ButtonOption
 import dev.isxander.yacl3.api.ConfigCategory
 import dev.isxander.yacl3.api.LabelOption
 import dev.isxander.yacl3.api.Option
+import dev.isxander.yacl3.api.OptionAddable
 import dev.isxander.yacl3.api.OptionDescription
+import dev.isxander.yacl3.api.OptionGroup
 import dev.isxander.yacl3.api.YetAnotherConfigLib
 import dev.isxander.yacl3.api.controller.ControllerBuilder
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder
@@ -78,12 +80,16 @@ object DsdConfigScreen {
     private fun buildCategory(spec: CategorySpec, config: DsdConfig, configParent: Screen?): ConfigCategory {
         val category = ConfigCategory.createBuilder().name(Component.translatable(spec.titleKey))
 
-        spec.options.forEach { optionSpec ->
-            category.option(buildOption(optionSpec, config, configParent))
-            when (optionSpec.id) {
-                "leap.template" ->
-                    category.option(LabelOption.create(Component.translatable("dsd.hint.leap_template")))
+        spec.options.forEach { optionSpec -> addOption(category, optionSpec, config, configParent) }
+        spec.groups.forEach { groupSpec ->
+            val group = OptionGroup.createBuilder()
+                .name(Component.translatable(groupSpec.titleKey))
+                .collapsed(groupSpec.collapsed)
+            groupSpec.descriptionKey?.let { key ->
+                group.description(OptionDescription.of(Component.translatable(key)))
             }
+            groupSpec.options.forEach { optionSpec -> addOption(group, optionSpec, config, configParent) }
+            category.group(group.build())
         }
 
         when (spec.id) {
@@ -92,6 +98,19 @@ object DsdConfigScreen {
         }
 
         return category.build()
+    }
+
+    /** Adds one option (plus any inline hint) to the root category or a collapsible group. */
+    private fun addOption(
+        target: OptionAddable,
+        optionSpec: OptionSpec,
+        config: DsdConfig,
+        configParent: Screen?,
+    ) {
+        target.option(buildOption(optionSpec, config, configParent))
+        if (optionSpec.id == "leap.template") {
+            target.option(LabelOption.create(Component.translatable("dsd.hint.leap_template")))
+        }
     }
 
     private fun buildOption(spec: OptionSpec, config: DsdConfig, configParent: Screen?): Option<*> = when (spec) {

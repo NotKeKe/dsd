@@ -23,7 +23,10 @@ class SettingsModelTest {
 
     private val config = DsdConfig()
 
-    private fun options(): List<OptionSpec> = SettingsModel.categories(config).flatMap { it.options }
+    private fun options(): List<OptionSpec> =
+        SettingsModel.categories(config).flatMap { category ->
+            category.options + category.groups.flatMap { it.options }
+        }
 
     private fun option(id: String): OptionSpec = options().single { it.id == id }
 
@@ -48,7 +51,7 @@ class SettingsModelTest {
             ),
             categories.map { it.titleKey },
         )
-        assertTrue(categories.all { it.options.isNotEmpty() })
+        assertTrue(categories.all { it.options.isNotEmpty() || it.groups.any { group -> group.options.isNotEmpty() } })
     }
 
     @Test

@@ -13,7 +13,7 @@ original stats / leap / autofill / block-list scope. Its first feature is the **
     "lagDetector": {
       "enabled": true,
       "thresholdTps": 18.0,
-      "durationSeconds": 1,
+      "durationSeconds": 1.0,
       "resendSeconds": 5
     }
   }
@@ -23,13 +23,19 @@ original stats / leap / autofill / block-list scope. Its first feature is the **
 * `enabled` (default on): master switch for the lag detector only; every other DSD feature is
   unaffected.
 * `thresholdTps` (default `18.0`, slider `1.0..20.0`, step `0.5`): TPS below this value is "low".
-* `durationSeconds` (default `1`, slider `1..10`): low TPS must last **strictly longer** than this
-  before the first party-chat alert is sent.
+* `durationSeconds` (default `1.0`, slider `0.1..10.0`, step `0.1`, decimals allowed): low TPS must
+  last **strictly longer** than this before the first party-chat alert is sent. For example `0.5`
+  means over half a second and `1.5` means over one and a half seconds.
 * `resendSeconds` (default `5`, slider `1..60`): while TPS stays low, the alert is repeated at most
   once per this interval. Recovery starts a fresh episode, including a fresh first alert.
 
 All QOL options are on the **QOL** tab; invalid config values are clamped by the settings model, and
 the runtime detector falls back to safe defaults for hand-edited garbage.
+
+Each QOL feature is one collapsible **YACL group** on that tab (`SettingsModel` `GroupSpec` →
+`OptionGroup`). Groups start folded so the tab stays compact as more QOL features are added; the
+arrow/header expands a group to reveal its options. The lag detector group is titled
+`TPS lag detector` (`dsd.group.qol.lag_detector`) with its own tooltip.
 
 ### TPS measurement
 
@@ -57,7 +63,8 @@ client thread.
   (the server is already overdue for its next sync). This detects a fully frozen server even while
   no time packet is arriving.
 * Low time resets as soon as a completed sync interval measures `>= thresholdTps` (recovery).
-* When continuous low time is strictly greater than `durationSeconds * 1000`, return an alert.
+* When continuous low time is strictly greater than `durationSeconds * 1000` (milliseconds rounded
+  from the float), return an alert.
   Repeated alerts are allowed only after `resendSeconds * 1000` has elapsed; a healthy interval
   clears that cooldown.
 * `reset()` forgets the baseline, low timer and cooldown (world unload, leaving the party/Hypixel,
@@ -65,10 +72,23 @@ client thread.
 
 ### Sending
 
-* The outgoing party message is exactly `DSD> lag detected` via the party command `/pc`
-  (`McChat.sendCommand("pc DSD> lag detected")`).
+* The outgoing party message is:
+
+  ```
+  DSD> lag detected (TPS: <tps>, Ping: <ping>)
+  ```
+
+  For example: `DSD> lag detected (TPS: 17.9, Ping: 42)`.
+  * `<tps>` is the detector's current TPS estimate at the moment of the alert, floored to one
+    decimal and clamped to `0.0..20.0`; flooring keeps `17.985` (low against 18.0) from displaying
+    as a healthy-looking `18.0`.
+  * `<ping>` is the local player's vanilla tab-list ping in milliseconds
+    (`ClientPacketListener.getPlayerInfo(player.uuid)?.latency`). A missing, negative or failing
+    ping lookup is shown as `?` in the `Ping` field.
+  * The message is sent to party chat via `/pc` (`McChat.sendCommand("pc <message>")`).
 * `QolFeature` (pure wiring) reads the live config, feeds the pure detector from the timestamped
-  client hooks, and forwards the exact message to an installed output sink. Every handler catches
+  client hooks, formats the alert through the pure `LagAlertFormatter` using the installed
+  `LagPingSource`, and forwards the exact message to an installed output sink. Every handler catches
   its own failures, so no exception escapes to the game or chat bus.
 * The Minecraft adapter (`McLagDetector`) only calls the feature while:
   * the player is connected to Hypixel (`mc.hypixel.net`, `hypixel.net` or a `*.hypixel.net` host;
@@ -90,12 +110,18 @@ class TpsLagDetector(thresholdTps: Double = 18.0, sustainedMs: Long = 1000, rese
 
 object HypixelAddress { fun isHypixel(serverAddress: String?): Boolean }
 
+object LagAlertFormatter {
+    fun format(tps: Double, pingMs: Int?): String   // "DSD> lag detected (TPS: ..., Ping: ...)"
+}
+
 fun interface LagAlertOutput { fun sendPartyMessage(message: String) }
+fun interface LagPingSource { fun currentPingMs(): Int? }
 
 object QolFeature {
     const val LAG_MESSAGE: String = "DSD> lag detected"
     fun init(config: ConfigStore)
     fun installOutput(output: LagAlertOutput)
+    fun installPingSource(source: LagPingSource)
     fun onServerTimePacket(nowMs: Long)
     fun onTick(nowMs: Long)
     fun onWorldUnload()

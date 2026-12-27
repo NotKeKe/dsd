@@ -23,9 +23,9 @@ UI instead of chat commands.
   another mod such as Odin.
 * **AutoFill** — watch chat for a trigger sentence and top your Skyblock item back up with `/gfs`.
 * **QOL · TPS lag detector** — when the server's TPS drops below 18 for more than a second, tell
-  your party with `DSD> lag detected` and resend it every few seconds while the lag lasts. Adjust
-  the threshold, low duration and resend interval (or switch it off) on the **QOL** page; it only
-  runs on Hypixel while you are in a party.
+  your party with `DSD> lag detected (TPS: …, Ping: …)` and resend it every few seconds while the
+  lag lasts. Adjust the threshold, low duration and resend interval (or switch it off) inside the
+  collapsible feature group on the **QOL** page; it only runs on Hypixel while you are in a party.
 * **Block list** — three kick modes: off (no lookup), manual (a chat notice with a hoverable reason
   and a clickable **HERE** link that kicks the player), or auto kick; with a reason. **Send kick
   line** and **Inform reason** apply to both manual and auto kick; in manual mode the line is sent
@@ -80,7 +80,7 @@ displayed again.
 | Block List | Kick mode (Off / Manual kick / Auto kick), kick-line options, list editor (add/remove/reason) |
 | Leap | Enable/disable the leap menu, message template, channel, sorting, keybind mode, scale, card background, preview |
 | AutoFill | Rule editor, match mode, command delay |
-| QOL | TPS lag detector toggle, TPS threshold, low duration, resend interval |
+| QOL | Collapsible TPS lag detector group: toggle, TPS threshold, low duration, resend interval |
 
 ![Settings — General](docs/screenshots/settings-general.png)
 ![Settings — API](docs/screenshots/settings-api.png)
