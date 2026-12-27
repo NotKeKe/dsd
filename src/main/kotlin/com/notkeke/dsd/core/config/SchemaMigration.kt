@@ -45,7 +45,20 @@ object SchemaMigration {
                 leap.remove("colorStyle")
             }
         }
+
+        // v4 -> v5: `block.autoKick` (boolean) became `block.kickMode` (OFF / MANUAL / AUTO);
+        // true maps to AUTO and false (or a missing value) maps to OFF.
+        migrateBlockKickMode(root)
         return root
+    }
+
+    private fun migrateBlockKickMode(root: JsonObject) {
+        val block = root.get("block")?.takeIf { it.isJsonObject }?.asJsonObject ?: return
+        if (!block.has("kickMode")) {
+            val wasEnabled = block.booleanOrNull("autoKick") ?: false
+            block.addProperty("kickMode", if (wasEnabled) BlockKickMode.AUTO.name else BlockKickMode.OFF.name)
+        }
+        block.remove("autoKick")
     }
 
     private fun JsonObject.booleanOrNull(key: String): Boolean? {

@@ -10,7 +10,8 @@ data class ApiConfig(var key: String = "", var cacheTtlSeconds: Int = 180)
 data class StatsConfig(var onPartyFinderJoin: Boolean = true, var showArmorHover: Boolean = true,
                        var showFloorHover: Boolean = true, var showOwnedHover: Boolean = true)
 data class BlockEntry(var uuid: String = "", var name: String = "", var reason: String = "", var addedAt: String = "")
-data class BlockConfig(var entries: MutableList<BlockEntry>, var autoKick: Boolean = false,
+enum class BlockKickMode { OFF, MANUAL, AUTO }
+data class BlockConfig(var entries: MutableList<BlockEntry>, var kickMode: BlockKickMode = BlockKickMode.OFF,
                        var sendKickLine: Boolean = true, var informReason: Boolean = true)
 enum class LeapChannel { PARTY, CHAT }
 enum class LeapSorting { ODIN, CLASS, NAME, CUSTOM, NONE }
@@ -99,6 +100,15 @@ data class Refill(val itemId: String, val current: Int, val target: Int, val nee
 object TriggerMatcher { fun matches(rule: AutofillRule, chatText: String, mode: MatchMode): Boolean }
 object AutofillPlanner { fun plan(rules: List<AutofillRule>, counts: Map<String, Int>): List<Refill> }
 object KickLine { fun text(name: String, reason: String?, informReason: Boolean, addedAt: java.time.Instant): String }
+object ManualKickNotice { fun build(playerName: String, entry: BlockEntry, addedAt: java.time.Instant): RichText }
+sealed interface KickPlan {
+    data class Auto(val message: String?, val kickCommand: String) : KickPlan
+    data class Manual(val notice: RichText, val message: String?, val clickId: String, val kickCommand: String) : KickPlan
+}
+object AutoKickPlanner {
+    fun plan(playerName: String, localPlayerName: String?, entry: BlockEntry?, mode: BlockKickMode,
+             sendKickLine: Boolean, informReason: Boolean, now: java.time.Instant): KickPlan?
+}
 class BlockList(entries: MutableList<BlockEntry>) {          // config's list, mutated in place
     fun add(uuid: String, name: String, reason: String, addedAt: String)
     fun remove(nameOrUuid: String): Boolean

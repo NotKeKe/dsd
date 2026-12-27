@@ -4,12 +4,14 @@ import com.google.gson.JsonParser
 import com.notkeke.dsd.Dsd
 import com.notkeke.dsd.core.chat.ChatBus
 import com.notkeke.dsd.core.chat.ChatEvent
+import com.notkeke.dsd.core.config.BlockKickMode
 import com.notkeke.dsd.core.config.ConfigStore
 import com.notkeke.dsd.core.net.HttpClient
 import com.notkeke.dsd.core.net.HttpGet
 import com.notkeke.dsd.core.net.HttpResult
 import com.notkeke.dsd.core.net.TtlCache
 import com.notkeke.dsd.mc.McChat
+import com.notkeke.dsd.mc.McChatClicks
 import com.notkeke.dsd.mc.McLocalPlayer
 import com.notkeke.dsd.mc.McScheduler
 import kotlinx.coroutines.runBlocking
@@ -21,8 +23,10 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * Block-list enforcement: on a party-finder join, resolve the joiner through Mojang, look them up in
- * the live block list, announce the kick in party chat and kick 5 ticks later.
+ * Block-list enforcement: on a party-finder join in manual or auto mode, resolve the joiner through
+ * Mojang and look them up in the live block list. Auto mode announces the kick in party chat and
+ * kicks 5 ticks later. Manual mode only prints a clickable chat notice; clicking HERE sends the
+ * optional kick line and runs the kick 5 ticks later. Off mode returns before any lookup.
  *
  * Lookups run off the client thread (single-thread executor) and successful resolutions are cached
  * with [TtlCache]. Failures are logged, treated as "not blocked" and deliberately not cached, so a
@@ -56,7 +60,7 @@ object BlockFeature {
             val join = routed.events.filterIsInstance<ChatEvent.PartyFinderJoin>().firstOrNull()
                 ?: return@subscribe
             val block = config.config.block
-            if (!block.autoKick || block.entries.isEmpty()) return@subscribe
+            if (block.kickMode == BlockKickMode.OFF || block.entries.isEmpty()) return@subscribe
             onPartyFinderJoin(config, http, join.playerName, now)
         }
         Dsd.logger.info("[DSD] block-list auto-kick registered")
@@ -71,6 +75,7 @@ object BlockFeature {
         val name = playerName.trim()
         if (name.isEmpty()) return
         if (isLocalPlayer(name)) return
+        if (config.config.block.kickMode == BlockKickMode.OFF) return
         if (config.config.block.entries.isEmpty()) return
 
         val cached = uuidCache.get(name)
@@ -99,7 +104,7 @@ object BlockFeature {
 
     private fun enforce(config: ConfigStore, playerName: String, uuid: String, now: Instant) {
         val block = config.config.block
-        if (!block.autoKick || block.entries.isEmpty()) return
+        if (block.kickMode == BlockKickMode.OFF || block.entries.isEmpty()) return
         if (isLocalPlayer(playerName)) return
 
         val entry = BlockList(block.entries).find(byUuid = uuid) ?: return
@@ -108,14 +113,25 @@ object BlockFeature {
             playerName = playerName,
             localPlayerName = McLocalPlayer.name,
             entry = entry,
-            autoKick = block.autoKick,
+            mode = block.kickMode,
             sendKickLine = block.sendKickLine,
             informReason = block.informReason,
             now = now,
         ) ?: return
 
-        plan.message?.let { McChat.sendCommand("pc $it") }
-        McScheduler.afterTicks(KICK_DELAY_TICKS) { McChat.sendCommand(plan.kickCommand) }
+        when (plan) {
+            is KickPlan.Auto -> {
+                plan.message?.let { McChat.sendCommand("pc $it") }
+                McScheduler.afterTicks(KICK_DELAY_TICKS) { McChat.sendCommand(plan.kickCommand) }
+            }
+            is KickPlan.Manual -> {
+                McChatClicks.arm(plan.clickId) {
+                    plan.message?.let { McChat.sendCommand("pc $it") }
+                    McScheduler.afterTicks(KICK_DELAY_TICKS) { McChat.sendCommand(plan.kickCommand) }
+                }
+                McChat.line(plan.notice)
+            }
+        }
     }
 
     private fun isLocalPlayer(name: String): Boolean =

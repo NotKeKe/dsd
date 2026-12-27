@@ -45,7 +45,7 @@ object ConfigCodec {
             block = migrated.obj("block")?.let { section ->
                 BlockConfig(
                     entries = decodeEntries(section),
-                    autoKick = section.bool("autoKick", defaults.block.autoKick),
+                    kickMode = section.enumValue("kickMode", defaults.block.kickMode),
                     sendKickLine = section.bool("sendKickLine", defaults.block.sendKickLine),
                     informReason = section.bool("informReason", defaults.block.informReason),
                 )

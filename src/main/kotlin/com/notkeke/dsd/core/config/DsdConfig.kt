@@ -48,6 +48,9 @@ enum class LeapPreviewBackdrop {
     DIM,
 }
 
+/** What the block list does when a blocked player joins the dungeon group. */
+enum class BlockKickMode { OFF, MANUAL, AUTO }
+
 data class ApiConfig(
     var key: String = "",
     var cacheTtlSeconds: Int = 180,
@@ -69,7 +72,7 @@ data class BlockEntry(
 
 data class BlockConfig(
     var entries: MutableList<BlockEntry> = mutableListOf(),
-    var autoKick: Boolean = false,
+    var kickMode: BlockKickMode = BlockKickMode.OFF,
     var sendKickLine: Boolean = true,
     var informReason: Boolean = true,
 )
@@ -136,6 +139,6 @@ data class DsdConfig(
     var ui: UiConfig = UiConfig(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 4
+        const val CURRENT_SCHEMA: Int = 5
     }
 }

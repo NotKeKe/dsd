@@ -19,9 +19,12 @@ object KickLine {
     private val TIMESTAMP: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT).withZone(ZoneOffset.UTC)
 
+    /** The documented UTC timestamp form, e.g. `2026-11-25 10:32 UTC+0000`. */
+    fun formatAddedAt(addedAt: Instant): String = "${TIMESTAMP.format(addedAt)} UTC+0000"
+
     fun text(name: String, reason: String?, informReason: Boolean, addedAt: Instant): String {
         val shownReason = if (informReason && !reason.isNullOrBlank()) reason.trim() else DEFAULT_REASON
         // DSD used strftime("%Y-%m-%d %H:%M %Z%z") on a UTC-aware datetime: "UTC" + "+0000".
-        return """Kicking $name, reason: "$shownReason" (added at ${TIMESTAMP.format(addedAt)} UTC+0000)"""
+        return """Kicking $name, reason: "$shownReason" (added at ${formatAddedAt(addedAt)})"""
     }
 }

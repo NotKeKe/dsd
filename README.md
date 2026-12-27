@@ -22,7 +22,10 @@ UI instead of chat commands.
   (`Enable leap menu`) to keep DSD's other features but leave the leap screen to the vanilla game or
   another mod such as Odin.
 * **AutoFill** — watch chat for a trigger sentence and top your Skyblock item back up with `/gfs`.
-* **Block list** — optionally kick blocked players that join your dungeon group, with a reason.
+* **Block list** — three kick modes: off (no lookup), manual (a chat notice with a hoverable reason
+  and a clickable **HERE** link that kicks the player), or auto kick; with a reason. **Send kick
+  line** and **Inform reason** apply to both manual and auto kick; in manual mode the line is sent
+  only after **HERE** is clicked.
 * **Settings UI** — one command: `/dsd` (or Right Shift). Six categories, live validation, and your
   API key is only ever displayed as `abcde********`.
 
@@ -70,7 +73,7 @@ displayed again.
 | General | Open-UI keybind, version |
 | API | Key (masked input, test, clear), cache TTL |
 | Stats Display | Auto-display toggle, hover toggles, sample-stats preview, player search |
-| Block List | Auto-kick behaviour, list editor (add/remove/reason) |
+| Block List | Kick mode (Off / Manual kick / Auto kick), kick-line options, list editor (add/remove/reason) |
 | Leap | Enable/disable the leap menu, message template, channel, sorting, keybind mode, scale, card background, preview |
 | AutoFill | Rule editor, match mode, command delay |
 
