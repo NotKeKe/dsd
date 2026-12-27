@@ -72,6 +72,18 @@ object ConfigCodec {
                     commandDelayMs = section.int("commandDelayMs", defaults.autofill.commandDelayMs),
                 )
             } ?: defaults.autofill,
+            qol = migrated.obj("qol")?.let { section ->
+                QolConfig(
+                    lagDetector = section.obj("lagDetector")?.let { detector ->
+                        LagDetectorConfig(
+                            enabled = detector.bool("enabled", defaults.qol.lagDetector.enabled),
+                            thresholdTps = detector.float("thresholdTps", defaults.qol.lagDetector.thresholdTps),
+                            durationSeconds = detector.float("durationSeconds", defaults.qol.lagDetector.durationSeconds),
+                            resendSeconds = detector.int("resendSeconds", defaults.qol.lagDetector.resendSeconds),
+                        )
+                    } ?: defaults.qol.lagDetector,
+                )
+            } ?: defaults.qol,
             ui = migrated.obj("ui")?.let { section ->
                 UiConfig(
                     openKey = section.str("openKey", defaults.ui.openKey),

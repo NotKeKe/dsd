@@ -119,6 +119,19 @@ data class AutofillConfig(
     var commandDelayMs: Int = 100,
 )
 
+/** QOL's server TPS watchdog (see `docs/spec/qol.md`). */
+data class LagDetectorConfig(
+    var enabled: Boolean = true,
+    var thresholdTps: Float = 18.0f,
+    var durationSeconds: Float = 1.0f,
+    var resendSeconds: Int = 5,
+)
+
+/** Optional quality-of-life features; independent of DSD's core stats/leap/autofill/block tools. */
+data class QolConfig(
+    var lagDetector: LagDetectorConfig = LagDetectorConfig(),
+)
+
 data class UiConfig(
     var openKey: String = "key.keyboard.right.shift",
 )
@@ -136,6 +149,7 @@ data class DsdConfig(
     var block: BlockConfig = BlockConfig(),
     var leap: LeapConfig = LeapConfig(),
     var autofill: AutofillConfig = AutofillConfig(),
+    var qol: QolConfig = QolConfig(),
     var ui: UiConfig = UiConfig(),
 ) {
     companion object {

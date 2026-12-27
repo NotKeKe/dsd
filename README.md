@@ -22,11 +22,16 @@ UI instead of chat commands.
   (`Enable leap menu`) to keep DSD's other features but leave the leap screen to the vanilla game or
   another mod such as Odin.
 * **AutoFill** — watch chat for a trigger sentence and top your Skyblock item back up with `/gfs`.
+* **QOL · TPS lag detector** — when the server's TPS drops below 18 for more than a second, tell
+  your party with `DSD> Lag detected (TPS: …, Ping: …)` and resend it every few seconds while the
+  lag lasts. Adjust the threshold, low duration and resend interval (or switch it off) inside the
+  collapsible feature group on the **QOL** page; it only runs on Hypixel while you are in a party.
+  Use `/dsd tps` and `/dsd ping` any time in a live world to print the current TPS/ping.
 * **Block list** — three kick modes: off (no lookup), manual (a chat notice with a hoverable reason
   and a clickable **HERE** link that kicks the player), or auto kick; with a reason. **Send kick
   line** and **Inform reason** apply to both manual and auto kick; in manual mode the line is sent
   only after **HERE** is clicked.
-* **Settings UI** — one command: `/dsd` (or Right Shift). Six categories, live validation, and your
+* **Settings UI** — one command: `/dsd` (or Right Shift). Seven categories, live validation, and your
   API key is only ever displayed as `abcde********`.
 
 ![The stats block DSD prints for a party member](docs/screenshots/stats-sample.png)
@@ -59,9 +64,11 @@ install it.
 4. Play. Party finder joins print stats automatically; open the Spirit Leap menu in a dungeon to see
    the leap cards.
 
-`/dsd` opens the settings UI, and `/dsd search <player>` prints a stats block for any player without
-opening the UI. The open-UI key (default Right Shift) is a click-to-bind control on the General page:
-click it, press the key you want, done.
+`/dsd` opens the settings UI, `/dsd search <player>` prints a stats block for any player without
+opening the UI, `/dsd tps` prints `DSD> TPS: 12.6`, and `/dsd ping` prints `DSD> Ping: 123ms`. Both
+status commands use the always-on TPS/ping measurements and can be run in any live world, even
+outside a party. The open-UI key (default Right Shift) is a click-to-bind control on the General
+page: click it, press the key you want, done.
 
 Your API key's prefix is shown for recognition only (`abcde********`); the full key is never
 displayed again.
@@ -76,6 +83,7 @@ displayed again.
 | Block List | Kick mode (Off / Manual kick / Auto kick), kick-line options, list editor (add/remove/reason) |
 | Leap | Enable/disable the leap menu, message template, channel, sorting, keybind mode, scale, card background, preview |
 | AutoFill | Rule editor, match mode, command delay |
+| QOL | Collapsible TPS lag detector group: toggle, TPS threshold, low duration, resend interval |
 
 ![Settings — General](docs/screenshots/settings-general.png)
 ![Settings — API](docs/screenshots/settings-api.png)

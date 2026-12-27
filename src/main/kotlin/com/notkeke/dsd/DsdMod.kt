@@ -15,7 +15,10 @@ import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.mc.McChat
 import com.notkeke.dsd.mc.McChatClicks
 import com.notkeke.dsd.mc.McChatListener
+import com.notkeke.dsd.mc.McLagDetector
 import com.notkeke.dsd.mc.McLeapOverlay
+import com.notkeke.dsd.qol.QolFeature
+import com.notkeke.dsd.qol.QolStatusFormatter
 import com.notkeke.dsd.stats.HypixelApi
 import com.notkeke.dsd.stats.HypixelResponse
 import com.notkeke.dsd.stats.StatsFeature
@@ -77,15 +80,17 @@ object DsdMod : ClientModInitializer {
         AutofillFeature.init(configStore, chatBus)
         BlockFeature.init(configStore, httpClient, chatBus)
         LeapFeature.init(configStore, chatBus)
+        QolFeature.init(configStore)
         McLeapOverlay.register()
+        McLagDetector.register()
         StatsFeature.init(configStore, httpClient, chatBus)
 
         // UI → feature callbacks (the UI does no networking itself).
         DsdRootScreen.statsSearch = { name -> ioScope.launch { StatsFeature.search(name) } }
         DsdRootScreen.keyTester = { key -> ioScope.launch { testApiKey(key) } }
 
-        // The only entry point the user needs: `/dsd` opens the settings UI.
-        // `/dsd search <name>` is the one retained sub-command (the UI has a Search page too).
+        // `/dsd` opens the settings UI; `/dsd search <name>` prints stats; `/dsd tps` and
+        // `/dsd ping` print the live server TPS / play-state ping.
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
                 literal("dsd").executes {
@@ -99,6 +104,16 @@ object DsdMod : ClientModInitializer {
                             1
                         },
                     ),
+                ).then(
+                    literal("tps").executes {
+                        McChat.line(DsdLine.text(QolStatusFormatter.tpsBody(McLagDetector.currentTps()), TextColor.WHITE))
+                        1
+                    },
+                ).then(
+                    literal("ping").executes {
+                        McChat.line(DsdLine.text(QolStatusFormatter.pingBody(McLagDetector.currentPingMs()), TextColor.WHITE))
+                        1
+                    },
                 ),
             )
         }

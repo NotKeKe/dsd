@@ -23,17 +23,20 @@ class SettingsModelTest {
 
     private val config = DsdConfig()
 
-    private fun options(): List<OptionSpec> = SettingsModel.categories(config).flatMap { it.options }
+    private fun options(): List<OptionSpec> =
+        SettingsModel.categories(config).flatMap { category ->
+            category.options + category.groups.flatMap { it.options }
+        }
 
     private fun option(id: String): OptionSpec = options().single { it.id == id }
 
     private inline fun <reified T : OptionSpec> typed(id: String): T = option(id) as T
 
     @Test
-    fun `the six categories are declared in tab order`() {
+    fun `the seven categories are declared in tab order`() {
         val categories = SettingsModel.categories(config)
         assertEquals(
-            listOf("general", "api", "stats", "block", "leap", "autofill"),
+            listOf("general", "api", "stats", "block", "leap", "autofill", "qol"),
             categories.map { it.id },
         )
         assertEquals(
@@ -44,10 +47,11 @@ class SettingsModelTest {
                 "dsd.category.block",
                 "dsd.category.leap",
                 "dsd.category.autofill",
+                "dsd.category.qol",
             ),
             categories.map { it.titleKey },
         )
-        assertTrue(categories.all { it.options.isNotEmpty() })
+        assertTrue(categories.all { it.options.isNotEmpty() || it.groups.any { group -> group.options.isNotEmpty() } })
     }
 
     @Test
@@ -78,6 +82,10 @@ class SettingsModelTest {
             "autofill.rules",
             "autofill.matchMode",
             "autofill.commandDelayMs",
+            "qol.lagDetector.enabled",
+            "qol.lagDetector.thresholdTps",
+            "qol.lagDetector.durationSeconds",
+            "qol.lagDetector.resendSeconds",
         )
 
         val fieldIds = options().map { it.id }.filterNot { it.startsWith(ACTION_PREFIX) }

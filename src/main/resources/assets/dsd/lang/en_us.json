@@ -7,6 +7,7 @@
   "dsd.category.block": "Block List",
   "dsd.category.leap": "Leap",
   "dsd.category.autofill": "AutoFill",
+  "dsd.category.qol": "QOL",
 
   "dsd.option.ui.open_key": "Open UI keybind",
   "dsd.option.ui.open_key.tooltip": "Click and press the key you want to use to open this menu.",
@@ -67,6 +68,18 @@
   "dsd.option.autofill.match_mode.tooltip": "Exact = the whole chat line must equal the trigger.\nContains = the trigger may appear anywhere in the chat line.",
   "dsd.option.autofill.command_delay": "Command delay (ms)",
   "dsd.option.autofill.command_delay.tooltip": "Delay between two /gfs commands triggered by one message.",
+
+  "dsd.option.qol.lag_detector.enabled": "TPS lag detector",
+  "dsd.option.qol.lag_detector.enabled.tooltip": "Master switch for the TPS lag detector.\nOn = watch server TPS from the interval between vanilla time-sync packets. When TPS stays below the threshold for longer than the low duration, DSD sends \"DSD> Lag detected (TPS: <current TPS>, Ping: <your ping in ms>)\" to party chat with /pc and repeats it while TPS remains low. TPS is shown to one decimal place (rounded down). Ping is measured once per second from a direct client-server ping request, not copied from the tab list; if no valid pong has arrived yet, \"?\" is shown instead. It only runs on Hypixel while you are in a party.\nOff = no TPS checks, no lag detection and no party-chat alerts. Other DSD features are unaffected.\nDefault: On.",
+  "dsd.option.qol.lag_detector.threshold_tps": "TPS threshold",
+  "dsd.option.qol.lag_detector.threshold_tps.tooltip": "Low TPS threshold, in TPS (ticks per second).\nHow it is measured: the server normally sends a time-sync packet every 20 ticks (1 second), and DSD estimates TPS from the time between those packets (20.0 TPS = full speed).\nTPS strictly below this value counts as low. For example, at the default 18.0, readings of 17.9 and lower are low, while 18.0 and above are healthy. A lower value alerts only on heavier lag; a higher value alerts more easily.\nRange: 1.0-20.0 TPS, step 0.5. Default: 18.0 TPS.",
+  "dsd.option.qol.lag_detector.duration_seconds": "Low duration (s)",
+  "dsd.option.qol.lag_detector.duration_seconds.tooltip": "Low duration in seconds: how long TPS must remain continuously below the threshold before the first alert.\nThe low period must be longer than this value. Decimals are allowed, for example 0.5 waits for more than half a second and 1.5 waits for more than a second and a half. At the default 1.0, a brief dip shorter than one second does not trigger; DSD waits until TPS has been below the threshold for more than 1 second, then sends \"DSD> Lag detected\" in party chat. Higher values ignore short lag spikes but delay the alert; lower values react sooner.\nRange: 0.1-10.0 seconds, step 0.1. Default: 1.0 second.",
+  "dsd.option.qol.lag_detector.resend_seconds": "Resend interval (s)",
+  "dsd.option.qol.lag_detector.resend_seconds.tooltip": "Resend interval in seconds: the minimum time between repeated \"DSD> Lag detected (TPS: ..., Ping: ...)\" messages while TPS stays below the threshold.\nAfter the first alert, DSD sends at most one more alert per this many seconds, and only while TPS is still low. A new alert cannot be sent earlier even if the server keeps lagging. When TPS recovers (a healthy time-sync interval at or above the threshold), the cooldown is cleared, so the next lag episode can alert again as soon as its low duration is exceeded. This value does not delay the first alert.\nRange: 1-60 seconds, step 1. Default: 5 seconds.",
+
+  "dsd.group.qol.lag_detector": "TPS lag detector",
+  "dsd.group.qol.lag_detector.description": "Collapsible QOL feature group. Click the arrow to expand or collapse the TPS lag detector settings: enable toggle, TPS threshold, low duration and resend interval.",
 
   "dsd.button.change_key": "Change key",
   "dsd.button.clear_key": "Clear key",

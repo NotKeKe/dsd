@@ -7,6 +7,10 @@ adds the "Configure" button. Everything is English.
 
 * `/dsd` (client command) ??open the config screen.
 * `/dsd search <player>` ??print that player's stats block (the same pipeline as the UI search page).
+* `/dsd tps` ??print `DSD> TPS: 12.6` (or `DSD> TPS: ?` before a measurement) from the always-on TPS
+  meter; works in any live world, independent of party/Hypixel/detector toggle.
+* `/dsd ping` ??print `DSD> Ping: 123ms` (or `DSD> Ping: ?` before a valid pong) from the always-on
+  play-state ping sampler.
 * Right Shift keybind (`ui.openKey`, click-to-bind in General).
 * ModMenu "Configure" button (only when ModMenu is installed).
 * No other commands exist. If YACL is missing at runtime, show one chat line
@@ -83,6 +87,20 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * "Manage rules" button ??`AutofillScreen`: rule rows (item id, target, trigger, enabled toggle),
      add rule form, pause/resume, delete, validation messages
    * match mode (Exact / Contains, via `ChoiceScreen`), command delay slider (0??000 ms, step 50)
+7. **QOL**
+   * each QOL feature is a collapsible YACL `OptionGroup` section with a title and tooltip; groups
+     start folded (compact for future QOL features) and the arrow expands/collapses the settings
+   * `TPS lag detector` group:
+     * TPS lag detector toggle (first row, default on)
+     * TPS threshold slider (1.0–20.0 TPS, step 0.5, default 18.0)
+     * low duration slider (0.1–10.0 seconds, step 0.1, default 1.0, decimals allowed): low TPS must
+       last strictly longer
+     * resend interval slider (1–60 seconds, step 1, default 5)
+     * the three tuning sliders are disabled while the toggle is off; each option has a detailed
+       English tooltip covering its meaning, measurement/behaviour, range (sliders), default and
+       what higher/lower values do, including the `(TPS: ..., Ping: ...)` party-message suffix and
+       that Ping is measured from a direct ping request rather than the tab list.
+       Behaviour is specified in `docs/spec/qol.md`
 
 ## Behaviour
 
