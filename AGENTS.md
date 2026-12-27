@@ -245,7 +245,7 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
-  **0.2.0**) and the jar is stamped with it. A tag must equal that string exactly and may
+  **0.3.0**) and the jar is stamped with it. A tag must equal that string exactly and may
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
@@ -404,7 +404,7 @@ Rules that apply to every subagent:
   the kick-line options. Manual kick prints a clickable chat notice; clicking HERE sends the party-chat
   kick line (honouring Send kick line / Inform reason) and kicks 5 ticks later. Config schema v5 migrates
   the old `block.autoKick` boolean. Verified with `./gradlew clean build` (563 tests).
-- [ ] **feat/qol-lag-detector** — seventh settings tab **QOL** with the TPS lag detector: below 18 TPS
+- [ ] **v0.3.0 (feat/qol-lag-detector)** — seventh settings tab **QOL** with the TPS lag detector: below 18 TPS
   for over 1 second sends `/pc DSD> lag detected` (resend default 5 s, sliders for threshold,
   duration and resend; default on) through the second approved client mixin observing time-sync
   packets; silent outside Hypixel/party. Unit tests green; awaiting owner in-game playtest before PR.
