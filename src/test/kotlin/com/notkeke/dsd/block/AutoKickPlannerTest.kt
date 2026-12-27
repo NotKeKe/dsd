@@ -65,9 +65,10 @@ class AutoKickPlannerTest {
     }
 
     @Test
-    fun `manual mode returns only the clickable notice`() {
+    fun `manual mode returns the clickable notice and can turn the kick line off`() {
         val plan = assertInstanceOf(KickPlan.Manual::class.java, plan(mode = BlockKickMode.MANUAL, sendKickLine = false, informReason = false))
 
+        assertNull(plan.message)
         assertEquals(
             "DSD(Block list)> Steve is in your block list. See reason. Click HERE to kick user.",
             plan.notice.plain,
@@ -75,6 +76,26 @@ class AutoKickPlannerTest {
         val clickable = plan.notice.spans.filter { it.click != null }
         assertEquals(listOf("HERE"), clickable.map { it.text })
         assertEquals(ClickAction.RunCommand("/party kick Steve"), clickable.single().click)
+    }
+
+    @Test
+    fun `manual mode sends the kick line when it is enabled`() {
+        val plan = assertInstanceOf(KickPlan.Manual::class.java, plan(mode = BlockKickMode.MANUAL, entry = entry(reason = "cheating")))
+
+        assertEquals(
+            """Kicking Steve, reason: "cheating" (added at 2026-11-25 10:32 UTC+0000)""",
+            plan.message,
+        )
+    }
+
+    @Test
+    fun `manual mode kick line obeys informReason`() {
+        val plan = assertInstanceOf(KickPlan.Manual::class.java, plan(mode = BlockKickMode.MANUAL, entry = entry(reason = "cheating"), informReason = false))
+
+        assertEquals(
+            """Kicking Steve, reason: "You are on the block list" (added at 2026-11-25 10:32 UTC+0000)""",
+            plan.message,
+        )
     }
 
     @Test

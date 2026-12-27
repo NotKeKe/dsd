@@ -55,16 +55,18 @@ if current < target:
   lookup, and send no chat message or kick. A schema-v4 `block.autoKick` boolean migrates to `AUTO`
   when true and `OFF` when false or missing.
 * `MANUAL`: resolve the joiner's UUID (cached) and look them up in the live block list. If listed,
-  print in the client's chat (never party chat) a notice whose plain text is exactly:
+  * if `block.sendKickLine`, send the same party-chat kick line as `AUTO` (honouring
+    `block.informReason`);
+  * print in the client's chat (never party chat) a notice whose plain text is exactly:
   `DSD(Block list)> <name> is in your block list. See reason. Click HERE to kick user.`
-  * `reason` is hoverable: its tooltip shows `Reason: <stored reason, or "You are on the block list">`
-    and `Added at <yyyy-MM-dd HH:mm UTC+0000>`.
-  * `HERE` is clickable and runs `/party kick <name>`. Manual mode never kicks or sends party chat
-    by itself. `block.sendKickLine` and `block.informReason` do not affect manual mode.
+    * `reason` is hoverable: its tooltip shows `Reason: <stored reason, or "You are on the block list">`
+      and `Added at <yyyy-MM-dd HH:mm UTC+0000>`.
+    * `HERE` is clickable and runs `/party kick <name>`. Manual mode never kicks until `HERE` is
+      clicked.
 * `AUTO`: the original behaviour:
   1. Resolve the joiner's UUID (cached).
   2. If not on the list → do nothing.
-  3. If `block.sendKickLine`, send party chat:
+  3. If `block.sendKickLine`, send party chat (the same line applies in `MANUAL`):
      `/pc Kicking <name>, reason: "<reason | "You are on the block list"> (added at <yyyy-MM-dd HH:mm UTC+0000>)"`
      using the stored reason when non-empty and `block.informReason`, otherwise the default.
      The timestamp is UTC and rendered exactly like DSD's Python `strftime("%Y-%m-%d %H:%M %Z%z")` on a

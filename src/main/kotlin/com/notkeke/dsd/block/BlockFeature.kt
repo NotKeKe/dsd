@@ -24,8 +24,8 @@ import java.util.concurrent.Executors
 /**
  * Block-list enforcement: on a party-finder join in manual or auto mode, resolve the joiner through
  * Mojang and look them up in the live block list. Auto mode announces the kick in party chat and
- * kicks 5 ticks later; manual mode prints a clickable chat notice instead. Off mode returns before
- * any lookup.
+ * kicks 5 ticks later; manual mode sends the optional kick line and prints a clickable chat notice
+ * instead. Off mode returns before any lookup.
  *
  * Lookups run off the client thread (single-thread executor) and successful resolutions are cached
  * with [TtlCache]. Failures are logged, treated as "not blocked" and deliberately not cached, so a
@@ -123,7 +123,10 @@ object BlockFeature {
                 plan.message?.let { McChat.sendCommand("pc $it") }
                 McScheduler.afterTicks(KICK_DELAY_TICKS) { McChat.sendCommand(plan.kickCommand) }
             }
-            is KickPlan.Manual -> McChat.line(plan.notice)
+            is KickPlan.Manual -> {
+                plan.message?.let { McChat.sendCommand("pc $it") }
+                McChat.line(plan.notice)
+            }
         }
     }
 

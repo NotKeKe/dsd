@@ -23,7 +23,8 @@ UI instead of chat commands.
   another mod such as Odin.
 * **AutoFill** — watch chat for a trigger sentence and top your Skyblock item back up with `/gfs`.
 * **Block list** — three kick modes: off (no lookup), manual (a chat notice with a hoverable reason
-  and a clickable **HERE** link that kicks the player), or auto kick; with a reason.
+  and a clickable **HERE** link that kicks the player), or auto kick; with a reason. **Send kick
+  line** and **Inform reason** apply to both manual and auto kick.
 * **Settings UI** — one command: `/dsd` (or Right Shift). Six categories, live validation, and your
   API key is only ever displayed as `abcde********`.
 

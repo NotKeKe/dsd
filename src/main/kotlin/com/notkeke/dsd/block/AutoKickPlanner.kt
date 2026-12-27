@@ -10,8 +10,11 @@ sealed interface KickPlan {
     /** Auto-kick: send the optional party kick line, then run [kickCommand] after the delay. */
     data class Auto(val message: String?, val kickCommand: String) : KickPlan
 
-    /** Manual kick: print [notice]; its HERE link runs the kick only when clicked. */
-    data class Manual(val notice: RichText) : KickPlan
+    /**
+     * Manual kick: send the optional party [message], print [notice], and let its HERE link run
+     * the kick only when clicked.
+     */
+    data class Manual(val notice: RichText, val message: String?) : KickPlan
 }
 
 /**
@@ -37,13 +40,11 @@ object AutoKickPlanner {
         if (!localPlayerName.isNullOrBlank() && name.equals(localPlayerName.trim(), ignoreCase = true)) return null
 
         val addedAt = parseAddedAt(entry.addedAt) ?: now
+        val message = if (sendKickLine) KickLine.text(name, entry.reason, informReason, addedAt) else null
         return when (mode) {
             BlockKickMode.OFF -> null
-            BlockKickMode.MANUAL -> KickPlan.Manual(ManualKickNotice.build(name, entry, addedAt))
-            BlockKickMode.AUTO -> {
-                val message = if (sendKickLine) KickLine.text(name, entry.reason, informReason, addedAt) else null
-                KickPlan.Auto(message = message, kickCommand = "party kick $name")
-            }
+            BlockKickMode.MANUAL -> KickPlan.Manual(ManualKickNotice.build(name, entry, addedAt), message)
+            BlockKickMode.AUTO -> KickPlan.Auto(message = message, kickCommand = "party kick $name")
         }
     }
 

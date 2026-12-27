@@ -42,7 +42,7 @@ the masked value as placeholder; Save stores it, Clear empties it.
      `DSD (StatsDisplay)> Searching for <name>...` to chat before the request and the result after
 4. **Block List**
    * kick mode (`Kick mode`: Off / Manual kick / Auto kick), chosen through `ChoiceScreen`, with a description that explains every mode
-   * send kick line, inform reason (used by Auto kick only); each option has a description
+   * send kick line, inform reason (used by both Manual kick and Auto kick); each option has a description
    * "Manage list" button ??`BlockListScreen`: rows (name, reason, added), add-by-name field,
      remove button per row, edit reason inline, empty state text
 5. **Leap**
