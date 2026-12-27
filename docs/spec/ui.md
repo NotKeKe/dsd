@@ -88,8 +88,9 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * TPS threshold slider (1.0–20.0 TPS, step 0.5, default 18.0)
    * low duration slider (1–10 seconds, step 1, default 1): low TPS must last strictly longer
    * resend interval slider (1–60 seconds, step 1, default 5)
-   * the three tuning sliders are disabled while the toggle is off; each option has an English
-     description explaining its default and effect. Behaviour is specified in `docs/spec/qol.md`
+   * the three tuning sliders are disabled while the toggle is off; each option has a detailed
+     English tooltip covering its meaning, measurement/behaviour, range (sliders), default and
+     what higher/lower values do. Behaviour is specified in `docs/spec/qol.md`
 
 ## Behaviour
 
