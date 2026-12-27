@@ -235,7 +235,7 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
-  **0.1.1**) and the jar is stamped with it. A tag must equal that string exactly and may
+  **0.2.0**) and the jar is stamped with it. A tag must equal that string exactly and may
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
@@ -381,12 +381,16 @@ Rules that apply to every subagent:
   auto kick, the Odin-style leap menu replacement with click messages and its master switch, and
   auto-fill. Verified with `./gradlew build` (58 suites / 538 tests) and an in-game playtest before
   tagging.
-- [ ] **v0.1.1** — the stats block ends with DSD's closing rule (`--------------------`, line 8), the
+- [x] **v0.1.1** — the stats block ends with DSD's closing rule (`--------------------`, line 8), the
   `Show sample stats` button moved from General to the Stats Display page, the `Searching for ...`
   line is white and the `DSD> ` key-test line gets an aqua prefix (new `core/text/DsdLine`), the
   `ODIN` leap sort now uses Odin's real class priorities (BERSERK 0, TANK 1, ARCHER/HEALER/MAGE 2),
   and there is a new `DSD sort`: Odin's order with berserker and mage swapped when you are the
   archer. Verified with `./gradlew build` (59 suites / 550 tests).
+- [x] **v0.2.0** — block list gets three kick modes (Off / Manual kick / Auto kick) plus descriptions for
+  the kick-line options. Manual kick prints a clickable chat notice; clicking HERE sends the party-chat
+  kick line (honouring Send kick line / Inform reason) and kicks 5 ticks later. Config schema v5 migrates
+  the old `block.autoKick` boolean. Verified with `./gradlew clean build` (563 tests).
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
