@@ -46,6 +46,7 @@ object McTextAdapter {
 
     private fun toClickEvent(action: ClickAction): ClickEvent = when (action) {
         is ClickAction.RunCommand -> ClickEvent.RunCommand(action.command)
+        is ClickAction.ClientAction -> ClientClickEvent(action.id)
     }
 
     /** DSD separated hover rows with literal newline components. */

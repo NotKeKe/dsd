@@ -75,7 +75,9 @@ class AutoKickPlannerTest {
         )
         val clickable = plan.notice.spans.filter { it.click != null }
         assertEquals(listOf("HERE"), clickable.map { it.text })
-        assertEquals(ClickAction.RunCommand("/party kick Steve"), clickable.single().click)
+        assertEquals(ClickAction.ClientAction("block.manual-kick.steve"), clickable.single().click)
+        assertEquals("block.manual-kick.steve", plan.clickId)
+        assertEquals("party kick Steve", plan.kickCommand)
     }
 
     @Test

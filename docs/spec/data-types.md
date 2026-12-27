@@ -103,7 +103,7 @@ object KickLine { fun text(name: String, reason: String?, informReason: Boolean,
 object ManualKickNotice { fun build(playerName: String, entry: BlockEntry, addedAt: java.time.Instant): RichText }
 sealed interface KickPlan {
     data class Auto(val message: String?, val kickCommand: String) : KickPlan
-    data class Manual(val notice: RichText, val message: String?) : KickPlan
+    data class Manual(val notice: RichText, val message: String?, val clickId: String, val kickCommand: String) : KickPlan
 }
 object AutoKickPlanner {
     fun plan(playerName: String, localPlayerName: String?, entry: BlockEntry?, mode: BlockKickMode,

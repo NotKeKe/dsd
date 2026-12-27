@@ -7,15 +7,20 @@ import com.notkeke.dsd.core.text.Span
 import com.notkeke.dsd.core.text.TextColor
 import com.notkeke.dsd.core.text.TextStyle
 import java.time.Instant
+import java.util.Locale
 
 /**
  * The chat notice shown in manual-kick mode.
  *
- * `reason` carries the stored reason and the added-at time as a hover tooltip; `HERE` runs the
- * party kick command when clicked. Nothing is kicked or sent to party chat until the link is
- * clicked.
+ * `reason` carries the stored reason and the added-at time as a hover tooltip; `HERE` is a
+ * client-handled click action (see [clickId]). Nothing is kicked or sent to party chat until the
+ * link is clicked.
  */
 object ManualKickNotice {
+
+    /** The local click-callback key for this joiner's HERE span. */
+    fun clickId(playerName: String): String =
+        "block.manual-kick." + playerName.trim().lowercase(Locale.ROOT)
 
     fun build(playerName: String, entry: BlockEntry, addedAt: Instant): RichText {
         val name = playerName.trim()
@@ -38,7 +43,7 @@ object ManualKickNotice {
             Span(
                 text = "HERE",
                 style = TextStyle(color = TextColor.AQUA, underlined = true, bold = true),
-                click = ClickAction.RunCommand("/party kick $name"),
+                click = ClickAction.ClientAction(clickId(name)),
             ),
             Span(" to kick user."),
         )

@@ -11,10 +11,15 @@ sealed interface KickPlan {
     data class Auto(val message: String?, val kickCommand: String) : KickPlan
 
     /**
-     * Manual kick: send the optional party [message], print [notice], and let its HERE link run
-     * the kick only when clicked.
+     * Manual kick: print [notice] only. Clicking its HERE span (armed under [clickId]) sends the
+     * optional party [message] and then runs [kickCommand].
      */
-    data class Manual(val notice: RichText, val message: String?) : KickPlan
+    data class Manual(
+        val notice: RichText,
+        val message: String?,
+        val clickId: String,
+        val kickCommand: String,
+    ) : KickPlan
 }
 
 /**
@@ -41,10 +46,16 @@ object AutoKickPlanner {
 
         val addedAt = parseAddedAt(entry.addedAt) ?: now
         val message = if (sendKickLine) KickLine.text(name, entry.reason, informReason, addedAt) else null
+        val kickCommand = "party kick $name"
         return when (mode) {
             BlockKickMode.OFF -> null
-            BlockKickMode.MANUAL -> KickPlan.Manual(ManualKickNotice.build(name, entry, addedAt), message)
-            BlockKickMode.AUTO -> KickPlan.Auto(message = message, kickCommand = "party kick $name")
+            BlockKickMode.MANUAL -> KickPlan.Manual(
+                notice = ManualKickNotice.build(name, entry, addedAt),
+                message = message,
+                clickId = ManualKickNotice.clickId(name),
+                kickCommand = kickCommand,
+            )
+            BlockKickMode.AUTO -> KickPlan.Auto(message = message, kickCommand = kickCommand)
         }
     }
 

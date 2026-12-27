@@ -13,6 +13,7 @@ import com.notkeke.dsd.core.text.DsdLine
 import com.notkeke.dsd.core.text.TextColor
 import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.mc.McChat
+import com.notkeke.dsd.mc.McChatClicks
 import com.notkeke.dsd.mc.McChatListener
 import com.notkeke.dsd.mc.McLeapOverlay
 import com.notkeke.dsd.stats.HypixelApi
@@ -70,6 +71,7 @@ object DsdMod : ClientModInitializer {
         httpClient = JdkHttpClient()
 
         McChatListener.register(chatBus)
+        McChatClicks.register()
 
         // Feature wiring: each feature owns its own listeners and never touches this class again.
         AutofillFeature.init(configStore, chatBus)

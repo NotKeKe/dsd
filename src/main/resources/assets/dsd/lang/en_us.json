@@ -32,9 +32,9 @@
   "dsd.option.stats.owned_hover": "Show owned hover",
 
   "dsd.option.block.kick_mode": "Kick mode",
-  "dsd.option.block.kick_mode.tooltip": "Off = ignore blocked players completely; no lookup is made when they join the dungeon group.\nManual kick = look up each joiner and, if they are blocked, print a chat notice with a hoverable reason and a clickable HERE link to kick them. Send kick line and Inform reason also apply.\nAuto kick = look up each joiner and automatically kick blocked players.",
+  "dsd.option.block.kick_mode.tooltip": "Off = ignore blocked players completely; no lookup is made when they join the dungeon group.\nManual kick = look up each joiner and, if they are blocked, print a chat notice with a hoverable reason and a clickable HERE link. Clicking HERE sends the party-chat kick line (if enabled) and then kicks them.\nAuto kick = look up each joiner and automatically kick blocked players.",
   "dsd.option.block.kick_line": "Send kick line",
-  "dsd.option.block.kick_line.tooltip": "Applies to Manual kick and Auto kick.\nOn = when a blocked player is found, announce in party chat: Kicking <name>, reason: \"<reason>\" (added at <date/time>).\nOff = do not send the party-chat notice.",
+  "dsd.option.block.kick_line.tooltip": "Applies to Manual kick and Auto kick.\nOn = announce in party chat: Kicking <name>, reason: \"<reason>\" (added at <date/time>).\nManual kick sends the line only after you click HERE in the chat notice; Auto kick sends it automatically before the kick.\nOff = do not send the party-chat notice.",
   "dsd.option.block.inform_reason": "Inform reason",
   "dsd.option.block.inform_reason.tooltip": "Applies to Manual kick and Auto kick, and only affects the party-chat kick line.\nOn = the kick line shows the reason stored for the blocked player.\nOff = the kick line always shows \"You are on the block list\". A blank stored reason also falls back to this default.\nOnly applies when Send kick line is on.",
 

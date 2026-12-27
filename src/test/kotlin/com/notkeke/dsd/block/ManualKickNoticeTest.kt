@@ -57,9 +57,10 @@ class ManualKickNoticeTest {
     }
 
     @Test
-    fun `HERE runs the party kick command for the joiner`() {
+    fun `HERE arms a local click action for the joiner`() {
         val here = notice().spans.single { it.text == "HERE" }
 
-        assertEquals(ClickAction.RunCommand("/party kick Steve"), here.click)
+        assertEquals(ClickAction.ClientAction("block.manual-kick.steve"), here.click)
+        assertEquals("block.manual-kick.steve", ManualKickNotice.clickId(" Steve "))
     }
 }

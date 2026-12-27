@@ -41,6 +41,9 @@ data class TextStyle(
 sealed interface ClickAction {
     /** Runs the command (including its leading `/`) when the span is clicked. */
     data class RunCommand(val command: String) : ClickAction
+
+    /** Handled locally by an mc/ screen listener; [id] is looked up when the span is clicked. */
+    data class ClientAction(val id: String) : ClickAction
 }
 
 /** A run of text with one style and optional hover tooltip and click action. */
