@@ -1,5 +1,6 @@
 package com.notkeke.dsd.ui
 
+import com.notkeke.dsd.core.config.BlockKickMode
 import com.notkeke.dsd.core.config.DsdConfig
 import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
@@ -222,12 +223,13 @@ object SettingsModel {
     )
 
     private fun block(config: DsdConfig): List<OptionSpec> = listOf(
-        BooleanOptionSpec(
-            id = "block.autoKick",
-            labelKey = "dsd.option.block.auto_kick",
-            descriptionKey = "dsd.option.block.auto_kick.tooltip",
-            getter = { config.block.autoKick },
-            setter = { config.block.autoKick = it },
+        EnumOptionSpec(
+            id = "block.kickMode",
+            labelKey = "dsd.option.block.kick_mode",
+            descriptionKey = "dsd.option.block.kick_mode.tooltip",
+            values = BlockKickMode.entries,
+            getter = { config.block.kickMode },
+            setter = { config.block.kickMode = it as BlockKickMode },
         ),
         BooleanOptionSpec(
             id = "block.sendKickLine",

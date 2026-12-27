@@ -5,6 +5,7 @@ import com.notkeke.dsd.core.config.AutofillConfig
 import com.notkeke.dsd.core.config.AutofillRule
 import com.notkeke.dsd.core.config.BlockConfig
 import com.notkeke.dsd.core.config.BlockEntry
+import com.notkeke.dsd.core.config.BlockKickMode
 import com.notkeke.dsd.core.config.ConfigCodec
 import com.notkeke.dsd.core.config.DsdConfig
 import com.notkeke.dsd.core.config.LeapCardBackground
@@ -46,7 +47,7 @@ class ConfigParityTest {
         assertTrue(config.stats.showOwnedHover)
 
         assertTrue(config.block.entries.isEmpty())
-        assertFalse(config.block.autoKick)
+        assertEquals(BlockKickMode.OFF, config.block.kickMode)
         assertTrue(config.block.sendKickLine)
         assertTrue(config.block.informReason)
 
@@ -99,7 +100,7 @@ class ConfigParityTest {
                         addedAt = "2026-11-25T10:32:09Z",
                     ),
                 ),
-                autoKick = true,
+                kickMode = BlockKickMode.AUTO,
                 sendKickLine = false,
                 informReason = false,
             ),
@@ -142,6 +143,7 @@ class ConfigParityTest {
         assertTrue(json.contains("\"template\": \"Leaped to {name}\""))
         assertTrue(json.contains("\"matchMode\": \"EXACT\""))
         assertTrue(json.contains("\"previewBackdrop\": \"CLEAN\""))
+        assertTrue(json.contains("\"kickMode\": \"OFF\""))
         assertTrue(json.contains("\"commandDelayMs\": 100"))
         assertTrue(json.contains("\"openKey\": \"key.keyboard.right.shift\""))
     }
@@ -150,14 +152,14 @@ class ConfigParityTest {
     fun `a hand written documented document decodes to the expected config`() {
         val json = """
             {
-              "schemaVersion": 1,
+              "schemaVersion": 5,
               "api": { "key": "$fakeKey", "cacheTtlSeconds": 300 },
               "stats": { "onPartyFinderJoin": false, "showArmorHover": false,
                          "showFloorHover": false, "showOwnedHover": false },
               "block": {
                 "entries": [ { "uuid": "3f2a1c0b9d8e4f7a6b5c4d3e2f1a0b9c", "name": "paritytester",
                                "reason": "cheating", "addedAt": "2026-11-25T10:32:09Z" } ],
-                "autoKick": true, "sendKickLine": false, "informReason": false
+                "kickMode": "MANUAL", "sendKickLine": false, "informReason": false
               },
               "leap": {
                 "template": "Jumped to {name}", "channel": "CHAT", "sendOnClick": false,
@@ -180,7 +182,7 @@ class ConfigParityTest {
         assertFalse(config.stats.onPartyFinderJoin)
         assertEquals(1, config.block.entries.size)
         assertEquals("paritytester", config.block.entries.single().name)
-        assertTrue(config.block.autoKick)
+        assertEquals(BlockKickMode.MANUAL, config.block.kickMode)
         assertEquals("Jumped to {name}", config.leap.template)
         assertEquals(LeapChannel.CHAT, config.leap.channel)
         assertEquals(LeapSorting.NAME, config.leap.sorting)

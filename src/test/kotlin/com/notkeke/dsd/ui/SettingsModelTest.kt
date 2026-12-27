@@ -1,5 +1,6 @@
 package com.notkeke.dsd.ui
 
+import com.notkeke.dsd.core.config.BlockKickMode
 import com.notkeke.dsd.core.config.DsdConfig
 import com.notkeke.dsd.core.config.LeapCardBackground
 import com.notkeke.dsd.core.config.LeapChannel
@@ -60,7 +61,7 @@ class SettingsModelTest {
             "stats.showFloorHover",
             "stats.showOwnedHover",
             "block.entries",
-            "block.autoKick",
+            "block.kickMode",
             "block.sendKickLine",
             "block.informReason",
             "leap.enabled",
@@ -103,7 +104,15 @@ class SettingsModelTest {
         // YACL's dropdown popup renders broken on 26.2, so every enum must be a CHOICE option.
         val enums = options().filterIsInstance<EnumOptionSpec>()
         assertEquals(
-            listOf("leap.channel", "leap.sorting", "leap.keybindMode", "leap.cardBackground", "leap.previewBackdrop", "autofill.matchMode"),
+            listOf(
+                "block.kickMode",
+                "leap.channel",
+                "leap.sorting",
+                "leap.keybindMode",
+                "leap.cardBackground",
+                "leap.previewBackdrop",
+                "autofill.matchMode",
+            ),
             enums.map { it.id },
         )
         assertTrue(enums.all { it.kind == OptionKind.CHOICE }, "an ENUM/dropdown kind would rebuild the broken popup")
@@ -223,6 +232,15 @@ class SettingsModelTest {
 
         typed<EnumOptionSpec>("autofill.matchMode").setter(MatchMode.CONTAINS)
         assertEquals(MatchMode.CONTAINS, config.autofill.matchMode)
+
+        val kickMode = typed<EnumOptionSpec>("block.kickMode")
+        assertEquals(BlockKickMode.entries.toList(), kickMode.values)
+        kickMode.setter(BlockKickMode.MANUAL)
+        assertEquals(BlockKickMode.MANUAL, config.block.kickMode)
+        kickMode.setter(BlockKickMode.AUTO)
+        assertEquals(BlockKickMode.AUTO, config.block.kickMode)
+        kickMode.setter(BlockKickMode.OFF)
+        assertEquals(BlockKickMode.OFF, config.block.kickMode)
     }
 
     @Test
@@ -256,6 +274,7 @@ class SettingsModelTest {
     @Test
     fun `every multi-value option explains each of its choices`() {
         val enumIds = listOf(
+            "block.kickMode",
             "leap.channel",
             "leap.sorting",
             "leap.keybindMode",

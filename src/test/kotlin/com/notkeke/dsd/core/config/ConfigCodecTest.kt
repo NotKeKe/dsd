@@ -15,7 +15,7 @@ class ConfigCodecTest {
         assertEquals("", config.api.key)
         assertEquals(180, config.api.cacheTtlSeconds)
         assertTrue(config.stats.onPartyFinderJoin)
-        assertFalse(config.block.autoKick)
+        assertEquals(BlockKickMode.OFF, config.block.kickMode)
         assertTrue(config.block.entries.isEmpty())
         assertTrue(config.leap.enabled)
         assertEquals("Leaped to {name}", config.leap.template)
@@ -52,7 +52,7 @@ class ConfigCodecTest {
             stats = StatsConfig(onPartyFinderJoin = false, showArmorHover = false),
             block = BlockConfig(
                 entries = mutableListOf(BlockEntry("uuid-1", "steve", "no carries", "2026-11-25T10:32:09Z")),
-                autoKick = true,
+                kickMode = BlockKickMode.MANUAL,
                 sendKickLine = false,
             ),
             leap = LeapConfig(
@@ -160,8 +160,9 @@ class ConfigCodecTest {
 
     @Test
     fun `invalid enum names fall back to defaults`() {
-        val json = """{"leap":{"channel":"SHOUT","sorting":"RANDOM"},"autofill":{"matchMode":"FUZZY"}}"""
+        val json = """{"block":{"kickMode":"SHOUT"},"leap":{"channel":"SHOUT","sorting":"RANDOM"},"autofill":{"matchMode":"FUZZY"}}"""
         val config = ConfigCodec.decode(json)
+        assertEquals(BlockKickMode.OFF, config.block.kickMode)
         assertEquals(LeapChannel.PARTY, config.leap.channel)
         assertEquals(LeapSorting.ODIN, config.leap.sorting)
         assertEquals(MatchMode.EXACT, config.autofill.matchMode)
@@ -172,6 +173,34 @@ class ConfigCodecTest {
         val config = ConfigCodec.decode("""{"api":{"key":"LEGACY-KEY"}}""")
         assertEquals(DsdConfig.CURRENT_SCHEMA, config.schemaVersion)
         assertEquals("LEGACY-KEY", config.api.key)
+    }
+
+    @Test
+    fun `schema 4 autoKick boolean migrates to the three-way kick mode`() {
+        assertEquals(
+            BlockKickMode.AUTO,
+            ConfigCodec.decode("""{"schemaVersion":4,"block":{"autoKick":true}}""").block.kickMode,
+        )
+        assertEquals(
+            BlockKickMode.OFF,
+            ConfigCodec.decode("""{"schemaVersion":4,"block":{"autoKick":false}}""").block.kickMode,
+        )
+        assertEquals(
+            BlockKickMode.OFF,
+            ConfigCodec.decode("""{"schemaVersion":4,"block":{}}""").block.kickMode,
+        )
+    }
+
+    @Test
+    fun `the three-way kick mode is decoded from the new field`() {
+        assertEquals(
+            BlockKickMode.MANUAL,
+            ConfigCodec.decode("""{"schemaVersion":5,"block":{"kickMode":"MANUAL"}}""").block.kickMode,
+        )
+        assertEquals(
+            BlockKickMode.AUTO,
+            ConfigCodec.decode("""{"schemaVersion":5,"block":{"kickMode":"AUTO"}}""").block.kickMode,
+        )
     }
 
     @Test

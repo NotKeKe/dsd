@@ -1,9 +1,11 @@
 package com.notkeke.dsd.mc
 
+import com.notkeke.dsd.core.text.ClickAction
 import com.notkeke.dsd.core.text.RichText
 import com.notkeke.dsd.core.text.Span
 import com.notkeke.dsd.core.text.TextColor
 import net.minecraft.ChatFormatting
+import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
@@ -38,7 +40,12 @@ object McTextAdapter {
         if (span.style.strikethrough) style = style.withStrikethrough(true)
         if (span.style.obfuscated) style = style.withObfuscated(true)
         if (span.hover.isNotEmpty()) style = style.withHoverEvent(HoverEvent.ShowText(hoverText(span.hover)))
+        span.click?.let { style = style.withClickEvent(toClickEvent(it)) }
         return style
+    }
+
+    private fun toClickEvent(action: ClickAction): ClickEvent = when (action) {
+        is ClickAction.RunCommand -> ClickEvent.RunCommand(action.command)
     }
 
     /** DSD separated hover rows with literal newline components. */
