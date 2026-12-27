@@ -51,13 +51,20 @@ class MixinConfigTest {
     }
 
     @Test
-    fun `the mixin config requires the client leap screen mixin`() {
+    fun `the mixin config requires the approved client mixins`() {
         val root = JsonParser.parseString(resource("/dsd.mixins.json")).asJsonObject
 
         assertTrue(root.get("required")?.asBoolean == true, "dsd.mixins.json must set required=true")
         assertEquals("com.notkeke.dsd.mc.mixin", root.string("package"))
         assertEquals("JAVA_25", root.string("compatibilityLevel"))
-        assertTrue("LeapMenuScreenMixin" in root.array("client").map { it.asString })
+        val clientMixins = root.array("client").map { it.asString }
+        assertTrue("LeapMenuScreenMixin" in clientMixins)
+        assertTrue("LagDetectorTimePacketMixin" in clientMixins)
+        assertEquals(
+            setOf("LeapMenuScreenMixin", "LagDetectorTimePacketMixin"),
+            clientMixins.toSet(),
+            "only the two approved client mixins may be registered",
+        )
 
         // Minecraft 26.1+ is unobfuscated, so we deliberately ship no refmap.
         assertFalse(root.has("refmap"), "dsd.mixins.json must not declare a refmap")
@@ -68,6 +75,14 @@ class MixinConfigTest {
         assertNotNull(
             javaClass.getResource("/com/notkeke/dsd/mc/mixin/LeapMenuScreenMixin.class"),
             "LeapMenuScreenMixin.class is not compiled onto the classpath",
+        )
+    }
+
+    @Test
+    fun `the lag detector time packet mixin is compiled onto the classpath`() {
+        assertNotNull(
+            javaClass.getResource("/com/notkeke/dsd/mc/mixin/LagDetectorTimePacketMixin.class"),
+            "LagDetectorTimePacketMixin.class is not compiled onto the classpath",
         )
     }
 }

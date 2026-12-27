@@ -45,7 +45,7 @@ Additional binding decisions taken with the owner:
 | UI language | English |
 | Command surface | `/dsd` opens the settings UI; `/dsd search <player>` prints a stats block. Nothing else. |
 | API key storage | plaintext in `config/dsd/config.json` (like DSD), masked everywhere else |
-| Mixins | Fabric API events by default. **One approved exception**: `mc/mixin/LeapMenuScreenMixin` cancels the vanilla Spirit Leap / Teleport to Player screen render so the custom leap menu replaces it (Odin parity). Any *new* mixin still requires lead approval. |
+| Mixins | Fabric API events by default. **Two approved exceptions**: `mc/mixin/LeapMenuScreenMixin` cancels the vanilla Spirit Leap / Teleport to Player screen render so the custom leap menu replaces it (Odin parity); `mc/mixin/LagDetectorTimePacketMixin` observes `ClientPacketListener.handleSetTime` so the QOL lag detector can measure server TPS without log files. Any *new* mixin still requires lead approval. |
 
 ---
 
@@ -57,7 +57,7 @@ Minecraft events ─► mc/ adapters ─► core/ + feature packages (pure) ─�
                               ConfigStore (Gson) ◄── ui/ (YACL screens, editor screens)
 ```
 
-1. **`core/`, `stats/`, `leap/`, `block/`, `autofill/` and `ui/*Model.kt` must not import `net.minecraft.*`.**
+1. **`core/`, `stats/`, `leap/`, `block/`, `autofill/`, `qol/` and `ui/*Model.kt` must not import `net.minecraft.*`.**
    One deliberate exception: the `*Feature.kt` wiring objects and the two screen entry points
    (`ui/DsdRootScreen.kt`, `ui/DsdConfigScreen.kt`) may import `mc/` and Fabric events, because they
    register listeners and send chat. Keep them thin: every decision belongs in a pure class.
@@ -88,11 +88,13 @@ src/main/kotlin/com/notkeke/dsd/
   core/util/                   Clock, Mask, PlayerName
   mc/                          Minecraft adapters only (chat send/listen, commands, keybinds, text,
                                tick scheduler, inventory + item ids, NBT/container scan, tab list,
-                               leap overlay rendering + container click)
-  mc/mixin/                    the one approved client mixin (screen render replacement); glue only
+                               leap overlay rendering + container click, lag-detector hook glue)
+  mc/mixin/                    the two approved client mixins (screen render replacement, time
+                               packet observation); glue only
   stats/                       XpTable, ProfileParser, StatsFormatter, ItemScanner, ArmorLoreFilter,
                                HypixelApi, MojangApi, StatsService, PartyFinderListener
   block/                       BlockEntry, BlockList, KickLine, AutoKickPlanner, BlockFeature
+  qol/                         TpsLagDetector, HypixelAddress, QolFeature (pure lag alert logic)
   leap/                        DungeonPlayer/DungeonClass, TeammateParser, TeammateRoster, PartyTracker,
                                LeapSorter, LeapTemplate, LeapClickPlanner, LeapMenuGate (takeover
                                predicate), LeapMenuOverlay (pure geometry/hover/hit-testing model),
@@ -126,6 +128,12 @@ src/test/resources/fixtures/       Hypixel/Mojang JSON fixtures, NBT samples (fa
     page, default on) leaves the screen, its input and the leap messages alone when off, so another
     mod's leap menu (e.g. Odin) can be used instead.
   * **AutoFill**: exact-message triggers refill the configured Skyblock item with `/gfs`.
+  * **QOL**: the **TPS lag detector** (default on) measures server TPS from the interval between
+    vanilla `ClientboundSetTimePacket` syncs. When TPS stays below `thresholdTps` (default 18) for
+    longer than `durationSeconds` (default 1), it sends the exact party-chat message
+    `/pc DSD> lag detected` and resends at most once per `resendSeconds` (default 5) while low.
+    Recovery rearms it. It runs only on official Hypixel hosts while in a tracked party; everywhere
+    else it is silent. Tuning lives on the seventh settings tab, **QOL**.
 * Non-Hypixel servers: features stay silent, never error-spam.
 
 ---
@@ -178,6 +186,8 @@ Seams (test files mirror these names):
 17. `ApiErrorMapper`
 18. `LeapMenuGate` + `LeapKeymap` (screen takeover gate + hotbar-swap keys)
 19. `TextWrap` (pixel-accurate word wrap for screen descriptions)
+20. `TpsLagDetector` + `HypixelAddress` + `QolFeature` (lag threshold/duration/resend state machine,
+    Host gate, exact `DSD> lag detected` party alert)
 
 Test rules:
 
@@ -263,7 +273,8 @@ A branch is only proposed as a PR — and `main` only accepts it — if all of t
    ```powershell
    Get-ChildItem -Recurse -Include *.kt src\main\kotlin\com\notkeke\dsd\core,
        src\main\kotlin\com\notkeke\dsd\stats, src\main\kotlin\com\notkeke\dsd\leap,
-       src\main\kotlin\com\notkeke\dsd\autofill, src\main\kotlin\com\notkeke\dsd\block |
+       src\main\kotlin\com\notkeke\dsd\autofill, src\main\kotlin\com\notkeke\dsd\block,
+       src\main\kotlin\com\notkeke\dsd\qol |
      Where-Object { $_.Name -notlike '*Feature.kt' } |
      Select-String -Pattern 'import net\.minecraft\.'
    ```
@@ -287,6 +298,7 @@ rebased branch before the PR is opened, and again before it is merged if `main` 
 | stats | coder-stats | `src/main/kotlin/com/notkeke/dsd/{stats,core/net,core/text}/**` |
 | leap | coder-leap | `src/main/kotlin/com/notkeke/dsd/leap/**` |
 | autofill + block | coder-autofill | `src/main/kotlin/com/notkeke/dsd/{autofill,block}/**` |
+| qol | coder-qol | `src/main/kotlin/com/notkeke/dsd/qol/**` |
 | UI | coder-ui | `src/main/kotlin/com/notkeke/dsd/ui/**`, `assets/dsd/lang/**` |
 | mc adapters + mixins | coder-mc | `src/main/kotlin/com/notkeke/dsd/mc/**`, `src/main/resources/dsd.mixins.json` |
 | tests | tester | `src/test/kotlin/com/notkeke/dsd/**`, `src/test/resources/fixtures/**` |
@@ -343,9 +355,10 @@ Rules that apply to every subagent:
 1. Update `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `loader_version`,
    `loom_version`, `fabric_api_version`, `fabric_kotlin_version`, `kotlin_version`, `yacl_version`.
 2. Update the wrapper if Fabric docs pin a newer Gradle.
-3. Compile; fix API drift **only in `mc/`** (that is why the boundary exists). Re-verify the mixin
-   target `Screen.extractRenderStateWithTooltipAndSubtitles` still exists under that name; update the
-   mixin or it will fail to apply (and `required: true` turns that into a startup crash).
+3. Compile; fix API drift **only in `mc/`** (that is why the boundary exists). Re-verify both mixin
+   targets — `Screen.extractRenderStateWithTooltipAndSubtitles` and
+   `ClientPacketListener.handleSetTime` — still exist under those names; update the mixins or they
+   will fail to apply (and `required: true` turns that into a startup crash).
 4. Re-run all tests (`./gradlew test`) and the manual checklist in §12 of the plan.
 5. Re-verify third-party UI versions (YACL/ModMenu) for the new game version.
 6. Update `fabric.mod.json` ranges, run `runClient`, tag a new version.
@@ -391,6 +404,10 @@ Rules that apply to every subagent:
   the kick-line options. Manual kick prints a clickable chat notice; clicking HERE sends the party-chat
   kick line (honouring Send kick line / Inform reason) and kicks 5 ticks later. Config schema v5 migrates
   the old `block.autoKick` boolean. Verified with `./gradlew clean build` (563 tests).
+- [ ] **feat/qol-lag-detector** — seventh settings tab **QOL** with the TPS lag detector: below 18 TPS
+  for over 1 second sends `/pc DSD> lag detected` (resend default 5 s, sliders for threshold,
+  duration and resend; default on) through the second approved client mixin observing time-sync
+  packets; silent outside Hypixel/party. Unit tests green; awaiting owner in-game playtest before PR.
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client

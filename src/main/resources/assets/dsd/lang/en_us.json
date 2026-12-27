@@ -7,6 +7,7 @@
   "dsd.category.block": "Block List",
   "dsd.category.leap": "Leap",
   "dsd.category.autofill": "AutoFill",
+  "dsd.category.qol": "QOL",
 
   "dsd.option.ui.open_key": "Open UI keybind",
   "dsd.option.ui.open_key.tooltip": "Click and press the key you want to use to open this menu.",
@@ -67,6 +68,15 @@
   "dsd.option.autofill.match_mode.tooltip": "Exact = the whole chat line must equal the trigger.\nContains = the trigger may appear anywhere in the chat line.",
   "dsd.option.autofill.command_delay": "Command delay (ms)",
   "dsd.option.autofill.command_delay.tooltip": "Delay between two /gfs commands triggered by one message.",
+
+  "dsd.option.qol.lag_detector.enabled": "TPS lag detector",
+  "dsd.option.qol.lag_detector.enabled.tooltip": "On = watch the server's TPS from the time-sync packets. When TPS stays below the threshold for longer than the low duration, send \"DSD> lag detected\" in party chat and repeat it at most once per resend interval; recovery resets the detector.\nOff = no TPS checks and no lag alerts.",
+  "dsd.option.qol.lag_detector.threshold_tps": "TPS threshold",
+  "dsd.option.qol.lag_detector.threshold_tps.tooltip": "Server TPS below this value counts as low. Default: 18.0 TPS.",
+  "dsd.option.qol.lag_detector.duration_seconds": "Low duration (s)",
+  "dsd.option.qol.lag_detector.duration_seconds.tooltip": "How long TPS must stay below the threshold before the first alert is sent. The low period must exceed this duration. Default: 1 second.",
+  "dsd.option.qol.lag_detector.resend_seconds": "Resend interval (s)",
+  "dsd.option.qol.lag_detector.resend_seconds.tooltip": "While TPS stays low, resend \"DSD> lag detected\" in party chat at most once per this many seconds. Recovery clears the cooldown. Default: 5 seconds.",
 
   "dsd.button.change_key": "Change key",
   "dsd.button.clear_key": "Clear key",

@@ -30,10 +30,10 @@ class SettingsModelTest {
     private inline fun <reified T : OptionSpec> typed(id: String): T = option(id) as T
 
     @Test
-    fun `the six categories are declared in tab order`() {
+    fun `the seven categories are declared in tab order`() {
         val categories = SettingsModel.categories(config)
         assertEquals(
-            listOf("general", "api", "stats", "block", "leap", "autofill"),
+            listOf("general", "api", "stats", "block", "leap", "autofill", "qol"),
             categories.map { it.id },
         )
         assertEquals(
@@ -44,6 +44,7 @@ class SettingsModelTest {
                 "dsd.category.block",
                 "dsd.category.leap",
                 "dsd.category.autofill",
+                "dsd.category.qol",
             ),
             categories.map { it.titleKey },
         )
@@ -78,6 +79,10 @@ class SettingsModelTest {
             "autofill.rules",
             "autofill.matchMode",
             "autofill.commandDelayMs",
+            "qol.lagDetector.enabled",
+            "qol.lagDetector.thresholdTps",
+            "qol.lagDetector.durationSeconds",
+            "qol.lagDetector.resendSeconds",
         )
 
         val fieldIds = options().map { it.id }.filterNot { it.startsWith(ACTION_PREFIX) }

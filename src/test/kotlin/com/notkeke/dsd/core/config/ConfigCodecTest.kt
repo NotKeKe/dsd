@@ -28,6 +28,10 @@ class ConfigCodecTest {
         assertTrue(config.leap.customOrder.isEmpty())
         assertEquals(MatchMode.EXACT, config.autofill.matchMode)
         assertEquals(100, config.autofill.commandDelayMs)
+        assertTrue(config.qol.lagDetector.enabled)
+        assertEquals(18.0f, config.qol.lagDetector.thresholdTps)
+        assertEquals(1, config.qol.lagDetector.durationSeconds)
+        assertEquals(5, config.qol.lagDetector.resendSeconds)
     }
 
     @Test
@@ -71,6 +75,14 @@ class ConfigCodecTest {
                 rules = mutableListOf(AutofillRule("ENDER_PEARL", 16, "Starting in 3 seconds.", false)),
                 matchMode = MatchMode.CONTAINS,
                 commandDelayMs = 250,
+            ),
+            qol = QolConfig(
+                LagDetectorConfig(
+                    enabled = false,
+                    thresholdTps = 15.5f,
+                    durationSeconds = 3,
+                    resendSeconds = 12,
+                ),
             ),
             ui = UiConfig(openKey = "key.keyboard.g"),
         )
@@ -233,5 +245,24 @@ class ConfigCodecTest {
         assertEquals(DsdConfig(), ConfigCodec.decode("not json at all"))
         assertEquals(DsdConfig(), ConfigCodec.decode("[]"))
         assertEquals(DsdConfig(), ConfigCodec.decode("null"))
+    }
+
+    @Test
+    fun `older configs default the lag detector to on with the requested thresholds`() {
+        val decoded = ConfigCodec.decode("""{"schemaVersion":5,"api":{"key":"TEST-KEY-0000"}}""")
+
+        assertTrue(decoded.qol.lagDetector.enabled)
+        assertEquals(18.0f, decoded.qol.lagDetector.thresholdTps)
+        assertEquals(1, decoded.qol.lagDetector.durationSeconds)
+        assertEquals(5, decoded.qol.lagDetector.resendSeconds)
+    }
+
+    @Test
+    fun `wrong lag detector setting types fall back to defaults`() {
+        val decoded = ConfigCodec.decode(
+            """{"qol":{"lagDetector":{"enabled":"yes","thresholdTps":"low","durationSeconds":true,"resendSeconds":"often"}}}""",
+        )
+
+        assertEquals(LagDetectorConfig(), decoded.qol.lagDetector)
     }
 }

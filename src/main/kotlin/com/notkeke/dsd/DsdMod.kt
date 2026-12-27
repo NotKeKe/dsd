@@ -15,7 +15,9 @@ import com.notkeke.dsd.leap.LeapFeature
 import com.notkeke.dsd.mc.McChat
 import com.notkeke.dsd.mc.McChatClicks
 import com.notkeke.dsd.mc.McChatListener
+import com.notkeke.dsd.mc.McLagDetector
 import com.notkeke.dsd.mc.McLeapOverlay
+import com.notkeke.dsd.qol.QolFeature
 import com.notkeke.dsd.stats.HypixelApi
 import com.notkeke.dsd.stats.HypixelResponse
 import com.notkeke.dsd.stats.StatsFeature
@@ -77,7 +79,9 @@ object DsdMod : ClientModInitializer {
         AutofillFeature.init(configStore, chatBus)
         BlockFeature.init(configStore, httpClient, chatBus)
         LeapFeature.init(configStore, chatBus)
+        QolFeature.init(configStore)
         McLeapOverlay.register()
+        McLagDetector.register()
         StatsFeature.init(configStore, httpClient, chatBus)
 
         // UI → feature callbacks (the UI does no networking itself).

@@ -57,6 +57,7 @@ data class IntSliderOptionSpec(
     val step: Int,
     val getter: () -> Int,
     val setter: (Int) -> Unit,
+    override val available: () -> Boolean = { true },
 ) : OptionSpec {
     override val kind: OptionKind get() = OptionKind.SLIDER
 }
@@ -70,6 +71,7 @@ data class FloatSliderOptionSpec(
     val step: Float,
     val getter: () -> Float,
     val setter: (Float) -> Unit,
+    override val available: () -> Boolean = { true },
 ) : OptionSpec {
     override val kind: OptionKind get() = OptionKind.SLIDER
 }
@@ -156,6 +158,7 @@ object SettingsModel {
         CategorySpec("block", "dsd.category.block", block(config)),
         CategorySpec("leap", "dsd.category.leap", leap(config)),
         CategorySpec("autofill", "dsd.category.autofill", autofill(config)),
+        CategorySpec("qol", "dsd.category.qol", qol(config)),
     )
 
     private fun general(config: DsdConfig): List<OptionSpec> = listOf(
@@ -372,6 +375,52 @@ object SettingsModel {
         ),
         ActionOptionSpec("autofill.rules", "dsd.button.manage_rules"),
     )
+
+    private fun qol(config: DsdConfig): List<OptionSpec> {
+        val lag = config.qol.lagDetector
+        return listOf(
+            BooleanOptionSpec(
+                id = "qol.lagDetector.enabled",
+                labelKey = "dsd.option.qol.lag_detector.enabled",
+                descriptionKey = "dsd.option.qol.lag_detector.enabled.tooltip",
+                getter = { lag.enabled },
+                setter = { lag.enabled = it },
+            ),
+            FloatSliderOptionSpec(
+                id = "qol.lagDetector.thresholdTps",
+                labelKey = "dsd.option.qol.lag_detector.threshold_tps",
+                descriptionKey = "dsd.option.qol.lag_detector.threshold_tps.tooltip",
+                min = 1.0f,
+                max = 20.0f,
+                step = 0.5f,
+                getter = { lag.thresholdTps },
+                setter = { lag.thresholdTps = it.coerceIn(1.0f, 20.0f) },
+                available = { lag.enabled },
+            ),
+            IntSliderOptionSpec(
+                id = "qol.lagDetector.durationSeconds",
+                labelKey = "dsd.option.qol.lag_detector.duration_seconds",
+                descriptionKey = "dsd.option.qol.lag_detector.duration_seconds.tooltip",
+                min = 1,
+                max = 10,
+                step = 1,
+                getter = { lag.durationSeconds },
+                setter = { lag.durationSeconds = it.coerceIn(1, 10) },
+                available = { lag.enabled },
+            ),
+            IntSliderOptionSpec(
+                id = "qol.lagDetector.resendSeconds",
+                labelKey = "dsd.option.qol.lag_detector.resend_seconds",
+                descriptionKey = "dsd.option.qol.lag_detector.resend_seconds.tooltip",
+                min = 1,
+                max = 60,
+                step = 1,
+                getter = { lag.resendSeconds },
+                setter = { lag.resendSeconds = it.coerceIn(1, 60) },
+                available = { lag.enabled },
+            ),
+        )
+    }
 
     /** The single place that turns an enum constant into its language key (`dsd.enum.class_color`). */
     fun enumLabelKey(value: Enum<*>): String = "dsd.enum." + value.name.lowercase()

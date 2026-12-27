@@ -1,0 +1,103 @@
+# Port spec — QOL
+
+The **QOL** settings page collects optional quality-of-life features that are not part of DSD's
+original stats / leap / autofill / block-list scope. Its first feature is the **TPS lag detector**.
+
+## Lag detector
+
+### Settings (schema defaults)
+
+```jsonc
+{
+  "qol": {
+    "lagDetector": {
+      "enabled": true,
+      "thresholdTps": 18.0,
+      "durationSeconds": 1,
+      "resendSeconds": 5
+    }
+  }
+}
+```
+
+* `enabled` (default on): master switch for the lag detector only; every other DSD feature is
+  unaffected.
+* `thresholdTps` (default `18.0`, slider `1.0..20.0`, step `0.5`): TPS below this value is "low".
+* `durationSeconds` (default `1`, slider `1..10`): low TPS must last **strictly longer** than this
+  before the first party-chat alert is sent.
+* `resendSeconds` (default `5`, slider `1..60`): while TPS stays low, the alert is repeated at most
+  once per this interval. Recovery starts a fresh episode, including a fresh first alert.
+
+All QOL options are on the **QOL** tab; invalid config values are clamped by the settings model, and
+the runtime detector falls back to safe defaults for hand-edited garbage.
+
+### TPS measurement
+
+Minecraft servers broadcast `ClientboundSetTimePacket` every 20 server ticks (nominal one second).
+Odin's `ServerUtils` derives TPS from the interval between these packets:
+
+```
+tps = 20 ticks * 1000 ms / milliseconds since the previous time packet
+```
+
+The first packet after joining a world / enabling the detector is only a baseline; it never sends.
+`McLagDetector` hooks the packet handler (the second approved client mixin, glue only:
+`mc/mixin/LagDetectorTimePacketMixin` → `McLagDetector.onServerTimePacket`) and polls the client tick
+for the frozen-server case. The mixin injects at `TAIL`, after `PacketUtils.ensureRunningOnSameThread`
+has moved off-thread packet handling onto the client thread, so detector state is only touched on the
+client thread.
+
+### Low-TPS state machine (`TpsLagDetector`, pure)
+
+`lowGapMs = 20 * 1000 / thresholdTps` (for 18 TPS this is about 1111.1 ms).
+
+* A completed sync interval is low when its measured TPS `< thresholdTps` (equivalently its gap
+  `> lowGapMs`). Low time starts when that interval first crossed `lowGapMs`.
+* Between sync packets, the open interval is also low once the elapsed gap exceeds `lowGapMs`
+  (the server is already overdue for its next sync). This detects a fully frozen server even while
+  no time packet is arriving.
+* Low time resets as soon as a completed sync interval measures `>= thresholdTps` (recovery).
+* When continuous low time is strictly greater than `durationSeconds * 1000`, return an alert.
+  Repeated alerts are allowed only after `resendSeconds * 1000` has elapsed; a healthy interval
+  clears that cooldown.
+* `reset()` forgets the baseline, low timer and cooldown (world unload, leaving the party/Hypixel,
+  switching server, disabling the feature).
+
+### Sending
+
+* The outgoing party message is exactly `DSD> lag detected` via the party command `/pc`
+  (`McChat.sendCommand("pc DSD> lag detected")`).
+* `QolFeature` (pure wiring) reads the live config, feeds the pure detector from the timestamped
+  client hooks, and forwards the exact message to an installed output sink. Every handler catches
+  its own failures, so no exception escapes to the game or chat bus.
+* The Minecraft adapter (`McLagDetector`) only calls the feature while:
+  * the player is connected to Hypixel (`mc.hypixel.net`, `hypixel.net` or a `*.hypixel.net` host;
+    optional port/case ignored),
+  * the client level exists and a player is present, and
+  * `LeapFeature.party.isInParty` says the live party tracker has a party.
+  Any false gate resets the detector so stale time-packet gaps can never cause an alert later.
+  Non-Hypixel servers and singleplayer stay completely silent.
+
+### Public API (pure)
+
+```kotlin
+class TpsLagDetector(thresholdTps: Double = 18.0, sustainedMs: Long = 1000, resendIntervalMs: Long = 5000) {
+    fun onServerTimePacket(nowMs: Long): Boolean   // true -> send one alert now
+    fun onTick(nowMs: Long): Boolean               // frozen-server poll
+    fun reset()
+    val lastTps: Double?                           // diagnostic only
+}
+
+object HypixelAddress { fun isHypixel(serverAddress: String?): Boolean }
+
+fun interface LagAlertOutput { fun sendPartyMessage(message: String) }
+
+object QolFeature {
+    const val LAG_MESSAGE: String = "DSD> lag detected"
+    fun init(config: ConfigStore)
+    fun installOutput(output: LagAlertOutput)
+    fun onServerTimePacket(nowMs: Long)
+    fun onTick(nowMs: Long)
+    fun onWorldUnload()
+}
+```

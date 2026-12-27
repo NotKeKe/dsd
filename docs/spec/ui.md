@@ -83,6 +83,13 @@ the masked value as placeholder; Save stores it, Clear empties it.
    * "Manage rules" button ??`AutofillScreen`: rule rows (item id, target, trigger, enabled toggle),
      add rule form, pause/resume, delete, validation messages
    * match mode (Exact / Contains, via `ChoiceScreen`), command delay slider (0??000 ms, step 50)
+7. **QOL**
+   * TPS lag detector toggle (first row, default on)
+   * TPS threshold slider (1.0–20.0 TPS, step 0.5, default 18.0)
+   * low duration slider (1–10 seconds, step 1, default 1): low TPS must last strictly longer
+   * resend interval slider (1–60 seconds, step 1, default 5)
+   * the three tuning sliders are disabled while the toggle is off; each option has an English
+     description explaining its default and effect. Behaviour is specified in `docs/spec/qol.md`
 
 ## Behaviour
 
