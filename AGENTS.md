@@ -253,7 +253,7 @@ Test rules:
 * Destructive operations (`reset --hard`, `checkout --`, `branch -D`, `clean -fdx`) require lead
   approval and a clean `git status` first. Recovery is via `git reflog`.
 * Version and tags: `gradle.properties` → `mod_version` is the **only** source of truth (currently
-  **0.3.0-beta.2**) and the jar is stamped with it. A tag must equal that string exactly and may
+  **0.3.0**) and the jar is stamped with it. A tag must equal that string exactly and may
   only sit on a commit whose `mod_version` has that value — never a `1.x` tag while the project is
   0.x. Bumping the beta number is free; changing the `0.x.x` part needs the owner's explicit
   approval.
@@ -412,13 +412,14 @@ Rules that apply to every subagent:
   the kick-line options. Manual kick prints a clickable chat notice; clicking HERE sends the party-chat
   kick line (honouring Send kick line / Inform reason) and kicks 5 ticks later. Config schema v5 migrates
   the old `block.autoKick` boolean. Verified with `./gradlew clean build` (563 tests).
-- [ ] **v0.3.0-beta.2 (feat/qol-lag-detector)** — seventh settings tab **QOL** with a collapsible
+- [x] **v0.3.0** — seventh settings tab **QOL** with a collapsible
   feature group for the TPS lag detector: below 18 TPS for over 1 second sends
   `/pc DSD> Lag detected (TPS: <tps>, Ping: <ping ms>)` (resend default 5 s, sliders for threshold,
   fractional low duration 0.1–10.0 and resend; default on) through the second approved client mixin
   observing time-sync and ping/pong packets; silent outside Hypixel/party. Adds `/dsd tps` and
-  `/dsd ping` manual status commands backed by always-on TPS/ping measurement. Unit tests green;
-  awaiting owner in-game playtest before PR.
+  `/dsd ping` manual status commands backed by always-on TPS/ping measurement. Fixed real
+  play-state ping measurement, detailed UI tooltips, and capitalised `Lag detected`. Verified with
+  `./gradlew clean build` (69 suites / 609 tests).
 
 Known follow-ups: unify the Mojang UUID resolver used by `block/` and `stats/`;
 extract the remaining keybind/command registration in `DsdMod` into `mc/` adapters; the client
